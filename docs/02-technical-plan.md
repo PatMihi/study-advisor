@@ -1,6 +1,6 @@
 # Technical plan
 
-*22 December 2026. Builds on the [assessment](01-assessment.md). Phase 1 is built; later phases are still plans.*
+*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 and 2 are built; later phases are still plans. Phase 2 is explained in [Basic RAG](03-basic-rag.md).*
 
 ## 1. Data sources
 
@@ -101,7 +101,7 @@ school_subjects/
 ├── src/study_advisor/
 │   ├── ingest/           download, clean, load
 │   ├── enrich/           LLM tagging
-│   ├── retrieval/        embeddings and search
+│   ├── rag/              documents, embeddings, search, answers
 │   ├── agent/            tools, prompts, graph
 │   └── app/              Streamlit
 ├── evals/                test questions and scoring
@@ -149,7 +149,7 @@ Phase 1 needs no API keys and costs nothing.
 ## 9. Your machine
 
 - `uv`, Git, Python 3.13 and Node are installed.
-- Docker is installed, but Docker Desktop is not running. It is needed from phase 2, for Qdrant.
+- Docker Desktop must be running for Qdrant, from phase 2 on.
 - The GitHub CLI is installed, so Claude can open pull requests.
 
 ## 10. Repository and way of working

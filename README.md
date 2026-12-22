@@ -4,30 +4,35 @@ A learning project: a chat assistant that helps applicants choose a study progra
 Faculty of Economic Informatics, University of Economics in Bratislava. It answers in Slovak and
 combines a database of facts with semantic search and an LLM agent.
 
-**Status:** phase 1 of 7, the data pipeline. There is no chat yet.
+**Status:** phase 2 of 7. It answers single questions on the command line; there is no chat yet.
 
 Not affiliated with the university. The data comes from its public catalogue at
 [programy.euba.sk](https://programy.euba.sk) and is not included in this repository.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/). No API keys are needed yet.
+You need [uv](https://docs.astral.sh/uv/), Docker, and API keys for OpenAI and Anthropic. Copy
+`.env.example` to `.env` and fill in the keys.
 
 ```powershell
 uv sync
 uv run study-advisor download
 uv run study-advisor build
-uv run pytest
+docker compose up -d
+uv run study-advisor index
+uv run study-advisor ask "Kde sa naučím programovať v Pythone?"
 ```
 
 `download` fetches about 30 files slowly, on purpose. `build` creates `data/advisor.sqlite` and
-`data/data-report.md`.
+`data/data-report.md`. `index` costs about $0.01 the first time and one answer about $0.001.
+Run the tests with `uv run pytest`; they call no paid services.
 
 ## Where things are
 
 | Path | Contents |
 |---|---|
 | `src/study_advisor/ingest/` | Download, cleaning, PDF reading, database |
+| `src/study_advisor/rag/` | Embeddings, search and answers, by hand and with LangChain |
 | `src/study_advisor/models.py` | The clean data types; start reading here |
 | `curated/study_plans.toml` | Hand-made decisions linking study plans to subjects |
-| `docs/` | Assessment and technical plan |
+| `docs/` | Assessment, technical plan and a guide to the basic RAG |

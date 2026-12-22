@@ -5,12 +5,12 @@
 # not_in_catalogue  subjects in the plan that the 2025-2026 catalogue does not offer
 # profile_note      warning about an outdated programme description
 #
-# Checked by Claude on 2026-12-22. Lines marked REVIEW are judgement calls.
+# Checked by Claude on 2026-12-22. Lines marked AGREED are judgement calls the user accepted.
 
 [bDSE_22]
 profile_note = "Profil absolventa v zdroji ešte opisuje predchádzajúci program Manažérske rozhodovanie."
 [bDSE_22.subjects]
-"Informatika II" = "IIC21080" # REVIEW: replaced by "Úvod do data science v jazyku R a Python" (same semester, 7 credits)
+"Informatika II" = "IIC21080" # AGREED: replaced by "Úvod do data science v jazyku R a Python" (same semester, 7 credits)
 "Finančné účtovníctvo" = "IIE21132"
 "Predmet štátnej skúšky" = "IIB21930"
 [bDSE_22.choices]
@@ -73,7 +73,7 @@ profile_note = "Profil absolventa v zdroji ešte opisuje predchádzajúci progra
 
 [iIM_22.subjects]
 "Distribuované technológie" = "IIA21540"
-"Big data" = "IIA21550" # REVIEW: catalogue now calls it "Distribuované technológie II"; "Big data" elsewhere
+"Big data" = "IIA21550" # AGREED: catalogue now calls it "Distribuované technológie II"; "Big data" elsewhere
 "Optimálne programovanie" = "IIB21510"
 "Seminár k záverčnej práci I" = "IIA21900"
 "Seminár k záverčnej práci II" = "IIA21910"
@@ -82,7 +82,7 @@ profile_note = "Profil absolventa v zdroji ešte opisuje predchádzajúci progra
 [iIM_22.choices]
 "Povinne voliteľný predmet I" = ["Povinne voliteľné predmety I"]
 "Povinne voliteľný predmet II" = ["Povinne voliteľné predmety II"]
-"Povinne voliteľný predmet III" = ["Povinne voliteľné predmety I"] # REVIEW: no block III; block I holds the summer options
+"Povinne voliteľný predmet III" = ["Povinne voliteľné predmety I"] # AGREED: no block III; block I holds the summer options
 
 [iUA_22.subjects]
 "Enterprise risk management" = "IIC21241"

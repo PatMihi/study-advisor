@@ -15,6 +15,10 @@ that should also become a good showcase. Plan and phases: `docs/02-technical-pla
 
 - `uv run study-advisor download`: dated copy of the public data (skips existing files)
 - `uv run study-advisor build`: rebuild the database and report; exits with 1 if there are problems
+- `docker compose up -d`: start Qdrant, needed by the next three
+- `uv run study-advisor index`: embed new or changed documents (paid; all of them cost $0.01)
+- `uv run study-advisor search "..."`: what a question finds, without an answer
+- `uv run study-advisor ask "..."`: Slovak answer (paid, about $0.001); `--engine hand`, `--trace`
 - `uv run pytest`: all tests; `-m "not data"` skips those needing downloaded data
 - `uv run ruff check .`: lint (a hook also formats files after each edit)
 
