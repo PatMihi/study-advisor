@@ -1,0 +1,35 @@
+# Study advisor
+
+Slovak-language assistant that helps applicants choose a programme at FHI EUBA. A learning project
+that should also become a good showcase. Plan and phases: `docs/02-technical-plan.md`.
+
+## Working together
+
+- The user reviews and learns; Claude writes the code. Keep pull requests small and explain LLM and
+  RAG choices in plain words.
+- Propose new tools, skills, MCP servers or paid services first. Add them only after approval.
+- One branch and pull request per piece of work. Never push to `main`; the user merges.
+- Before any paid batch job, state the expected cost. Never call paid APIs in ordinary tests.
+
+## Commands
+
+- `uv run study-advisor download`: dated copy of the public data (skips existing files)
+- `uv run study-advisor build`: rebuild the database and report; exits with 1 if there are problems
+- `uv run pytest`: all tests; `-m "not data"` skips those needing downloaded data
+- `uv run ruff check .`: lint (a hook also formats files after each edit)
+
+## Rules for the data
+
+- Facts (credits, semesters, teachers) come from SQLite, never from LLM memory.
+- The catalogue decides subject facts; the study plan decides structure. Calculate shares such as
+  "how much maths" from `plan_slot`: the catalogue lists every alternative, so its credits add up
+  to too much.
+- No personal data beyond teacher names: no e-mails, staff profiles or named graduates.
+- Do not touch `/data/admin/` or login paths on the site, and do not work around blocked pages.
+- `data/` and `.env` are never committed.
+- Judgement calls about study plans go in `curated/study_plans.toml` with a comment, not in code.
+
+## Conventions
+
+- Code, comments and docs in English; prompts to users, answers and test questions in Slovak.
+- Always pass `encoding="utf-8"`: the Windows default breaks Slovak text.

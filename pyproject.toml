@@ -1,0 +1,38 @@
+[project]
+name = "study-advisor"
+version = "0.1.0"
+description = "Slovak-language study advisor for applicants, built on public EUBA programme data"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "pypdf>=7.4.2",
+]
+
+[project.scripts]
+study-advisor = "study_advisor.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/study_advisor"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"] # Slovak text contains characters these rules call ambiguous
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["data: checks the real downloaded data; skipped when it is missing"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
