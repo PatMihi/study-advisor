@@ -5,9 +5,18 @@ description = "Slovak-language study advisor for applicants, built on public EUB
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "anthropic>=2.24.0",
     "httpx>=0.29.0",
+    "langchain-anthropic>=1.9.3",
+    "langchain-core>=1.9.6",
+    "langchain-openai>=1.8.11",
+    "langchain-qdrant>=1.2.0",
+    "langsmith>=0.18.2",
+    "openai>=3.74.1",
     "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
     "pypdf>=7.4.2",
+    "qdrant-client>=1.15.1",
 ]
 
 [project.scripts]

@@ -1,0 +1,16 @@
+# Qdrant, the vector database. Start with: docker compose up -d
+services:
+  qdrant:
+    # Keep the version in step with qdrant-client, which langchain-qdrant holds at 1.15.
+    image: qdrant/qdrant:v1.15.5
+    container_name: study-advisor-qdrant
+    # 127.0.0.1 keeps it reachable from this computer only.
+    ports:
+      - "127.0.0.1:6333:6333"
+    # A named volume keeps the data when the container is removed or updated.
+    volumes:
+      - qdrant-data:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  qdrant-data:
