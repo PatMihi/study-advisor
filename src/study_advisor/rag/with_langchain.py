@@ -48,6 +48,7 @@ def chat_model() -> ChatAnthropic:
 def retrieve(question: str, limit: int = TOP_K) -> list[Source]:
     return [
         Source(
+            id=document.metadata["id"],
             title=document.metadata["title"],
             code=document.metadata["code"],
             url=document.metadata["url"],

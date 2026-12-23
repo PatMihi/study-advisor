@@ -25,6 +25,7 @@ predmety, počty alebo porovnanie celých programov, povedz, že vidíš iba ča
 
 @dataclass(frozen=True)
 class Source:
+    id: str  # for example subject/IID22100 or programme/bHI_22/admission/1
     title: str
     code: str
     url: str

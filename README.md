@@ -4,7 +4,8 @@ A learning project: a chat assistant that helps applicants choose a study progra
 Faculty of Economic Informatics, University of Economics in Bratislava. It answers in Slovak and
 combines a database of facts with semantic search and an LLM agent.
 
-**Status:** phase 2 of 7. It answers single questions on the command line; there is no chat yet.
+**Status:** phase 3 of 7. It answers single questions on the command line and is measured on 44
+test questions; there is no chat yet.
 
 Not affiliated with the university. The data comes from its public catalogue at
 [programy.euba.sk](https://programy.euba.sk) and is not included in this repository.
@@ -33,6 +34,8 @@ Run the tests with `uv run pytest`; they call no paid services.
 |---|---|
 | `src/study_advisor/ingest/` | Download, cleaning, PDF reading, database |
 | `src/study_advisor/rag/` | Embeddings, search and answers, by hand and with LangChain |
+| `src/study_advisor/evaluation/` | Scoring of search and answers |
+| `evals/` | Test questions and saved results |
 | `src/study_advisor/models.py` | The clean data types; start reading here |
 | `curated/study_plans.toml` | Hand-made decisions linking study plans to subjects |
-| `docs/` | Assessment, technical plan and a guide to the basic RAG |
+| `docs/` | Assessment, technical plan and guides to the basic RAG and the evaluation |

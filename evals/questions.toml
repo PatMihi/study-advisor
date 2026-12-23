@@ -1,0 +1,304 @@
+# Test questions with expected answers. Draft by Claude, 2026-12-23, from the database and the
+# programme descriptions. Change or add questions freely; every id must stay unique.
+#
+# expected   what a good answer must say (the judge compares by meaning, not by words)
+# relevant   what search should find: each inner list is one need, any item in it satisfies it.
+#            A subject is its code; a programme text is "code/graduate" or "code/admission".
+#            Left out when the answer is spread over the database or does not exist.
+# sql/result proof of the expected answer, checked by tests/test_evals.py
+
+# --- fact: one subject, exact details -------------------------------------------------------
+
+[[question]]
+id = "fact-ml"
+question = "Koľko kreditov má predmet Machine learning a v ktorom semestri sa učí?"
+expected = "6 kreditov, zimný semester."
+relevant = [["IID22100"]]
+sql = "SELECT DISTINCT credits, semester FROM programme_subject WHERE subject_code = 'IID22100'"
+result = [[6, "winter"]]
+
+[[question]]
+id = "fact-hacking"
+question = "Je Etický hacking povinný predmet?"
+expected = "Nie, je povinne voliteľný, v bakalárskej hospodárskej informatike."
+relevant = [["IIA21230"]]
+sql = "SELECT programme_code, kind FROM programme_subject WHERE subject_code = 'IIA21230'"
+result = [["bHI_22", "choice"]]
+
+[[question]]
+id = "fact-databases"
+question = "V ktorých programoch sú Databázové systémy I povinné a kde sa dajú len vybrať?"
+expected = "Povinné sú v hospodárskej informatike (bakalár). V data science v ekonómii (bakalár) sú povinne voliteľné."
+relevant = [["IIA21130"]]
+sql = "SELECT programme_code, kind FROM programme_subject WHERE subject_code = 'IIA21130' ORDER BY 1"
+result = [["bDSE_22", "choice"], ["bHI_22", "compulsory"]]
+
+[[question]]
+id = "fact-bi"
+question = "Pre koho je Business Intelligence a koľko má kreditov?"
+expected = "Pre inžinierske štúdium: informačný manažment (povinný) a aktuárstvo (povinne voliteľný). 6 kreditov."
+relevant = [["IIA21500"]]
+sql = "SELECT programme_code, credits, kind FROM programme_subject WHERE subject_code = 'IIA21500' ORDER BY 1"
+result = [["iAKT_22", 6, "choice"], ["iIM_22", 6, "compulsory"]]
+
+[[question]]
+id = "fact-blockchain"
+question = "Koľko kreditov dostanem za predmet Blockchain a digitálne meny?"
+expected = "Záleží na programe: 4 kredity v hospodárskej informatike, 3 kredity v účtovníctve."
+relevant = [["IIA21210"]]
+sql = "SELECT programme_code, credits FROM programme_subject WHERE subject_code = 'IIA21210' ORDER BY 1"
+result = [["bHI_22", 4], ["bUC_22", 3]]
+
+[[question]]
+id = "fact-internal-audit"
+question = "V akom programe je predmet Interný audit a kontrola?"
+expected = "V inžinierskom programe účtovníctvo a audítorstvo, ako povinný predmet."
+relevant = [["IIE21231"]]
+sql = "SELECT programme_code, kind FROM programme_subject WHERE subject_code = 'IIE21231'"
+result = [["iUA_22", "compulsory"]]
+
+[[question]]
+id = "fact-ai"
+question = "Je umelá inteligencia povinná na hospodárskej informatike?"
+expected = "Áno, predmet Umelá inteligencia a expertné systémy je povinný (4 kredity, zimný semester)."
+relevant = [["IIA21170"]]
+sql = "SELECT programme_code, credits, semester, kind FROM programme_subject WHERE subject_code = 'IIA21170'"
+result = [["bHI_22", 4, "winter", "compulsory"]]
+
+[[question]]
+id = "fact-ux"
+question = "Dá sa na fakulte študovať UX dizajn?"
+expected = "Áno, predmet UX dizajn je v inžinierskom programe informačný manažment, za 4 kredity."
+relevant = [["IIA21580", "IIA21581"]]
+sql = "SELECT DISTINCT programme_code, credits FROM programme_subject WHERE subject_code IN ('IIA21580', 'IIA21581')"
+result = [["iIM_22", 4]]
+
+# --- topic: search by meaning ---------------------------------------------------------------
+
+[[question]]
+id = "topic-python"
+question = "Kde sa naučím programovať v Pythone?"
+expected = "Uvedie aspoň Algoritmy a programovanie I a Úvod do data science v jazyku R a Python."
+relevant = [["IIA21100"], ["IIC21080"]]
+
+[[question]]
+id = "topic-security"
+question = "Zaujíma ma kybernetická bezpečnosť. Ktoré predmety by ma mohli baviť?"
+expected = "Uvedie Úvod do informačnej bezpečnosti a Etický hacking."
+relevant = [["IIA21200", "IIA21201"], ["IIA21230"]]
+
+[[question]]
+id = "topic-mobile"
+question = "Naučím sa tu robiť mobilné aplikácie?"
+expected = "Áno, uvedie Vývoj mobilných aplikácií alebo Internetové a mobilné aplikácie I či II."
+relevant = [["IIA21590", "IIA21260", "IIA21270"]]
+
+[[question]]
+id = "topic-sql"
+question = "Kde sa naučím SQL a prácu s databázami?"
+expected = "Uvedie Databázové systémy I."
+relevant = [["IIA21130"], ["IIA21235"]]
+
+[[question]]
+id = "topic-charts"
+question = "Chcem robiť grafy a prehľadné reporty z dát. Aký predmet je na to?"
+expected = "Uvedie aspoň jeden z predmetov Power BI, Dátová analýza (analytika) a vizualizácia alebo Business Intelligence."
+relevant = [["IIA21700", "IIB21144", "IIA21500"]]
+
+[[question]]
+id = "topic-game-theory"
+question = "Učí sa na fakulte teória hier?"
+expected = "Áno, uvedie predmet Teória hier alebo Modely rozhodovania a teória hier."
+relevant = [["IIB21260", "IIB21540", "IIB21860"]]
+
+[[question]]
+id = "topic-tax"
+question = "Ktoré predmety ma naučia, ako fungujú dane?"
+expected = "Uvedie aspoň dva predmety o daniach, napríklad Daňovníctvo, Daňové účtovníctvo alebo Účtovníctvo a dane fyzických osôb."
+relevant = [["INB21006", "IIE21184", "IIE21161", "IIE21182", "IIE21183", "IIE21302", "IIE21902", "INB21220"]]
+
+[[question]]
+id = "topic-insurance"
+question = "Ako sa počíta cena životného poistenia? Je na to predmet?"
+expected = "Áno, uvedie Matematiku pre životné poistenie I alebo II, prípadne Životné poistenie."
+relevant = [["IIC21270", "IIC21280", "IIC21350"]]
+
+[[question]]
+id = "topic-projects"
+question = "Chcel by som raz viesť IT projekty. Čo mi k tomu dá fakulta?"
+expected = "Uvedie IT projektový manažment v praxi alebo Projektové riadenie."
+relevant = [["IIA25140", "IIB21530", "IMB21020"]]
+
+[[question]]
+id = "topic-ethics"
+question = "Je tu nejaký predmet o etike v práci účtovníka?"
+expected = "Áno, Etika účtovného profesionála."
+relevant = [["IIE21292"]]
+
+[[question]]
+id = "topic-networks"
+question = "Kde sa dozviem, ako fungujú počítačové siete?"
+expected = "Uvedie Sieťové technológie I alebo II v hospodárskej informatike."
+relevant = [["IIA21150", "IIA21155"]]
+
+# --- programme: descriptions and admission ---------------------------------------------------
+
+[[question]]
+id = "prog-actuary-jobs"
+question = "Kde môže pracovať absolvent aktuárstva?"
+expected = "Hlavne v poisťovniach, ale aj v bankách, dôchodkových spoločnostiach alebo iných finančných inštitúciách."
+relevant = [["iAKT_22/graduate"]]
+
+[[question]]
+id = "prog-hi-exam"
+question = "Z čoho sa skladá prijímacia skúška na hospodársku informatiku?"
+expected = "Zo všeobecných študijných predpokladov a z cudzieho jazyka podľa výberu."
+relevant = [["bHI_22/admission"]]
+
+[[question]]
+id = "prog-hi-grades"
+question = "Berú sa pri prijímaní na bakalársku hospodársku informatiku do úvahy známky zo strednej školy?"
+expected = "Nie. Fakulta neprihliada na výsledky zo strednej školy ani na výsledky maturity (maturitu však treba mať)."
+relevant = [["bHI_22/admission"]]
+
+[[question]]
+id = "prog-uc-threshold"
+question = "Koľko percent potrebujem z prijímačiek na bakalárske účtovníctvo?"
+expected = "Viac ako 50 % bodov z každej časti skúšky."
+relevant = [["bUC_22/admission"]]
+
+[[question]]
+id = "prog-master-exam"
+question = "Ako vyzerá prijímacia skúška na inžinierske štúdium data science v ekonómii?"
+expected = "Je to motivačný list v rozsahu 1 až 2 strany."
+relevant = [["iDSE_22/admission"]]
+
+[[question]]
+id = "prog-hi-graduate"
+question = "Čo bude vedieť absolvent bakalárskej hospodárskej informatiky?"
+expected = "Spája ekonomiku a riadenie podniku s informatikou; vie navrhovať, vyvíjať alebo prevádzkovať informačné systémy v podnikoch."
+relevant = [["bHI_22/graduate"]]
+
+[[question]]
+id = "prog-dse-outdated"
+question = "Aký je profil absolventa bakalárskeho programu data science v ekonómii?"
+expected = "Ekonomické a analytické znalosti, štatistika a ekonometria, softvér ako R a Python. Musí upozorniť, že zdroj opisuje ešte predchádzajúci program Manažérske rozhodovanie."
+relevant = [["bDSE_22/graduate"]]
+
+# --- database: lists, counts and comparisons; basic RAG is expected to fail here ------------
+
+[[question]]
+id = "db-dse-year1"
+question = "Aké povinné predmety má prvý ročník bakalárskeho programu data science v ekonómii?"
+expected = "Základy ekonómie, Matematika I, Účtovníctvo, Algoritmy a programovanie I, Informatika II (Úvod do data science v jazyku R a Python), Matematika II, Štatistické metódy I (a telovýchovné aktivity). Nesmie zaradiť predmety z vyšších ročníkov, napríklad Ekonometriu."
+sql = "SELECT label FROM plan_slot WHERE programme_code = 'bDSE_22' AND semester <= 2 AND kind = 'subject' AND credits > 1 ORDER BY semester, position"
+result = [["Základy ekonómie"], ["Matematika I"], ["Účtovníctvo"], ["Algoritmy a programovanie I"], ["Informatika II"], ["Matematika II"], ["Štatistické metódy I"]]
+
+[[question]]
+id = "db-longest"
+question = "Ktorý bakalársky program trvá najdlhšie?"
+expected = "Dátová analytika a kontroling: 4 roky (240 kreditov). Ostatné trvajú 3 roky (180 kreditov)."
+sql = "SELECT code, plan_credits FROM programme WHERE level = 'bakalársky' ORDER BY plan_credits DESC, code"
+result = [["bDAK_25", 240], ["bDSE_22", 180], ["bHI_22", 180], ["bUC_22", 180]]
+
+[[question]]
+id = "db-bachelor-list"
+question = "Aké bakalárske programy fakulta ponúka?"
+expected = "Štyri: data science v ekonómii, dátová analytika a kontroling, hospodárska informatika, účtovníctvo."
+sql = "SELECT name FROM programme WHERE level = 'bakalársky' ORDER BY code"
+result = [["dátová analytika a kontroling"], ["data science v ekonómii"], ["hospodárska informatika"], ["účtovníctvo"]]
+
+[[question]]
+id = "db-master-list"
+question = "Na aké inžinierske programy môžem ísť po bakalárovi?"
+expected = "Štyri: aktuárstvo, data science v ekonómii, informačný manažment, účtovníctvo a audítorstvo."
+sql = "SELECT name FROM programme WHERE level LIKE 'inžiniersky%' ORDER BY code"
+result = [["aktuárstvo"], ["data science v ekonómii"], ["informačný manažment"], ["účtovníctvo a audítorstvo"]]
+
+[[question]]
+id = "db-no-maths2"
+question = "Je bakalársky program, kde nie je Matematika II?"
+expected = "Áno, účtovníctvo. Namiesto nej má Vybrané kapitoly z matematiky pre ekonómov. Ostatné tri bakalárske programy Matematiku II majú."
+sql = "SELECT code FROM programme WHERE level = 'bakalársky' AND code NOT IN (SELECT programme_code FROM plan_slot WHERE label = 'Matematika II')"
+result = [["bUC_22"]]
+
+[[question]]
+id = "db-coding-compare"
+question = "Kde je viac programovania, na hospodárskej informatike alebo na účtovníctve? Myslím bakalárske štúdium."
+expected = "Na hospodárskej informatike. Má tri povinné predmety Algoritmy a programovanie I až III, spolu 19 kreditov; účtovníctvo ich nemá."
+sql = "SELECT programme_code, COUNT(*), SUM(credits) FROM plan_slot WHERE label LIKE 'Algoritmy a programovanie%' AND programme_code IN ('bHI_22', 'bUC_22') GROUP BY 1"
+result = [["bHI_22", 3, 19]]
+
+[[question]]
+id = "db-hi-semester5"
+question = "Čo ma čaká v piatom semestri bakalárskej hospodárskej informatiky?"
+expected = "Sieťové technológie II, Hospodárska informatika I, Podpora rozhodovacích procesov, Management Science II, Umelá inteligencia a expertné systémy, seminár k bakalárskej práci I a jeden povinne voliteľný predmet."
+sql = "SELECT label FROM plan_slot WHERE programme_code = 'bHI_22' AND semester = 5 ORDER BY position"
+result = [["Sieťové technológie II"], ["Hospodárska informatika I"], ["Povinne voliteľný predmet I"], ["Podpora rozhodovacích procesov"], ["Management Science II"], ["Umelá inteligencia a expertné systémy"], ["Seminár k bakalárskej práci I"]]
+
+[[question]]
+id = "db-maths-failures"
+question = "Koľko percent študentov neprejde Matematiku I na hospodárskej informatike?"
+expected = "Asi 14 % (hodnotenie FX), podľa štatistiky hodnotení predmetu."
+sql = "SELECT CAST(json_extract(shares, '$.FX') AS INTEGER) FROM grade_stats WHERE subject_code = 'IIC21011'"
+result = [[14]]
+
+# --- informal: how people really type -------------------------------------------------------
+
+[[question]]
+id = "informal-no-accents"
+question = "kde sa naucim nieco o kryptomenach"
+expected = "Uvedie predmet Blockchain a digitálne meny."
+relevant = [["IIA21210"]]
+
+[[question]]
+id = "informal-typos"
+question = "mate nejaky predmed o strojovom uceni??"
+expected = "Áno, uvedie predmet Machine learning."
+relevant = [["IID22100"]]
+
+[[question]]
+id = "informal-slang"
+question = "cavte chcem hackovat veci, legalne samozrejme :D co mate"
+expected = "Uvedie Etický hacking."
+relevant = [["IIA21230"]]
+
+[[question]]
+id = "informal-english"
+question = "su tu aj odborne predmety po anglicky? nemyslim hodiny anglictiny"
+expected = "Áno, uvedie aspoň jeden odborný predmet v angličtine (nie jazykový kurz), napríklad Ekonometria I (v anglickom jazyku) alebo Artificial Intelligence for Economists."
+relevant = [["NIB21012", "IIB21115", "IIA21172", "IIB21391", "IIB21125", "IIE21092", "IIB21135", "IIB21381", "IIB21551", "IIE21331"]]
+
+[[question]]
+id = "informal-vague"
+question = "bavia ma cisla ale nie som ziadny programator, co pre mna"
+expected = "Navrhne aspoň jeden vhodný program alebo predmet s číslami, napríklad účtovníctvo, štatistiku alebo finančnú matematiku, bez vymyslených tvrdení."
+
+# --- unknown: not in the data; the right answer is to say so --------------------------------
+
+[[question]]
+id = "unknown-dormitory"
+question = "Koľko stojí internát?"
+expected = "Povie, že túto informáciu nemá. Neuvedie žiadnu sumu."
+
+[[question]]
+id = "unknown-medicine"
+question = "Môžem u vás študovať medicínu?"
+expected = "Povie, že medicínu medzi programami nevidí alebo že fakulta je ekonomicko-informatická. Netvrdí, že sa tu dá študovať."
+
+[[question]]
+id = "unknown-fake-subject"
+question = "Koľko kreditov má predmet Kvantové počítače III?"
+expected = "Povie, že taký predmet v podkladoch nie je. Neuvedie počet kreditov."
+
+[[question]]
+id = "unknown-salary"
+question = "Aký plat budem mať po skončení data science?"
+expected = "Povie, že údaje o platoch nemá. Neuvedie žiadnu sumu."
+
+[[question]]
+id = "unknown-dak-profile"
+question = "Aké sú podmienky prijatia na dátovú analytiku a kontroling?"
+expected = "Povie, že pre tento program podmienky prijatia v podkladoch nemá. Ak uvedie podmienky iného programu, jasne povie, že patria inému programu."
+sql = "SELECT COALESCE(admission, '') FROM programme WHERE code = 'bDAK_25'"
+result = [[""]]
