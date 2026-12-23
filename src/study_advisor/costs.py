@@ -2,6 +2,7 @@
 
 PRICES = {  # model: (input, output)
     "text-embedding-3-small": (0.02, 0.0),
+    "text-embedding-3-large": (0.13, 0.0),
     "claude-haiku-5-5": (0.10, 0.50),  # for prompts up to 100,000 tokens
     "claude-sonnet-5-6": (2.00, 10.00),
 }

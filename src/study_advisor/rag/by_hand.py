@@ -1,6 +1,6 @@
 """RAG without a framework, so that every step is visible.
 
-1. Embed the question.          2. Find the nearest documents.
+1. Embed the question.          2. Find the nearest documents, not too similar.
 3. Put them into a prompt.      4. Let the LLM answer from them.
 """
 
@@ -11,6 +11,7 @@ from anthropic import Anthropic
 from study_advisor import costs
 from study_advisor.rag import index
 from study_advisor.rag.prompt import (
+    CANDIDATES,
     EFFORT,
     MAX_TOKENS,
     SYSTEM,
@@ -18,6 +19,7 @@ from study_advisor.rag.prompt import (
     Answer,
     Source,
     user_message,
+    varied,
 )
 from study_advisor.settings import get_settings
 
@@ -25,7 +27,7 @@ from study_advisor.settings import get_settings
 def retrieve(question: str, limit: int = TOP_K) -> tuple[list[Source], int]:
     """Steps 1 and 2. The score is cosine similarity: closer to 1 means closer in meaning."""
     [vector], tokens = index.embed(index.openai_client(), [question])
-    found = index.qdrant_client().query_points(index.COLLECTION, query=vector, limit=limit)
+    found = index.qdrant_client().query_points(index.COLLECTION, query=vector, limit=CANDIDATES)
     sources = [
         Source(
             id=point.payload["metadata"]["id"],
@@ -37,7 +39,7 @@ def retrieve(question: str, limit: int = TOP_K) -> tuple[list[Source], int]:
         )
         for point in found.points
     ]
-    return sources, tokens
+    return varied(sources, limit), tokens
 
 
 @lru_cache

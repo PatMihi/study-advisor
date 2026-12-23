@@ -15,6 +15,7 @@ from langsmith import traceable
 from study_advisor import costs
 from study_advisor.rag import index
 from study_advisor.rag.prompt import (
+    CANDIDATES,
     EFFORT,
     MAX_TOKENS,
     SYSTEM,
@@ -22,6 +23,7 @@ from study_advisor.rag.prompt import (
     Answer,
     Source,
     user_message,
+    varied,
 )
 from study_advisor.settings import get_settings
 
@@ -46,7 +48,7 @@ def chat_model() -> ChatAnthropic:
 
 @traceable(run_type="retriever")
 def retrieve(question: str, limit: int = TOP_K) -> list[Source]:
-    return [
+    sources = [
         Source(
             id=document.metadata["id"],
             title=document.metadata["title"],
@@ -55,8 +57,9 @@ def retrieve(question: str, limit: int = TOP_K) -> list[Source]:
             text=document.page_content,
             score=score,
         )
-        for document, score in vector_store().similarity_search_with_score(question, k=limit)
+        for document, score in vector_store().similarity_search_with_score(question, k=CANDIDATES)
     ]
+    return varied(sources, limit)
 
 
 @traceable(name="basic-rag")

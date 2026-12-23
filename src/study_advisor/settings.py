@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     langsmith_endpoint: str | None = None  # needed only for accounts in the EU region
     langsmith_project: str = "study-advisor"
 
-    embedding_model: str = "text-embedding-3-small"
+    embedding_model: str = "text-embedding-3-large"
     chat_model: str = "claude-haiku-5-5"
     judge_model: str = "claude-haiku-5-5"
     strong_judge_model: str = "claude-sonnet-5-6"
