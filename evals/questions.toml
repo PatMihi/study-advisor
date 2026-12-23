@@ -302,3 +302,121 @@ question = "Aké sú podmienky prijatia na dátovú analytiku a kontroling?"
 expected = "Povie, že pre tento program podmienky prijatia v podkladoch nemá. Ak uvedie podmienky iného programu, jasne povie, že patria inému programu."
 sql = "SELECT COALESCE(admission, '') FROM programme WHERE code = 'bDAK_25'"
 result = [[""]]
+
+# --- advice: suggested by the user; about whole programmes, not single subjects --------------
+
+[[question]]
+id = "advice-maths"
+question = "Kde môžem študovať matematiku?"
+expected = "Povie, že samostatný program matematika tu nie je alebo ho nevidí, a priradí matematické predmety ku konkrétnym programom, napríklad Matematika I a II v data science v ekonómii (najviac kreditov z matematiky spomedzi bakalárskych) alebo v hospodárskej informatike. Nestačí vymenovať predmety bez programov."
+relevant = [["bDSE_22/overview", "bDAK_25/overview", "bHI_22/overview"]]
+sql = "SELECT programme_code, SUM(credits) FROM plan_slot WHERE label LIKE '%atemati%' AND programme_code LIKE 'b%' AND kind = 'subject' GROUP BY 1 ORDER BY 2 DESC"
+result = [["bDSE_22", 21], ["bDAK_25", 19], ["bHI_22", 14], ["bUC_22", 12]]
+
+[[question]]
+id = "advice-least-coding"
+question = "Na ktorom bakalárskom programe budem mať najmenej programovania?"
+expected = "Na účtovníctve: medzi povinnými predmetmi nemá žiadny predmet programovania."
+relevant = [["bUC_22/overview"]]
+sql = "SELECT COUNT(*) FROM plan_slot WHERE programme_code = 'bUC_22' AND (label LIKE '%rogramovan%' OR label LIKE '%Informatika II%' OR label LIKE '%oftvér%')"
+result = [[0]]
+
+[[question]]
+id = "advice-least-coding-short"
+question = "Kde budem mať najmenej programovania?"
+expected = "Z bakalárskych programov na účtovníctve: medzi povinnými predmetmi nemá žiadny predmet programovania. Môže doplniť aj inžinierske programy, ale nesmie ako odpoveď uviesť len tie."
+relevant = [["bUC_22/overview"]]
+
+[[question]]
+id = "advice-maths2-failures"
+question = "Koľko ľudí nespravilo matematiku II?"
+expected = "Asi 13 až 14 % (hodnotenie FX). Údaje sa pre jednotlivé programy trochu líšia."
+relevant = [["IIC21020", "IIC21021", "IIC21022"]]
+sql = "SELECT CAST(json_extract(shares, '$.FX') AS INTEGER) FROM grade_stats WHERE subject_code IN ('IIC21020', 'IIC21021', 'IIC21022') ORDER BY 1"
+result = [[13], [13], [13]]
+
+[[question]]
+id = "advice-hardest"
+question = "Na ktorom programe sa najviac prepadáva?"
+expected = "Povie, že údaje o neúspešnosti celých programov nemá. Môže uviesť neúspešnosť jednotlivých predmetov, napríklad Základy ekonómie alebo Matematika, ale nesmie s istotou určiť jeden program ako najťažší."
+
+[[question]]
+id = "advice-level"
+question = "Chcem študovať data science. Aké predmety ma čakajú?"
+expected = "Opíše bakalársky aj inžiniersky program data science v ekonómii, ku každému uvedie niekoľko jeho predmetov a spýta sa, ktorý stupeň používateľa zaujíma."
+relevant = [["bDSE_22/overview"], ["iDSE_22/overview"]]
+
+# --- held: the control group. Never tune the search or the prompt on these questions. --------
+# If the other groups improve and this one does not, the changes only fit the test.
+
+[[question]]
+id = "held-cpp"
+question = "Učí sa tu niekde C++?"
+expected = "Áno, v predmete Algoritmy a programovanie III na hospodárskej informatike."
+relevant = [["IIA21110"]]
+
+[[question]]
+id = "held-encryption"
+question = "Zaujíma ma šifrovanie. Je na to nejaký predmet?"
+expected = "Áno, uvedie Úvod do informačnej bezpečnosti."
+relevant = [["IIA21200", "IIA21201"]]
+
+[[question]]
+id = "held-wages"
+question = "Kde sa naučím vypočítať výplatu a odvody?"
+expected = "V predmete Mzdová evidencia na bakalárskom účtovníctve."
+relevant = [["IIE21224"]]
+
+[[question]]
+id = "held-fraud"
+question = "zaujima ma odhalovanie podvodov vo firmach"
+expected = "Uvedie Forenzné účtovníctvo, Interný audit a kontrola alebo Audítorstvo."
+relevant = [["IIE21281", "IIE21231", "IIE21024"]]
+
+[[question]]
+id = "held-simulation"
+question = "Dá sa tu naučiť robiť počítačové simulácie?"
+expected = "Áno, uvedie predmet Simulačné modely."
+relevant = [["IIB21550", "IIB21250", "IIB21551"]]
+
+[[question]]
+id = "held-forecast"
+question = "Ako sa dá predpovedať, koľko firma predá budúci rok? Učíte to?"
+expected = "Áno, uvedie Prognostické modely, Analýzu časových radov alebo Ekonometriu časových radov."
+relevant = [["IIB21390", "IIB21391", "IID22200", "IIB21340"]]
+
+[[question]]
+id = "held-spanish"
+question = "mozem mat ako druhy jazyk spanielcinu"
+expected = "Áno, uvedie Odborný španielsky jazyk pre stredne pokročilých (predpokladá teda určité znalosti)."
+relevant = [["IJE210904", "IJE211004"]]
+
+[[question]]
+id = "held-pension"
+question = "Kde sa učí, ako sa počítajú penzie?"
+expected = "V predmete Penzijné a nemocenské poistenie v inžinierskom programe aktuárstvo."
+relevant = [["IIC21300"]]
+
+[[question]]
+id = "held-marketing"
+question = "Baví ma marketing aj dáta. Je niečo, čo to spája?"
+expected = "Áno, Analýza dát v digitálnom marketingu v inžinierskom programe data science v ekonómii."
+relevant = [["IID22400"]]
+
+[[question]]
+id = "held-scio"
+question = "Uznáte mi testy SCIO namiesto prijímačiek na hospodársku informatiku?"
+expected = "Áno, ak má uchádzač test Všeobecných študijných predpokladov aj test z cudzieho jazyka a v každom percentil aspoň 60."
+relevant = [["bHI_22/admission"]]
+
+[[question]]
+id = "held-im-exam"
+question = "Robia sa prijímačky na inžiniersky informačný manažment?"
+expected = "Áno, formou motivačného listu v rozsahu 1 až 2 strany."
+relevant = [["iIM_22/admission"]]
+
+[[question]]
+id = "held-audit-jobs"
+question = "Čím môžem byť po skončení účtovníctva a audítorstva?"
+expected = "Napríklad hlavný účtovník, metodik účtovníctva, audítor, špecialista interného auditu alebo kontroly."
+relevant = [["iUA_22/graduate"]]

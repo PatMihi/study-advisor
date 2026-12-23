@@ -1,6 +1,6 @@
 # Technical plan
 
-*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 3 are built; later phases are still plans. Explained in [Basic RAG](03-basic-rag.md) and [Evaluation](04-evaluation.md).*
+*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 4 are built; later phases are still plans. Explained in [Basic RAG](03-basic-rag.md), [Evaluation](04-evaluation.md) and [Better search](05-better-search.md).*
 
 ## 1. Data sources
 
@@ -73,7 +73,7 @@ Jev is young (launched September 2026), so tagging sits behind one small interfa
 - **One document per subject** to start: name, goal, outcomes, outline. The median is about 1,000 tokens, so most need no splitting.
 - **Programme profiles** are split by section and stored as a separate document type.
 - **Metadata** on each document (programme, level, compulsory or not) allows filtered search.
-- **Dense search first**, then hybrid with keyword search in phase 4, compared on the same test questions.
+- **Dense search only.** Hybrid search was compared in phase 4 and brought too little for its extra code.
 
 ## 4. Agent tools
 

@@ -16,7 +16,7 @@ from study_advisor.settings import get_settings
 
 RESULTS = config.ROOT / "evals" / "results"
 VERDICTS = ["correct", "partial", "declined", "wrong"]
-WORKERS = 8
+WORKERS = 12
 
 
 def score_search(question: Question, document_ids: list[str]) -> dict:

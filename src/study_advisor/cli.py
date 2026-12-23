@@ -113,12 +113,12 @@ def main() -> None:
     ask.add_argument("--engine", choices=["langchain", "hand"], default="langchain")
     ask.add_argument("--trace", action="store_true", help="record a LangChain run in LangSmith")
     evaluate = commands.add_parser(
-        "eval", help="ask and score the test questions (paid, about $0.10)"
+        "eval", help="ask and score the test questions (paid, about $0.25)"
     )
     evaluate.add_argument("--search-only", action="store_true", help="score only the search (free)")
     evaluate.add_argument("--only", default="", help="only questions whose id starts with this")
     evaluate.add_argument(
-        "--strong-judge", action="store_true", help="let Sonnet judge correctness (about $0.26)"
+        "--strong-judge", action="store_true", help="let Sonnet judge correctness (about $0.50)"
     )
     evaluate.add_argument("--langsmith", action="store_true", help="also show it in LangSmith")
     evaluate.add_argument("--note", default="", help="what is different in this run")

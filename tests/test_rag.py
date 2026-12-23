@@ -23,7 +23,8 @@ def document(name: str, text: str) -> Document:
 
 def fake_embed(_client, texts):
     """Texts about Python point one way, all others another way."""
-    vectors = [[0.0] * index.VECTOR_SIZE for _ in texts]
+    size = index.VECTOR_SIZES[SETTINGS.embedding_model]
+    vectors = [[0.0] * size for _ in texts]
     for vector, text in zip(vectors, texts, strict=True):
         vector[0 if "Python" in text else 1] = 1.0
     return vectors, 10 * len(texts)
@@ -60,12 +61,16 @@ def test_subject_text_puts_facts_first_and_skips_empty_parts():
     ).fetchone()
     offering = db.execute(
         "SELECT 'HI' programme, 'bakalársky' level, 'denná' form, 'choice' kind, "
-        "4 credits, 'summer' semester"
+        "4 credits, 'summer' semester, 'Povinne voliteľné predmety 1' block"
     ).fetchone()
-    text = documents.subject_text(subject, [offering])
+    grades = db.execute("""SELECT 200 students, '{"A": 10.4, "FX": 13.25}' shares""").fetchone()
+    text = documents.subject_text(subject, [offering], grades)
+    assert "z 200 hodnotených neprešlo (FX) 13 %" in text
     assert text.startswith("Predmet: Etický hacking (X1)")
     assert "povinne voliteľný, 4 kreditov, letný semester" in text
     assert "Cieľ" not in text
+    language = {**dict(offering), "kind": "compulsory", "block": "Cudzie jazyky"}
+    assert "povinný" not in documents.subject_text(subject, [language])
     assert "Osnova: sylabus" in text
 
 
@@ -79,6 +84,20 @@ def test_index_pays_only_for_changes(store):
     del store[1]
     last = index.build_index()
     assert (last.total, last.embedded, last.removed) == (1, 1, 1)
+
+
+def test_another_embedding_model_gets_a_new_collection(store, monkeypatch):
+    index.build_index()
+    larger = SimpleNamespace(embedding_model="text-embedding-3-large")
+    monkeypatch.setattr(index, "get_settings", lambda: larger)
+    monkeypatch.setattr(index, "embed", lambda _c, texts: ([[1.0] * 3072 for _ in texts], 1))
+    assert index.build_index().embedded == 2
+
+
+def test_varied_keeps_order_and_limits_repeats():
+    titles = ["A", "A", "A", "B", "C"]
+    sources = [prompt.Source(str(n), t, t, "u", "", 0.5) for n, t in enumerate(titles)]
+    assert [s.id for s in prompt.varied(sources, 3)] == ["0", "1", "3"]
 
 
 def test_search_returns_nearest_first(store):

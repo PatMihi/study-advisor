@@ -4,7 +4,7 @@ A learning project: a chat assistant that helps applicants choose a study progra
 Faculty of Economic Informatics, University of Economics in Bratislava. It answers in Slovak and
 combines a database of facts with semantic search and an LLM agent.
 
-**Status:** phase 3 of 7. It answers single questions on the command line and is measured on 44
+**Status:** phase 4 of 7. It answers single questions on the command line and is measured on 62
 test questions; there is no chat yet.
 
 Not affiliated with the university. The data comes from its public catalogue at
@@ -25,7 +25,7 @@ uv run study-advisor ask "Kde sa naučím programovať v Pythone?"
 ```
 
 `download` fetches about 30 files slowly, on purpose. `build` creates `data/advisor.sqlite` and
-`data/data-report.md`. `index` costs about $0.01 the first time and one answer about $0.001.
+`data/data-report.md`. `index` costs about $0.05 the first time and one answer about $0.002.
 Run the tests with `uv run pytest`; they call no paid services.
 
 ## Where things are
@@ -38,4 +38,4 @@ Run the tests with `uv run pytest`; they call no paid services.
 | `evals/` | Test questions and saved results |
 | `src/study_advisor/models.py` | The clean data types; start reading here |
 | `curated/study_plans.toml` | Hand-made decisions linking study plans to subjects |
-| `docs/` | Assessment, technical plan and guides to the basic RAG and the evaluation |
+| `docs/` | Assessment, technical plan and guides to the basic RAG, the evaluation and the better search |

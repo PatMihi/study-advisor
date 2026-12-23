@@ -1,8 +1,11 @@
-"""The prompt and answer format shared by both versions, so that a comparison is fair."""
+"""Settings, prompt and answer format shared by both versions, so that a comparison is fair."""
 
+from collections import Counter
 from dataclasses import dataclass
 
-TOP_K = 6
+TOP_K = 10  # texts given to the model
+CANDIDATES = 40  # texts taken from the search, before the similar ones are dropped
+MAX_PER_TITLE = 2
 MAX_TOKENS = 4000
 EFFORT = "low"
 
@@ -15,8 +18,10 @@ preto odborné pojmy krátko vysvetli.
 
 Pravidlá:
 - Vychádzaj iba z podkladov v správe používateľa. Nič si nedomýšľaj.
-- Podklady sú len výber niekoľkých textov, nie úplný zoznam. Ak sa otázka pýta na všetky \
-predmety, počty alebo porovnanie celých programov, povedz, že vidíš iba časť údajov.
+- Prehľad študijného programu a zoznam študijných programov sú úplné: môžeš z nich vychádzať, \
+aj keď tvrdíš, že niečo v programe nie je. Ostatné podklady sú len výber. Ak na otázku o všetkých \
+predmetoch, počtoch alebo porovnaní nemáš potrebné prehľady, povedz, že vidíš iba časť údajov.
+- Pri každom predmete, ktorý odporúčaš, uveď, v ktorom programe a na akom stupni sa učí.
 - Ak odpoveď v podkladoch nie je, otvorene to povedz.
 - Za každým tvrdením uveď číslo podkladu v hranatých zátvorkách, napríklad [2].
 - Ak podklad obsahuje upozornenie, že je neaktuálny, spomeň to.
@@ -40,6 +45,19 @@ class Answer:
     input_tokens: int
     output_tokens: int
     cost: float
+
+
+def varied(sources: list[Source], limit: int) -> list[Source]:
+    """Keep the best texts, but few with the same title, so that repeats leave room for others.
+
+    The same title means pieces of one long text, or versions of one subject.
+    """
+    seen, kept = Counter(), []
+    for source in sources:
+        seen[source.title] += 1
+        if seen[source.title] <= MAX_PER_TITLE:
+            kept.append(source)
+    return kept[:limit]
 
 
 def user_message(question: str, sources: list[Source]) -> str:

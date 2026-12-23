@@ -2,6 +2,8 @@
 
 *22 December 2026. Phase 2.*
 
+> This describes the first version. [Better search](05-better-search.md) explains what changed later.
+
 RAG (retrieval-augmented generation) means: find the relevant texts first, then let the LLM answer
 from them. The model does not need to know the faculty, and every claim can point to a source.
 
@@ -86,7 +88,7 @@ Docker runs a program in a closed box, so nothing is installed on Windows itself
 | `docker compose logs` | What does it say? |
 | `docker compose stop` | Stop it and keep the data |
 | `docker compose down` | Remove the container and keep the data |
-| `docker compose down -v` | Also **delete the data**; `study-advisor index` rebuilds it for about $0.01 |
+| `docker compose down -v` | Also **delete the data**; `study-advisor index` rebuilds it for about $0.05 |
 
 Qdrant starts again together with Docker Desktop, unless you stopped it. Its dashboard is at
 <http://localhost:6333/dashboard>: open the collection `fhi` to browse the documents.

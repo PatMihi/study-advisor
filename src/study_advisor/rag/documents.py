@@ -2,6 +2,8 @@
 
 A subject is one document. Most are about 1,000 tokens, so splitting would only separate a
 subject's name from its content. Programme descriptions are long, so they are split.
+Overviews are written from the database. They answer questions about a whole programme, which no
+single subject or description can.
 """
 
 import json
@@ -14,6 +16,7 @@ CHUNK_CHARS = 1800
 OVERLAP_LINES = 2
 
 KINDS = {"compulsory": "povinný", "choice": "povinne voliteľný", "elective": "výberový"}
+LANGUAGES = "Cudzie jazyky"  # the name of this block in the catalogue
 SEMESTERS = {"winter": "zimný semester", "summer": "letný semester", "": "semester neuvedený"}
 SECTIONS = {"graduate": "Profil absolventa", "admission": "Prijímacie konanie"}
 
@@ -36,14 +39,29 @@ def split(text: str) -> list[str]:
     return [*chunks, "\n".join(current)]
 
 
-def subject_text(subject: sqlite3.Row, offerings: list[sqlite3.Row]) -> str:
+def _kind(offering: sqlite3.Row) -> str:
+    """The catalogue calls every language compulsory, but students choose which one to take."""
+    if offering["block"] == LANGUAGES:
+        return "jeden z cudzích jazykov na výber"
+    return KINDS[offering["kind"]]
+
+
+def subject_text(
+    subject: sqlite3.Row, offerings: list[sqlite3.Row], grades: sqlite3.Row | None = None
+) -> str:
     """Start with the name and facts, so that they are part of what is searched and answered."""
     lines = [f"Predmet: {subject['name']} ({subject['code']})", "Ponúkajú ho programy:"]
     lines += [
-        f"- {o['programme']} ({o['level']}, {o['form']}): {KINDS[o['kind']]}, "
+        f"- {o['programme']} ({o['level']}, {o['form']}): {_kind(o)}, "
         f"{o['credits']} kreditov, {SEMESTERS[o['semester']]}"
         for o in offerings
     ]
+    shares = json.loads(grades["shares"]) if grades else {}
+    if "FX" in shares:
+        lines.append(
+            f"Výsledky študentov: z {grades['students']} hodnotených neprešlo (FX) "
+            f"{shares['FX']:.0f} %, známku A získalo {shares['A']:.0f} %."
+        )
     parts = [
         ("Cieľ", subject["goal"]),
         ("Výsledky vzdelávania", subject["outcomes"]),
@@ -57,7 +75,7 @@ def subject_text(subject: sqlite3.Row, offerings: list[sqlite3.Row]) -> str:
 def load_documents(db_path: Path) -> list[Document]:
     with closing(sqlite3.connect(db_path)) as db:
         db.row_factory = sqlite3.Row
-        return _subjects(db) + _programmes(db)
+        return _subjects(db) + _programmes(db) + _overviews(db)
 
 
 def _subjects(db: sqlite3.Connection) -> list[Document]:
@@ -71,10 +89,14 @@ def _subjects(db: sqlite3.Connection) -> list[Document]:
                WHERE ps.subject_code = ? ORDER BY ps.programme_code""",
             (subject["code"],),
         ).fetchall()
+        grades = db.execute(
+            "SELECT * FROM grade_stats WHERE subject_code = ? ORDER BY version DESC",
+            (subject["code"],),
+        ).fetchone()
         documents.append(
             Document(
                 id=f"subject/{subject['code']}",
-                text=subject_text(subject, offerings),
+                text=subject_text(subject, offerings, grades),
                 metadata={
                     "type": "subject",
                     "title": subject["name"],
@@ -111,6 +133,77 @@ def _programmes(db: sqlite3.Connection) -> list[Document]:
                     )
                 )
     return documents
+
+
+def _overviews(db: sqlite3.Connection) -> list[Document]:
+    """One text per programme with a study plan, and one text listing all programmes."""
+    programmes = db.execute(
+        """SELECT p.*, MAX(s.semester) AS semesters FROM programme p
+           LEFT JOIN plan_slot s ON s.programme_code = p.code
+           GROUP BY p.code ORDER BY p.level, p.name, p.form"""
+    ).fetchall()
+    documents = [_faculty_overview(programmes)]
+    for row in programmes:
+        if not row["semesters"]:
+            continue  # doctoral programmes have no study plan
+        slots = db.execute(
+            "SELECT * FROM plan_slot WHERE programme_code = ? ORDER BY position", (row["code"],)
+        ).fetchall()
+        lines = [
+            f"Prehľad študijného programu: {row['name']} ({row['level']}, {row['form']})",
+            f"Dĺžka: {_length(row)}.",
+            "Študijný plán po semestroch, v zátvorke kredity (úplný zoznam povinných predmetov):",
+        ]
+        for semester in range(1, row["semesters"] + 1):
+            names = [f"{s['label']} ({s['credits']})" for s in slots if s["semester"] == semester]
+            lines.append(f"{semester}. semester: {', '.join(names)}")
+        for kind, title in (("choice", "Povinne voliteľné"), ("elective", "Výberové")):
+            names = db.execute(
+                """SELECT DISTINCT name FROM programme_subject
+                   WHERE programme_code = ? AND kind = ? ORDER BY name""",
+                (row["code"], kind),
+            ).fetchall()
+            if names:
+                lines.append(f"{title} predmety na výber: {', '.join(n['name'] for n in names)}")
+        documents.append(
+            Document(
+                id=f"programme/{row['code']}/overview",
+                text="\n".join(lines),
+                metadata={
+                    "type": "overview",
+                    "title": f"{row['name']} ({row['level']}) – Prehľad programu",
+                    "code": row["code"],
+                    "programmes": [row["code"]],
+                    "levels": [row["level"]],
+                    "url": row["url"],
+                },
+            )
+        )
+    return documents
+
+
+def _length(row: sqlite3.Row) -> str:
+    years = row["semesters"] // 2
+    return f"{years} {'roky' if years < 5 else 'rokov'}, {row['plan_credits']} kreditov"
+
+
+def _faculty_overview(programmes: list[sqlite3.Row]) -> Document:
+    lines = ["Zoznam všetkých študijných programov Fakulty hospodárskej informatiky (úplný):"]
+    for row in programmes:
+        length = _length(row) if row["semesters"] else "dĺžka v podkladoch nie je"
+        lines.append(f"- {row['name']} ({row['level']}, {row['form']}): {length}")
+    return Document(
+        id="faculty/programmes",
+        text="\n".join(lines),
+        metadata={
+            "type": "overview",
+            "title": "Zoznam študijných programov fakulty",
+            "code": "FHI",
+            "programmes": [row["code"] for row in programmes],
+            "levels": sorted({row["level"] for row in programmes}),
+            "url": "https://fhi.euba.sk",
+        },
+    )
 
 
 def fingerprint_source(document: Document, model: str) -> str:

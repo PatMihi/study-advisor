@@ -1,6 +1,6 @@
 """Embed the documents and store them in Qdrant.
 
-An embedding turns a text into a list of 1,536 numbers. Texts with similar meaning get similar
+An embedding turns a text into a long list of numbers. Texts with similar meaning get similar
 numbers, which is what makes search by meaning possible.
 """
 
@@ -17,7 +17,7 @@ from study_advisor.rag.documents import Document, fingerprint_source, load_docum
 from study_advisor.settings import get_settings
 
 COLLECTION = "fhi"
-VECTOR_SIZE = 1536
+VECTOR_SIZES = {"text-embedding-3-small": 1536, "text-embedding-3-large": 3072}
 BATCH = 64
 
 
@@ -55,11 +55,7 @@ def build_index() -> IndexResult:
     model = get_settings().embedding_model
     documents = load_documents(config.DB_PATH)
     qdrant, openai = qdrant_client(), openai_client()
-    if not qdrant.collection_exists(COLLECTION):
-        qdrant.create_collection(
-            COLLECTION,
-            vectors_config=models.VectorParams(size=VECTOR_SIZE, distance=models.Distance.COSINE),
-        )
+    _prepare_collection(qdrant, VECTOR_SIZES[model])
 
     stored, _ = qdrant.scroll(COLLECTION, limit=10_000, with_payload=["fingerprint"])
     old = {str(point.id): point.payload["fingerprint"] for point in stored}
@@ -83,6 +79,18 @@ def build_index() -> IndexResult:
     if stale:
         qdrant.delete(COLLECTION, models.PointIdsList(points=stale))
     return IndexResult(len(documents), len(changed), len(stale), costs.cost(model, tokens))
+
+
+def _prepare_collection(qdrant: QdrantClient, size: int) -> None:
+    """A collection holds vectors of one size, so another embedding model may need a new one."""
+    if qdrant.collection_exists(COLLECTION):
+        if qdrant.get_collection(COLLECTION).config.params.vectors.size == size:
+            return
+        qdrant.delete_collection(COLLECTION)
+    qdrant.create_collection(
+        COLLECTION,
+        vectors_config=models.VectorParams(size=size, distance=models.Distance.COSINE),
+    )
 
 
 def _point(document: Document, vector: list[float], fingerprints: dict[str, str]):
