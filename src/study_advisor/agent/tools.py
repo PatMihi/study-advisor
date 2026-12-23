@@ -1,0 +1,115 @@
+"""The tools the agent may use. It reads the descriptions below and decides which to call.
+
+Each tool returns two things: a text for the model, and the same sources as objects for our code
+(LangChain calls them the "artifact"), which end up in the list of sources under the answer. They
+are plain dictionaries, because the memory of the conversation can store only simple types.
+"""
+
+from dataclasses import asdict
+from typing import Literal
+
+from langchain_core.tools import tool
+
+from study_advisor.agent import facts
+from study_advisor.rag import with_langchain
+from study_advisor.rag.prompt import Source
+
+SEARCH_RESULTS = 6
+
+Level = Literal["bakalársky", "inžiniersky"]
+Part = Literal["overview", "graduate", "admission"]
+Result = tuple[str, list[dict]]
+
+
+def label(source: Source) -> str:
+    """How the model cites a source: IIA21130 or bHI_22/overview. It stays the same all chat."""
+    return source.id.split("/", 1)[1]
+
+
+def render(sources: list[Source]) -> str:
+    return "\n\n".join(
+        f'<podklad oznacenie="{label(source)}">\n{source.text}\n</podklad>' for source in sources
+    )
+
+
+def _result(sources: list[Source], nothing: str) -> Result:
+    return (render(sources) or nothing), [asdict(source) for source in sources]
+
+
+@tool(response_format="content_and_artifact", parse_docstring=True)
+def search(query: str, level: Level | None = None) -> Result:
+    """Search subjects and programme descriptions by meaning. Use it for topics and interests.
+
+    Returns only the most similar texts, so it cannot prove that something does not exist
+    elsewhere, count, or compare whole programmes.
+
+    Args:
+        query: What to look for, in Slovak, for example "kybernetická bezpečnosť".
+        level: Only texts about this level of study. Leave out to search all.
+    """
+    found = with_langchain.retrieve(query, SEARCH_RESULTS, facts.LEVELS[level] if level else None)
+    return _result(found, "Nič sa nenašlo.")
+
+
+@tool(response_format="content_and_artifact", parse_docstring=True)
+def get_subject(name: str, programme_code: str | None = None) -> Result:
+    """Exact facts about one subject: programmes, credits, semester, grades, failures, teachers.
+
+    A subject can have several versions, one per programme, with different credits and results.
+    All are returned unless programme_code is given.
+
+    Args:
+        name: Name or code of the subject, for example "Matematika II".
+        programme_code: Only the version for this programme, for example "bHI_22".
+    """
+    return _result(
+        facts.subjects(name, programme_code),
+        "Predmet s takým názvom v databáze nie je. Skús nástroj search s témou predmetu.",
+    )
+
+
+@tool(response_format="content_and_artifact", parse_docstring=True)
+def get_programme(code: str, part: Part = "overview") -> Result:
+    """Everything about one programme. The overview is complete.
+
+    Args:
+        code: Code of the programme, for example "bHI_22".
+        part: "overview" is the length and the study plan by semester with all optional subjects,
+            "graduate" what graduates know and where they work, "admission" how to get in.
+    """
+    source = facts.programme(code, part)
+    return _result(
+        [source] if source else [], "Tento text k programu nie je k dispozícii, alebo je zlý kód."
+    )
+
+
+@tool(response_format="content_and_artifact", parse_docstring=True)
+def compare_programmes(words: list[str], level: Level | None = None) -> Result:
+    """Compare how much of a topic each programme has, in credits of compulsory subjects.
+
+    Use it for the most, the least or how much of something. It looks for words in the names of
+    subjects, so give the beginnings of all words that such subjects may have in their name.
+    Then check the returned names: "Optimálne programovanie" is mathematics, not coding, and a
+    subject whose name has none of the words is missing.
+
+    Args:
+        words: Beginnings of words, for example ["matemat"], or ["programov", "softvér", "python"].
+        level: Only programmes of this level. Leave out to compare all.
+    """
+    return _result(facts.compare(words, level), "Nič sa nenašlo.")
+
+
+@tool(response_format="content_and_artifact", parse_docstring=True)
+def get_failure_rates(programme_code: str | None = None, level: Level | None = None) -> Result:
+    """The compulsory subjects that students fail most often, for one programme or for each one.
+
+    For the results of one known subject use get_subject.
+
+    Args:
+        programme_code: Only this programme, for example "bHI_22". Leave out for all.
+        level: Only programmes of this level.
+    """
+    return _result(facts.failure_rates(programme_code, level), "Výsledky pre tento program nie sú.")
+
+
+TOOLS = [search, get_subject, get_programme, compare_programmes, get_failure_rates]

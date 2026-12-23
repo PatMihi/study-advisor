@@ -8,10 +8,9 @@ from datetime import datetime
 from pathlib import Path
 
 from study_advisor import config
-from study_advisor.evaluation import judge, search_score
+from study_advisor.evaluation import jev, judge, search_score
 from study_advisor.evaluation.questions import Question
-from study_advisor.rag import prompt
-from study_advisor.rag.prompt import Answer
+from study_advisor.rag.prompt import FAILED, Answer
 from study_advisor.settings import get_settings
 
 RESULTS = config.ROOT / "evals" / "results"
@@ -34,37 +33,41 @@ def run_search(questions: list[Question], retrieve: Callable) -> list[dict]:
         return [score_search(q, ids) for q, ids in zip(questions, found, strict=True)]
 
 
-def score_answer(question: Question, answer: Answer, judge_model: str) -> dict:
-    correctness, cost_1 = judge.correctness(question, answer.text, judge_model)
+def score_answer(question: Question, answer: Answer) -> dict:
+    correctness, cost_1 = judge.correctness(question, answer.text)
     grounding, cost_2 = judge.grounding(question, answer)
     return {
         **score_search(question, [source.id for source in answer.sources]),
+        "tools": answer.tools,
         "answer": answer.text,
         "verdict": correctness.verdict,
         "reason": correctness.reason,
         "unsupported_claims": grounding.unsupported_claims,
+        "answer_cost": answer.cost,
         "cost": answer.cost + cost_1 + cost_2,
     }
 
 
 def run(
-    questions: list[Question], ask: Callable[[str], Answer], note: str, strong_judge: bool = False
+    questions: list[Question], ask: Callable[[Question], Answer], note: str, about: dict
 ) -> dict:
-    """An error stops the run: a result with missing questions could not be compared."""
+    """An error stops the run: a result with missing questions could not be compared.
+
+    `about` describes the tested version, for example its instructions.
+    """
     settings = get_settings()
-    judge_model = settings.strong_judge_model if strong_judge else settings.judge_model
     with ThreadPoolExecutor(WORKERS) as pool:
-        rows = list(pool.map(lambda q: score_answer(q, ask(q.question), judge_model), questions))
+        rows = list(pool.map(lambda q: score_answer(q, ask(q)), questions))
     return {
         "created": datetime.now().isoformat(timespec="seconds"),
         "note": note,
         "settings": {
             "chat_model": settings.chat_model,
-            "judge_model": judge_model,
+            "judge_model": f"{jev.MODEL}, {settings.strong_judge_model} when not sure"
+            if settings.typesafe_api_key
+            else settings.strong_judge_model,
             "embedding_model": settings.embedding_model,
-            "top_k": prompt.TOP_K,
-            "effort": prompt.EFFORT,
-            "system_prompt": prompt.SYSTEM,
+            **about,
         },
         "rows": rows,
     }
@@ -105,6 +108,9 @@ def summary(result: dict) -> str:
         lines.append(f"{group:<10}" + "".join(f"{counts[v]:>10}" for v in VERDICTS))
         lines[-1] += f"{invented:>10}"
     lines += ["", search_summary(rows), f"Cost: ${sum(row['cost'] for row in rows):.3f}"]
+    calls = [call for row in rows for call in row.get("tools", [])]
+    if failed := [call for call in calls if call.endswith(FAILED)]:
+        lines.append(f"WARNING: {len(failed)} of {len(calls)} tool calls failed: {failed[0]}")
     return "\n".join(lines)
 
 

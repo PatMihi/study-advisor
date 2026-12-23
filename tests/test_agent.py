@@ -1,0 +1,150 @@
+"""Tests of the agent with a fake model: no keys, no network, no cost."""
+
+from types import SimpleNamespace
+
+import pytest
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+from study_advisor import config, costs
+from study_advisor.agent import advisor, facts, tools
+from study_advisor.rag.prompt import FAILED, Source
+
+needs_data = [
+    pytest.mark.data,
+    pytest.mark.skipif(not config.DB_PATH.exists(), reason="run `study-advisor build` first"),
+]
+
+
+def source(id: str, text: str = "text") -> Source:
+    return Source(id=id, title=id, code="X", url="u", text=text, score=1.0)
+
+
+def test_citations_become_numbers_and_made_up_ones_disappear():
+    sources = [source("subject/A1"), source("programme/bHI_22/overview"), source("subject/C3")]
+    text, ordered = advisor.number_citations(
+        "Áno [bHI_22/overview]. Aj toto [A1, bHI_22/overview]. Toto nie [Z9].", sources
+    )
+    assert text == "Áno [1]. Aj toto [2][1]. Toto nie ."
+    assert [s.id for s in ordered] == ["programme/bHI_22/overview", "subject/A1", "subject/C3"]
+
+
+class FakeModel(GenericFakeChatModel):
+    def bind_tools(self, _tools, **_kwargs):
+        return self
+
+
+def message(text: str = "", calls=()) -> AIMessage:
+    return AIMessage(
+        text,
+        tool_calls=[{"name": n, "args": a, "id": str(i)} for i, (n, a) in enumerate(calls)],
+        usage_metadata={"input_tokens": 1000, "output_tokens": 0, "total_tokens": 1000},
+        response_metadata={"stop_reason": "tool_use" if calls else "end_turn"},
+    )
+
+
+@pytest.fixture
+def scripted(monkeypatch):
+    """An agent whose model says what the test tells it to."""
+
+    def use(*messages: AIMessage) -> None:
+        model = FakeModel(messages=iter(messages))
+        monkeypatch.setattr(advisor.with_langchain, "chat_model", lambda: model)
+
+    settings = SimpleNamespace(chat_model="claude-haiku-5-5")
+    monkeypatch.setattr(advisor, "get_settings", lambda: settings)
+    monkeypatch.setattr(facts, "programme_list", lambda: source("faculty/programmes"))
+    monkeypatch.setattr(facts, "subjects", lambda name, code: [source("subject/A1", name)])
+    advisor.agent.cache_clear()
+    yield use
+    advisor.agent.cache_clear()
+
+
+@pytest.mark.filterwarnings("ignore:AnthropicPromptCachingMiddleware")
+def test_agent_calls_tools_and_remembers_the_conversation(scripted):
+    scripted(
+        message(calls=[("get_subject", {"name": "Etika"})]),
+        message("Áno [A1]."),
+        message("Ako som povedal [A1]."),
+    )
+    thread = advisor.new_thread()
+    first = advisor.reply("Je tu etika?", thread)
+    second = advisor.reply("Naozaj?", thread)
+
+    assert first.text == "Áno [1]."
+    assert first.tools == ["get_subject(name='Etika')"]
+    assert first.sources[0].text == "Etika"
+    assert second.text == "Ako som povedal [1]."  # the source comes from the earlier message
+    assert second.tools == []
+    assert (first.input_tokens, second.input_tokens) == (2000, 1000)
+    assert first.cost == pytest.approx(2 * second.cost)
+
+
+def test_old_lookups_are_not_sent_again():
+    question, later = HumanMessage("Je tu etika?"), HumanMessage("Naozaj?")
+    call = message(calls=[("get_subject", {"name": "Etika"})])
+    result = ToolMessage("dlhý text", tool_call_id="0")
+    answer = AIMessage([{"type": "thinking", "thinking": "hm", "signature": "s"}, "Áno [A1]."])
+
+    sent = advisor.without_old_lookups([question, call, result, answer, later, call, result])
+    assert sent[0] == question
+    assert sent[1].content == "Áno [A1]."
+    assert sent[2:] == [later, call, result]
+
+
+@pytest.mark.filterwarnings("ignore:AnthropicPromptCachingMiddleware")
+def test_conversations_are_separate(scripted):
+    scripted(message(calls=[("get_subject", {"name": "Etika"})]), message("Áno."), message("Čo?"))
+    advisor.answer("Je tu etika?")
+    assert [s.id for s in advisor.answer("Naozaj?").sources] == ["faculty/programmes"]
+
+
+@pytest.mark.filterwarnings("ignore:AnthropicPromptCachingMiddleware")
+def test_failed_tool_call_is_visible(scripted):
+    scripted(message(calls=[("search", {"query": "etika", "level": "nonsense"})]), message("Nič."))
+    [call] = advisor.answer("Je tu etika?").tools
+    assert call.endswith(FAILED)
+
+
+def test_cached_tokens_are_cheaper():
+    full = costs.cost("claude-haiku-5-5", 1_000_000)
+    assert costs.cost("claude-haiku-5-5", 1_000_000, cache_read=1_000_000) == full / 10
+
+
+def test_every_tool_has_a_description_of_every_argument():
+    for tool in tools.TOOLS:
+        assert all("description" in argument for argument in tool.args.values()), tool.name
+
+
+class TestFacts:
+    """Compared with numbers checked by hand in the real database."""
+
+    pytestmark = needs_data
+
+    @pytest.mark.parametrize("name", ["Matematika II", "matematika 2", "Matematyka II"])
+    def test_all_versions_of_a_subject(self, name):
+        assert [s.code for s in facts.subjects(name)] == ["IIC21020", "IIC21021", "IIC21022"]
+
+    def test_one_version_of_a_subject(self):
+        [found] = facts.subjects("matematika i", "bHI_22")
+        assert found.code == "IIC21011"
+        assert "neprešlo (FX) 14 %" in found.text
+
+    def test_unknown_subject(self):
+        assert facts.subjects("Kvantové počítače III") == []
+        assert facts.subjects("  ") == []
+
+    def test_compare_counts_only_compulsory_subjects(self):
+        found = facts.compare(["matemat"], "bakalársky")
+        assert [s.code for s in found] == ["bDSE_22", "bDAK_25", "bHI_22", "bUC_22"]
+        assert "spolu 21 z 180 kreditov" in found[0].text
+
+    def test_hardest_subjects_ignore_tiny_groups(self):
+        [found] = facts.failure_rates("bDAK_25")
+        assert "Základy ekonómie 16 %, Matematika II 13 %" in found.text  # 12 took Matematika I
+
+    def test_programme_texts(self):
+        assert "Prehľad" in facts.programme("bHI_22", "overview").text
+        assert "Upozornenie" in facts.programme("bDSE_22", "graduate").text
+        assert facts.programme("bDAK_25", "admission") is None
+        assert facts.programme("nothing", "overview") is None

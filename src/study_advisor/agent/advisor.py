@@ -1,0 +1,198 @@
+"""The advisor: a model that decides itself which tools to call, and remembers the conversation.
+
+Basic RAG always does the same: search once, then answer. An agent works in a loop:
+
+1. The model reads the conversation and either asks for tools or answers.
+2. LangChain runs the tools and adds their results to the conversation. Back to step 1.
+
+`create_agent` builds this loop on LangGraph, which also stores each conversation under a
+thread id. That is the whole memory: the next question is sent with everything said before, but
+without the texts looked up for earlier questions. They would soon crowd out the new question.
+"""
+
+import re
+import uuid
+from collections.abc import Sequence
+from dataclasses import replace
+from functools import lru_cache
+
+from langchain.agents import create_agent
+from langchain.agents.middleware import ModelCallLimitMiddleware, wrap_model_call
+from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
+from langgraph.checkpoint.memory import InMemorySaver
+
+from study_advisor import costs
+from study_advisor.agent import facts
+from study_advisor.agent.tools import TOOLS, label, render
+from study_advisor.rag import with_langchain
+from study_advisor.rag.prompt import FAILED, Answer, Source
+from study_advisor.settings import get_settings
+
+MAX_MODEL_CALLS = 8  # for one question; stops an agent that goes round in circles
+
+INSTRUCTIONS = """\
+Si študijný poradca pre uchádzačov o štúdium na Fakulte hospodárskej informatiky \
+Ekonomickej univerzity v Bratislave.
+
+Odpovedáš po slovensky, priateľsky a stručne, a používateľovi vždy tykáš, nikdy \
+nevykáš. Píšeš pre maturantov, \
+preto odborné pojmy krátko vysvetli. Nehovor o nástrojoch ani o podkladoch, hovor o štúdiu.
+
+Ako hľadať:
+- Fakty o fakulte zisti vždy nástrojmi, nikdy nie z pamäti. Nástroje môžeš volať aj naraz.
+- Otázka na tému alebo záujem: search. Na konkrétny predmet: get_subject. Na program, jeho plán, \
+absolventov alebo prijímanie: get_programme.
+- Kde je niečoho najviac, najmenej alebo koľko: compare_programmes, nie search.
+- Kým povieš, že niečo na fakulte nie je, over to aspoň dvoma spôsobmi.
+
+Ako odpovedať:
+- Tvrď iba to, čo je vo výsledkoch nástrojov alebo v zozname programov nižšie. Ak odpoveď \
+nenájdeš, otvorene to povedz.
+- Pri každom predmete, ktorý odporúčaš, uveď, v ktorom programe a na akom stupni sa učí.
+- Ak sa otázka hodí na bakalárske aj inžinierske štúdium a z rozhovoru nie je jasné, ktoré \
+používateľa zaujíma, odpovedz stručne pre oba stupne a na konci sa opýtaj, ktorý ho zaujíma. \
+Keď to už vieš, venuj sa iba tomu stupňu.
+- Za tvrdením uveď označenie podkladu v hranatých zátvorkách, napríklad [IIA21130] alebo \
+[bHI_22/overview].
+- Ak je v podklade upozornenie, že je neaktuálny, spomeň to.
+- Údaje platia pre akademický rok 2025/2026.
+"""
+
+CITATION = re.compile(r"\[([\w/]+(?:\s*[,;]\s*[\w/]+)*)\]")
+
+
+def system_prompt() -> str:
+    programmes = facts.programme_list()
+    return f"{INSTRUCTIONS}\n{render([programmes])}"
+
+
+def without_old_lookups(messages: list[AnyMessage]) -> list[AnyMessage]:
+    """Keep only what was said before the last question, and everything after it.
+
+    Answers are copied as plain text. Claude signs its hidden reasoning and rejects it when
+    anything before it has changed, so the reasoning must go together with the looked-up texts.
+    """
+    start = max(i for i, message in enumerate(messages) if isinstance(message, HumanMessage))
+    said = [
+        AIMessage(message.text) if isinstance(message, AIMessage) else message
+        for message in messages[:start]
+        if not isinstance(message, ToolMessage) and not getattr(message, "tool_calls", None)
+    ]
+    return said + messages[start:]
+
+
+@wrap_model_call
+def forget_old_lookups(request, handler):
+    """Changes only what the model is sent. The stored conversation stays complete."""
+    return handler(request.override(messages=without_old_lookups(request.messages)))
+
+
+@lru_cache
+def agent():
+    return create_agent(
+        model=with_langchain.chat_model(),
+        tools=TOOLS,
+        system_prompt=system_prompt(),
+        middleware=[
+            ModelCallLimitMiddleware(run_limit=MAX_MODEL_CALLS, exit_behavior="error"),
+            forget_old_lookups,
+            # The instructions and earlier messages are sent again in every step of the loop.
+            # Anthropic remembers them for five minutes and charges a tenth for the repeats.
+            AnthropicPromptCachingMiddleware(),
+        ],
+        checkpointer=InMemorySaver(),
+    )
+
+
+def new_thread() -> str:
+    return str(uuid.uuid4())
+
+
+def reply(question: str, thread: str) -> Answer:
+    """Answer the next message of the conversation with this thread id."""
+    result = agent().invoke(
+        {"messages": [HumanMessage(question)]}, {"configurable": {"thread_id": thread}}
+    )
+    messages = result["messages"]
+    last = messages[-1]
+    if (reason := last.response_metadata.get("stop_reason")) != "end_turn":
+        raise RuntimeError(f"The answer is incomplete: {reason}")
+
+    start = max(i for i, message in enumerate(messages) if isinstance(message, HumanMessage))
+    calls = [message for message in messages[start:] if isinstance(message, AIMessage)]
+    # Sources of the whole conversation, because an answer may refer to an earlier one.
+    seen = [
+        Source(**source)
+        for message in messages
+        if isinstance(message, ToolMessage)
+        for source in message.artifact or []
+    ]
+    text, sources = number_citations(last.text, [*seen, facts.programme_list()])
+    return Answer(
+        text=text,
+        sources=sources,
+        input_tokens=sum(call.usage_metadata["input_tokens"] for call in calls),
+        output_tokens=sum(call.usage_metadata["output_tokens"] for call in calls),
+        cost=sum(_cost(call) for call in calls),
+        tools=_tool_log(messages[start:]),
+    )
+
+
+def answer(question: str, before: Sequence[str] = ()) -> Answer:
+    """Answer in a new conversation. `before` holds the user's earlier messages, if any."""
+    thread = new_thread()
+    earlier = sum(reply(message, thread).cost for message in before)
+    result = reply(question, thread)
+    return replace(result, cost=result.cost + earlier)
+
+
+def number_citations(text: str, sources: list[Source]) -> tuple[str, list[Source]]:
+    """Turn [IIA21130] into [1] and put the cited sources first, in that order.
+
+    A label that no tool returned is removed: it would be a made-up reference.
+    """
+    unique = list({(source.id, source.text): source for source in sources}.values())
+    by_label: dict[str, Source] = {}
+    for source in unique:
+        by_label.setdefault(label(source), source)
+    cited: list[str] = []
+
+    def number(match: re.Match) -> str:
+        numbers = []
+        for name in re.split(r"\s*[,;]\s*", match[1]):
+            if name not in by_label:
+                continue
+            if name not in cited:
+                cited.append(name)
+            numbers.append(f"[{cited.index(name) + 1}]")
+        return "".join(numbers)
+
+    text = CITATION.sub(number, text)
+    first = [by_label[name] for name in cited]
+    return text, first + [source for source in unique if source not in first]
+
+
+def _tool_log(messages: list[AnyMessage]) -> list[str]:
+    """What was called. LangChain tells the model about an error and carries on, so mark it here."""
+    failed = {
+        m.tool_call_id for m in messages if isinstance(m, ToolMessage) and m.status == "error"
+    }
+    log = []
+    for call in (c for m in messages if isinstance(m, AIMessage) for c in m.tool_calls):
+        arguments = ", ".join(f"{name}={value!r}" for name, value in call["args"].items())
+        log.append(f"{call['name']}({arguments}){FAILED if call['id'] in failed else ''}")
+    return log
+
+
+def _cost(call: AIMessage) -> float:
+    usage = call.usage_metadata
+    details = usage.get("input_token_details", {})
+    return costs.cost(
+        get_settings().chat_model,
+        usage["input_tokens"],
+        usage["output_tokens"],
+        cache_read=details.get("cache_read") or 0,
+        cache_write=(details.get("cache_creation") or 0)
+        + (details.get("ephemeral_5m_input_tokens") or 0),
+    )

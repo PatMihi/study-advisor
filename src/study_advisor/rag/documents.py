@@ -46,10 +46,9 @@ def _kind(offering: sqlite3.Row) -> str:
     return KINDS[offering["kind"]]
 
 
-def subject_text(
+def subject_facts(
     subject: sqlite3.Row, offerings: list[sqlite3.Row], grades: sqlite3.Row | None = None
 ) -> str:
-    """Start with the name and facts, so that they are part of what is searched and answered."""
     lines = [f"Predmet: {subject['name']} ({subject['code']})", "Ponúkajú ho programy:"]
     lines += [
         f"- {o['programme']} ({o['level']}, {o['form']}): {_kind(o)}, "
@@ -62,14 +61,37 @@ def subject_text(
             f"Výsledky študentov: z {grades['students']} hodnotených neprešlo (FX) "
             f"{shares['FX']:.0f} %, známku A získalo {shares['A']:.0f} %."
         )
+    return "\n".join(lines)
+
+
+def subject_text(
+    subject: sqlite3.Row, offerings: list[sqlite3.Row], grades: sqlite3.Row | None = None
+) -> str:
+    """Start with the name and facts, so that they are part of what is searched and answered."""
     parts = [
         ("Cieľ", subject["goal"]),
         ("Výsledky vzdelávania", subject["outcomes"]),
         # The syllabus mostly repeats the outline in more words, so it is only a substitute.
         ("Osnova", subject["outline"] or subject["syllabus"]),
     ]
-    lines += [f"{title}: {text}" for title, text in parts if text]
-    return "\n".join(lines)
+    content = [f"{title}: {text}" for title, text in parts if text]
+    return "\n".join([subject_facts(subject, offerings, grades), *content])
+
+
+def offerings(db: sqlite3.Connection, subject_code: str) -> list[sqlite3.Row]:
+    """The programmes that have this subject."""
+    return db.execute(
+        """SELECT ps.*, p.name AS programme, p.level, p.form FROM programme_subject ps
+           JOIN programme p ON p.code = ps.programme_code
+           WHERE ps.subject_code = ? ORDER BY ps.programme_code""",
+        (subject_code,),
+    ).fetchall()
+
+
+def latest_grades(db: sqlite3.Connection, subject_code: str) -> sqlite3.Row | None:
+    return db.execute(
+        "SELECT * FROM grade_stats WHERE subject_code = ? ORDER BY version DESC", (subject_code,)
+    ).fetchone()
 
 
 def load_documents(db_path: Path) -> list[Document]:
@@ -83,26 +105,18 @@ def _subjects(db: sqlite3.Connection) -> list[Document]:
     for subject in db.execute("SELECT * FROM subject ORDER BY code"):
         if not any(subject[part] for part in ("goal", "outcomes", "outline", "syllabus")):
             continue  # theses and state exams have no content to search
-        offerings = db.execute(
-            """SELECT ps.*, p.name AS programme, p.level, p.form FROM programme_subject ps
-               JOIN programme p ON p.code = ps.programme_code
-               WHERE ps.subject_code = ? ORDER BY ps.programme_code""",
-            (subject["code"],),
-        ).fetchall()
-        grades = db.execute(
-            "SELECT * FROM grade_stats WHERE subject_code = ? ORDER BY version DESC",
-            (subject["code"],),
-        ).fetchone()
+        offered = offerings(db, subject["code"])
+        grades = latest_grades(db, subject["code"])
         documents.append(
             Document(
                 id=f"subject/{subject['code']}",
-                text=subject_text(subject, offerings, grades),
+                text=subject_text(subject, offered, grades),
                 metadata={
                     "type": "subject",
                     "title": subject["name"],
                     "code": subject["code"],
-                    "programmes": [o["programme_code"] for o in offerings],
-                    "levels": sorted({o["level"] for o in offerings}),
+                    "programmes": [o["programme_code"] for o in offered],
+                    "levels": sorted({o["level"] for o in offered}),
                     "url": subject["url"],
                 },
             )
@@ -156,7 +170,8 @@ def _overviews(db: sqlite3.Connection) -> list[Document]:
         ]
         for semester in range(1, row["semesters"] + 1):
             names = [f"{s['label']} ({s['credits']})" for s in slots if s["semester"] == semester]
-            lines.append(f"{semester}. semester: {', '.join(names)}")
+            year = (semester + 1) // 2
+            lines.append(f"{year}. ročník, {semester}. semester: {', '.join(names)}")
         for kind, title in (("choice", "Povinne voliteľné"), ("elective", "Výberové")):
             names = db.execute(
                 """SELECT DISTINCT name FROM programme_subject

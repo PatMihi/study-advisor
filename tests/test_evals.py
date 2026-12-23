@@ -76,6 +76,7 @@ def test_run_saves_a_readable_result(monkeypatch, tmp_path):
 
     settings = SimpleNamespace(
         chat_model="chat",
+        typesafe_api_key=None,
         embedding_model="embedding",
         judge_model="claude-haiku-5-5",
         strong_judge_model="claude-sonnet-5-6",
@@ -88,13 +89,26 @@ def test_run_saves_a_readable_result(monkeypatch, tmp_path):
 
     source = Source("subject/A1", "Účtovníctvo", "A1", "u", "text", 0.5)
     answer = Answer("Odpoveď", [source], 1, 1, 0.5)
-    result = run.run([question([["A1"]])], lambda _: answer, "poznámka", strong_judge=True)
+    result = run.run([question([["A1"]])], lambda _: answer, "poznámka", {"engine": "x"})
     run.save(result)
 
     assert sorted(asked) == ["claude-haiku-5-5", "claude-sonnet-5-6"]
     assert run.latest() == result
     assert result["rows"][0]["found"] == 1
     assert result["rows"][0]["cost"] == 0.5
+
+
+@pytest.mark.parametrize(("confidence", "asks_sonnet"), [(0.95, False), (0.6, True)])
+def test_sonnet_decides_only_when_jev_is_not_sure(monkeypatch, confidence, asks_sonnet):
+    sonnet = judge.Correctness(reason="lebo", verdict="wrong")
+    settings = SimpleNamespace(typesafe_api_key="key", strong_judge_model="sonnet")
+    monkeypatch.setattr(judge, "get_settings", lambda: settings)
+    monkeypatch.setattr(judge.jev, "choose", lambda *_: ("correct", confidence, 0.001))
+    monkeypatch.setattr(judge, "_ask", lambda *_: (sonnet, 0.01))
+
+    result, cost = judge.correctness(question(), "Odpoveď")
+    assert result.verdict == ("wrong" if asks_sonnet else "correct")
+    assert cost == pytest.approx(0.011 if asks_sonnet else 0.001)
 
 
 def test_questions_are_well_formed():
