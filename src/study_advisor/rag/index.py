@@ -7,6 +7,7 @@ numbers, which is what makes search by meaning possible.
 import hashlib
 import uuid
 from dataclasses import dataclass
+from functools import lru_cache
 
 from openai import OpenAI
 from qdrant_client import QdrantClient, models
@@ -28,10 +29,12 @@ class IndexResult:
     cost: float
 
 
+@lru_cache  # one shared connection; opening a new one for each question is slow
 def openai_client() -> OpenAI:
     return OpenAI(api_key=get_settings().openai_api_key.get_secret_value())
 
 
+@lru_cache
 def qdrant_client() -> QdrantClient:
     return QdrantClient(url=get_settings().qdrant_url)
 

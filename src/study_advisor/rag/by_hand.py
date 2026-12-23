@@ -4,6 +4,8 @@
 3. Put them into a prompt.      4. Let the LLM answer from them.
 """
 
+from functools import lru_cache
+
 from anthropic import Anthropic
 
 from study_advisor import costs
@@ -26,6 +28,7 @@ def retrieve(question: str, limit: int = TOP_K) -> tuple[list[Source], int]:
     found = index.qdrant_client().query_points(index.COLLECTION, query=vector, limit=limit)
     sources = [
         Source(
+            id=point.payload["metadata"]["id"],
             title=point.payload["metadata"]["title"],
             code=point.payload["metadata"]["code"],
             url=point.payload["metadata"]["url"],
@@ -37,12 +40,16 @@ def retrieve(question: str, limit: int = TOP_K) -> tuple[list[Source], int]:
     return sources, tokens
 
 
+@lru_cache
+def anthropic_client() -> Anthropic:
+    return Anthropic(api_key=get_settings().anthropic_api_key.get_secret_value())
+
+
 def answer(question: str) -> Answer:
     settings = get_settings()
     sources, question_tokens = retrieve(question)
 
-    client = Anthropic(api_key=settings.anthropic_api_key.get_secret_value())
-    response = client.messages.create(
+    response = anthropic_client().messages.create(
         model=settings.chat_model,
         max_tokens=MAX_TOKENS,
         system=SYSTEM,

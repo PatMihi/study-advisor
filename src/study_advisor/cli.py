@@ -49,6 +49,39 @@ def _ask(question: str, engine: str, trace: bool) -> None:
     print(f"\n{result.input_tokens} + {result.output_tokens} tokens, ${result.cost:.5f}")
 
 
+def _eval(args: argparse.Namespace) -> None:
+    from study_advisor.evaluation import run
+    from study_advisor.evaluation.questions import load
+    from study_advisor.rag import by_hand
+
+    questions = load(args.only)
+    if not questions:
+        sys.exit(f"No question id starts with {args.only!r}")
+    if args.search_only:
+        rows = run.run_search(questions, by_hand.retrieve)
+        for row in rows:
+            if row["found"] is not None and row["found"] < 1:
+                print(f"{row['id']}: found {row['found']:.0%}")
+        print(run.search_summary(rows))
+        return
+
+    result = run.run(questions, by_hand.answer, args.note, args.strong_judge)
+    print(run.summary(result))
+    if args.only:
+        print("\nNot saved, because only some of the questions were asked.")
+        return
+    old = run.latest()
+    print(f"\nSaved in {run.save(result)}")
+    if old:
+        changed = run.changes(old, result)
+        print(f"Changed since {old['created']} ({old['note'] or 'no note'}): {len(changed)}")
+        print(*changed, sep="\n")
+    if args.langsmith:
+        from study_advisor.evaluation.langsmith_upload import upload
+
+        print(f"LangSmith: {upload(questions, result)}")
+
+
 def _rag(args: argparse.Namespace) -> None:
     from qdrant_client.http.exceptions import ResponseHandlingException
 
@@ -60,6 +93,8 @@ def _rag(args: argparse.Namespace) -> None:
                 _search(args.question)
             case "ask":
                 _ask(args.question, args.engine, args.trace)
+            case "eval":
+                _eval(args)
     except ResponseHandlingException:
         sys.exit("Qdrant is not answering. Start Docker Desktop, then: docker compose up -d")
 
@@ -77,6 +112,16 @@ def main() -> None:
     ask.add_argument("question")
     ask.add_argument("--engine", choices=["langchain", "hand"], default="langchain")
     ask.add_argument("--trace", action="store_true", help="record a LangChain run in LangSmith")
+    evaluate = commands.add_parser(
+        "eval", help="ask and score the test questions (paid, about $0.10)"
+    )
+    evaluate.add_argument("--search-only", action="store_true", help="score only the search (free)")
+    evaluate.add_argument("--only", default="", help="only questions whose id starts with this")
+    evaluate.add_argument(
+        "--strong-judge", action="store_true", help="let Sonnet judge correctness (about $0.26)"
+    )
+    evaluate.add_argument("--langsmith", action="store_true", help="also show it in LangSmith")
+    evaluate.add_argument("--note", default="", help="what is different in this run")
     args = parser.parse_args()
     if args.command == "ask" and args.trace and args.engine == "hand":
         parser.error("--trace works only with the langchain engine")
@@ -86,7 +131,7 @@ def main() -> None:
             print(f"Saved in {download.download()}")
         case "build":
             _build()
-        case "index" | "search" | "ask":
+        case "index" | "search" | "ask" | "eval":
             _rag(args)
 
 

@@ -13,7 +13,6 @@ from study_advisor.rag.documents import Document
 SETTINGS = SimpleNamespace(
     embedding_model="text-embedding-3-small",
     chat_model="claude-haiku-5-5",
-    anthropic_api_key=SimpleNamespace(get_secret_value=lambda: "test"),
 )
 
 
@@ -101,14 +100,14 @@ def fake_anthropic(calls, stop_reason="end_turn"):
             usage=SimpleNamespace(input_tokens=1_000_000, output_tokens=1_000_000),
         )
 
-    return lambda **_: SimpleNamespace(messages=SimpleNamespace(create=create))
+    return lambda: SimpleNamespace(messages=SimpleNamespace(create=create))
 
 
 def test_answer_by_hand(store, monkeypatch):
     index.build_index()
     calls = []
     monkeypatch.setattr(by_hand, "get_settings", lambda: SETTINGS)
-    monkeypatch.setattr(by_hand, "Anthropic", fake_anthropic(calls))
+    monkeypatch.setattr(by_hand, "anthropic_client", fake_anthropic(calls))
     result = by_hand.answer("Kde je Python?")
     assert result.text == "Odpoveď [1]"
     assert result.cost == pytest.approx(0.60, abs=0.001)
@@ -120,13 +119,13 @@ def test_answer_by_hand(store, monkeypatch):
 def test_cut_off_answer_is_an_error(store, monkeypatch):
     index.build_index()
     monkeypatch.setattr(by_hand, "get_settings", lambda: SETTINGS)
-    monkeypatch.setattr(by_hand, "Anthropic", fake_anthropic([], stop_reason="max_tokens"))
+    monkeypatch.setattr(by_hand, "anthropic_client", fake_anthropic([], stop_reason="max_tokens"))
     with pytest.raises(RuntimeError, match="max_tokens"):
         by_hand.answer("Kde je Python?")
 
 
 def test_langchain_version_sends_the_same_prompt(monkeypatch):
-    source = prompt.Source("A", "A", "u", "Python a dáta", 0.9)
+    source = prompt.Source("subject/A", "A", "A", "u", "Python a dáta", 0.9)
     sent = []
 
     def invoke(messages):

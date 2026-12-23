@@ -1,6 +1,6 @@
 # Technical plan
 
-*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 and 2 are built; later phases are still plans. Phase 2 is explained in [Basic RAG](03-basic-rag.md).*
+*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 3 are built; later phases are still plans. Explained in [Basic RAG](03-basic-rag.md) and [Evaluation](04-evaluation.md).*
 
 ## 1. Data sources
 
@@ -102,9 +102,10 @@ school_subjects/
 │   ├── ingest/           download, clean, load
 │   ├── enrich/           LLM tagging
 │   ├── rag/              documents, embeddings, search, answers
+│   ├── evaluation/       scoring of search and answers
 │   ├── agent/            tools, prompts, graph
 │   └── app/              Streamlit
-├── evals/                test questions and scoring
+├── evals/                test questions and saved results
 └── tests/
 ```
 

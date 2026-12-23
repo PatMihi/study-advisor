@@ -22,6 +22,8 @@ class Settings(BaseSettings):
 
     embedding_model: str = "text-embedding-3-small"
     chat_model: str = "claude-haiku-5-5"
+    judge_model: str = "claude-haiku-5-5"
+    strong_judge_model: str = "claude-sonnet-5-6"
     qdrant_url: str = "http://localhost:6333"
 
 
