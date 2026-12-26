@@ -27,7 +27,13 @@ CREATE TABLE programme (
 CREATE TABLE subject (
     code TEXT PRIMARY KEY, name TEXT NOT NULL,
     goal TEXT, outcomes TEXT, outline TEXT, syllabus TEXT, literature TEXT,
-    completion_conditions TEXT, workload TEXT, url TEXT NOT NULL
+    completion_conditions TEXT, workload TEXT, url TEXT NOT NULL,
+    language TEXT                                -- needed for the subject, e.g. "slovenský"
+);
+CREATE TABLE subject_topic (                     -- estimated by a model, see enrich/
+    subject_code TEXT NOT NULL REFERENCES subject, topic TEXT NOT NULL,
+    score REAL NOT NULL,                         -- 0 = not at all, 3 = a main topic
+    PRIMARY KEY (subject_code, topic)
 );
 CREATE TABLE programme_subject (
     programme_code TEXT NOT NULL REFERENCES programme,
@@ -79,6 +85,8 @@ class Dataset:
     prerequisites: list[Prerequisite] = field(default_factory=list)
     profiles: list[Profile] = field(default_factory=list)
     plans: list[StudyPlan] = field(default_factory=list)
+    languages: dict[str, str] = field(default_factory=dict)
+    topics: dict[str, dict] = field(default_factory=dict)
 
 
 def _insert(db: sqlite3.Connection, table: str, rows: list[dict]) -> None:
@@ -111,7 +119,21 @@ def build(data: Dataset, path: Path) -> None:
                 }
             )
         _insert(db, "programme", programmes)
-        _insert(db, "subject", [s.model_dump() for s in data.subjects])
+        _insert(
+            db,
+            "subject",
+            [s.model_dump() | {"language": data.languages.get(s.code)} for s in data.subjects],
+        )
+        _insert(
+            db,
+            "subject_topic",
+            [
+                {"subject_code": s.code, "topic": topic, "score": score}
+                for s in data.subjects
+                if s.code in data.topics
+                for topic, score in data.topics[s.code]["scores"].items()
+            ],
+        )
         _insert(db, "programme_subject", [o.model_dump() for o in data.offerings])
         slots = [slot for plan in data.plans for slot in plan.slots]
         _insert(db, "plan_slot", [s.model_dump(exclude={"blocks"}) for s in slots])

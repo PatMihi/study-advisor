@@ -12,6 +12,9 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
+from study_advisor.enrich.tags import IMPORTANT
+from study_advisor.enrich.topics import PLACEMENT
+
 CHUNK_CHARS = 1800
 OVERLAP_LINES = 2
 
@@ -79,6 +82,12 @@ def subject_facts(
         f"{_credits(o['credits'])}, {_when(o)}"
         for o in offerings
     ]
+    if subject["language"]:
+        only_english = subject["language"] == "anglický"
+        lines.append(
+            f"Potrebný jazyk: {subject['language']}"
+            + (" (predmet sa učí po anglicky)" if only_english else "")
+        )
     return "\n".join(lines + _grades(grades))
 
 
@@ -113,6 +122,29 @@ def latest_grades(db: sqlite3.Connection, subject_code: str) -> sqlite3.Row | No
     return db.execute(
         "SELECT * FROM grade_stats WHERE subject_code = ? ORDER BY version DESC", (subject_code,)
     ).fetchone()
+
+
+def topic_credits(db: sqlite3.Connection, programme_code: str) -> dict[str, int]:
+    """Credits of compulsory subjects by topic. A subject with two topics counts in both."""
+    rows = db.execute(
+        """SELECT t.topic, SUM(s.credits) FROM plan_slot s
+           JOIN subject_topic t ON t.subject_code = s.subject_code
+           WHERE s.programme_code = ? AND s.kind = 'subject' AND t.score >= ? GROUP BY t.topic""",
+        (programme_code, IMPORTANT),
+    )
+    credits = dict(rows.fetchall())
+    [languages] = db.execute(
+        "SELECT SUM(credits) FROM plan_slot WHERE programme_code = ? AND kind = 'language'",
+        (programme_code,),
+    ).fetchone()
+    if languages:
+        credits["cudzie jazyky"] = languages
+    return dict(sorted(credits.items(), key=lambda item: -item[1]))
+
+
+def topic_shares(db: sqlite3.Connection, programme_code: str, total: int) -> str:
+    credits = topic_credits(db, programme_code).items()
+    return ", ".join(f"{topic} {number / total:.0%}" for topic, number in credits)
 
 
 def load_documents(db_path: Path) -> list[Document]:
@@ -177,7 +209,7 @@ def _overviews(db: sqlite3.Connection) -> list[Document]:
            LEFT JOIN plan_slot s ON s.programme_code = p.code
            GROUP BY p.code ORDER BY p.level, p.name, p.form"""
     ).fetchall()
-    documents = [_faculty_overview(programmes)]
+    documents = [_faculty_overview(db, programmes)]
     for row in programmes:
         if not row["semesters"]:
             continue  # doctoral programmes have no study plan
@@ -187,6 +219,8 @@ def _overviews(db: sqlite3.Connection) -> list[Document]:
         lines = [
             f"Prehľad študijného programu: {row['name']} ({row['level']}, {row['form']})",
             f"Dĺžka: {_length(row)}.",
+            "Témy povinných predmetov, podiel zo všetkých kreditov (odhad; predmet môže patriť do "
+            f"viacerých tém): {topic_shares(db, row['code'], row['plan_credits'])}",
             "Študijný plán po semestroch, v zátvorke kredity (úplný zoznam povinných predmetov):",
         ]
         for semester in range(1, row["semesters"] + 1):
@@ -245,11 +279,24 @@ def _length(row: sqlite3.Row) -> str:
     return f"{years} {'roky' if years < 5 else 'rokov'}, {row['plan_credits']} kreditov"
 
 
-def _faculty_overview(programmes: list[sqlite3.Row]) -> Document:
+def _faculty_overview(db: sqlite3.Connection, programmes: list[sqlite3.Row]) -> Document:
     lines = ["Zoznam všetkých študijných programov Fakulty hospodárskej informatiky (úplný):"]
     for row in programmes:
         length = _length(row) if row["semesters"] else "dĺžka v podkladoch nie je"
-        lines.append(f"- {row['name']} ({row['level']}, {row['form']}): {length}")
+        line = f"- {row['name']} ({row['level']}, {row['form']}): {length}"
+        if row["semesters"]:
+            line += f". Témy: {topic_shares(db, row['code'], row['plan_credits'])}"
+            [placement] = db.execute(
+                "SELECT SUM(credits) FROM plan_slot WHERE programme_code = ? AND label LIKE ?",
+                (row["code"], f"{PLACEMENT}%"),
+            ).fetchone()
+            if placement:
+                line += f". Odborná prax vo firme: {placement} kreditov"
+        lines.append(line)
+    lines.append(
+        "Témy sú odhadnuté podľa opisu povinných predmetov, v % zo všetkých kreditov. Predmet môže "
+        "patriť do viacerých tém, preto súčet nie je 100 %."
+    )
     return Document(
         id="faculty/programmes",
         text="\n".join(lines),

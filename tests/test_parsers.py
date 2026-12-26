@@ -128,6 +128,13 @@ def test_grades_that_do_not_add_up_are_reported():
     assert unreadable == ["IIA1"]
 
 
+def test_languages_are_written_in_one_way():
+    end = "na absolvovanie predmetu:\n{}\nPoznámky:\n"
+    text = sheet("IIA1/21", "0\n") + end.format("English")
+    text += sheet("IIA2/21", "0\n") + end.format("slovenský jazyk / anglický jazyk")
+    assert sheets.parse_languages(text) == {"IIA1": "anglický", "IIA2": "slovenský, anglický"}
+
+
 def test_profile_drops_footnotes_emails_and_careers():
     text = (
         "2. Profil absolventa a ciele vzdelávania4\nVie programovať.\n"

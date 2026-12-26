@@ -17,6 +17,16 @@ from study_advisor.rag.prompt import Source
 SEARCH_RESULTS = 6
 
 Level = Literal["bakalársky", "inžiniersky"]
+Topic = Literal[
+    "matematika",
+    "štatistika a dáta",
+    "programovanie a IT",
+    "umelá inteligencia",
+    "ekonómia a manažment",
+    "účtovníctvo a dane",
+    "financie a poistenie",
+    "cudzie jazyky",
+]
 Part = Literal["overview", "graduate", "admission"]
 Result = tuple[str, list[dict]]
 
@@ -85,19 +95,42 @@ def get_programme(code: str, part: Part = "overview") -> Result:
 
 
 @tool(response_format="content_and_artifact", parse_docstring=True)
-def compare_programmes(words: list[str], level: Level | None = None) -> Result:
-    """Compare how much of a topic each programme has, in credits of compulsory subjects.
+def compare_programmes(topics: list[Topic], level: Level | None = None) -> Result:
+    """Compare how much of a topic each programme has, in credits, and which subjects have it.
 
-    Use it for the most, the least or how much of something. It looks for words in the names of
-    subjects, so give the beginnings of all words that such subjects may have in their name.
-    Then check the returned names: "Optimálne programovanie" is mathematics, not coding, and a
-    subject whose name has none of the words is missing.
+    Use it for the most, the least or how much of something, and for all subjects of a topic. Every
+    subject was sorted by its content, so the lists are complete.
 
     Args:
-        words: Beginnings of words, for example ["matemat"], or ["programov", "softvér", "python"].
+        topics: Usually one topic. With several, a subject counts when it has any of them.
+        level: Only programmes of this level. Leave out to compare all.
+    """
+    if not topics:
+        return _result([], "Zadaj aspoň jednu tému.")
+    return _result(facts.compare_topics(topics, level), "Nič sa nenašlo.")
+
+
+@tool(response_format="content_and_artifact", parse_docstring=True)
+def compare_by_name(words: list[str], level: Level | None = None) -> Result:
+    """Credits of compulsory subjects whose name contains some words, for each programme.
+
+    Only for something narrower than the topics of compare_programmes, such as databases or taxes.
+
+    Args:
+        words: Beginnings of words, for example ["databáz", "SQL"] or ["daň", "dan"].
         level: Only programmes of this level. Leave out to compare all.
     """
     return _result(facts.compare(words, level), "Nič sa nenašlo.")
+
+
+@tool(response_format="content_and_artifact", parse_docstring=True)
+def get_subjects_in_english(level: Level | None = None) -> Result:
+    """All subjects taught in English. Lessons of the English language itself are not included.
+
+    Args:
+        level: Only subjects of this level. Leave out for all.
+    """
+    return _result(facts.subjects_in_english(level), "Taký predmet v databáze nie je.")
 
 
 @tool(response_format="content_and_artifact", parse_docstring=True)
@@ -113,4 +146,12 @@ def get_failure_rates(programme_code: str | None = None, level: Level | None = N
     return _result(facts.failure_rates(programme_code, level), "Výsledky pre tento program nie sú.")
 
 
-TOOLS = [search, get_subject, get_programme, compare_programmes, get_failure_rates]
+TOOLS = [
+    search,
+    get_subject,
+    get_programme,
+    compare_programmes,
+    compare_by_name,
+    get_subjects_in_english,
+    get_failure_rates,
+]

@@ -91,6 +91,13 @@ def test_another_agent_continues_the_conversation(scripted):
     assert "subject/A1" in [s.id for s in advisor.reply("Naozaj?", thread).sources]
 
 
+def test_programme_that_was_not_looked_up_is_cited_from_the_list():
+    listed = Source("faculty/programmes", "Zoznam", "FHI", "u", "text", 1.0)
+    text, cited = advisor.number_citations("Má veľa matematiky [iAKT_22/overview].", [listed])
+    assert text == "Má veľa matematiky [1]."
+    assert cited == [listed]
+
+
 def test_old_lookups_are_not_sent_again():
     question, later = HumanMessage("Je tu etika?"), HumanMessage("Naozaj?")
     call = message(calls=[("get_subject", {"name": "Etika"})])
@@ -166,6 +173,29 @@ class TestFacts:
         found = facts.compare(["matemat"], "bakalársky")
         assert [s.code for s in found] == ["bDSE_22", "bDAK_25", "bHI_22", "bUC_22"]
         assert "spolu 21 z 180 kreditov" in found[0].text
+
+    def test_compare_by_topic(self):
+        found = facts.compare_topics(["programovanie a IT"], "bakalársky")
+        assert [s.code for s in found] == ["bHI_22", "bDAK_25", "bDSE_22", "bUC_22"]
+        assert "Softvérové nástroje analýzy dát" in found[1].text  # the name does not say coding
+        mathematics = facts.compare_topics(["matematika"], "inžiniersky")
+        assert mathematics[0].code == "iAKT_22"
+        assert "Optimálne programovanie I" in " ".join(s.text for s in mathematics)
+
+    def test_languages_come_from_the_study_plan(self):
+        found = {s.code: s.text for s in facts.compare_topics(["cudzie jazyky"], "bakalársky")}
+        assert "spolu 12 z 180 kreditov" in found["bUC_22"]
+        assert "spolu 6 z 180 kreditov" in found["bHI_22"]
+
+    def test_subjects_in_english_are_not_language_lessons(self):
+        names = [s.title for s in facts.subjects_in_english()]
+        assert "Artificial Intelligence for Economists" in names
+        assert not any("Odborný" in name or "konverzácia" in name for name in names)
+
+    def test_topics_and_placement_are_in_the_list_of_programmes(self):
+        text = facts.programme_list().text
+        assert "programovanie a IT 37%" in text
+        assert "Odborná prax vo firme: 70 kreditov" in text
 
     def test_hardest_subjects_ignore_tiny_groups(self):
         [found] = facts.failure_rates("bDAK_25")

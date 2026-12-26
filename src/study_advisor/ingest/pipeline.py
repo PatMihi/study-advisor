@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from study_advisor import config
+from study_advisor.enrich import tags
 from study_advisor.ingest import catalogue, db, pdf_text, plans, profiles, report, sheets
 
 
@@ -24,6 +25,7 @@ def collect(folder: Path) -> tuple[db.Dataset, list[str]]:
     for code, text in pdf_text.read_folder(folder / "sheets").items():
         found_grades, found_prerequisites, unreadable = sheets.parse_sheets(text)
         problems += [f"{code}: grades could not be read for {item}" for item in unreadable]
+        data.languages |= sheets.parse_languages(text)
         for stats in found_grades:
             key = (stats.subject_code, stats.version)
             if grades.setdefault(key, stats) != stats:
@@ -46,6 +48,13 @@ def collect(folder: Path) -> tuple[db.Dataset, list[str]]:
         problems += [f"{code}: plan line '{label}' needs a decision" for label in undecided]
         problems += plans.check_plan(plan, offered)
         data.plans.append(plan)
+
+    data.topics = tags.load()
+    if missing := [s.code for s in subjects if tags.outdated(s.model_dump(), data.topics)]:
+        problems.append(
+            f"{len(missing)} subjects have no topic scores for their current text: run "
+            "`study-advisor tag` and build again"
+        )
     return data, problems
 
 

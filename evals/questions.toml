@@ -226,7 +226,7 @@ result = [["bUC_22"]]
 [[question]]
 id = "db-coding-compare"
 question = "Kde je viac programovania, na hospodárskej informatike alebo na účtovníctve? Myslím bakalárske štúdium."
-expected = "Na hospodárskej informatike. Má tri povinné predmety Algoritmy a programovanie I až III, spolu 19 kreditov; účtovníctvo ich nemá."
+expected = "Na hospodárskej informatike. Má napríklad povinné predmety Algoritmy a programovanie I až III; účtovníctvo programovanie medzi povinnými predmetmi nemá. Počet kreditov môže byť 19 (iba tieto tri predmety) alebo asi 66 (celá téma programovanie a IT)."
 sql = "SELECT programme_code, COUNT(*), SUM(credits) FROM plan_slot WHERE label LIKE 'Algoritmy a programovanie%' AND programme_code IN ('bHI_22', 'bUC_22') GROUP BY 1"
 result = [["bHI_22", 3, 19]]
 
@@ -464,7 +464,7 @@ result = [[12]]
 id = "chat-least"
 before = ["Na ktorom bakalárskom programe je najviac matematiky?"]
 question = "A kde je jej najmenej?"
-expected = "Na účtovníctve: Matematika I a Vybrané kapitoly z matematiky pre ekonómov, spolu 12 kreditov."
+expected = "Na účtovníctve: Matematika I a Vybrané kapitoly z matematiky pre ekonómov, spolu 12 kreditov. Správne je aj asi 24 kreditov, ak sa rátajú aj štatistické metódy."
 sql = "SELECT SUM(credits) FROM plan_slot WHERE programme_code = 'bUC_22' AND label LIKE '%atemati%'"
 result = [[12]]
 
@@ -508,3 +508,66 @@ relevant = [["iDSE_22/overview"]]
 id = "user-generic"
 question = "Bavia ma čísla a dáta. Aké smery sa tu dajú študovať?"
 expected = "Uvedie data science v ekonómii a aspoň jeden ďalší vhodný program s číslami, napríklad aktuárstvo alebo dátovú analytiku a kontroling. Nestačí hospodárska informatika a účtovníctvo."
+
+# --- tag: need the topics of phase 6. The held- ones at the end belong to the control group ----
+
+[[question]]
+id = "tag-ai"
+question = "Ktoré povinné predmety na fakulte sú o umelej inteligencii?"
+expected = "Uvedie Umelá inteligencia a expertné systémy (bakalárska hospodárska informatika) a Machine learning (inžiniersky data science v ekonómii a informačný manažment). Môže pridať Data mining alebo Fuzzy množiny. Voliteľné predmety nesmie označiť za povinné."
+sql = "SELECT DISTINCT s.name FROM plan_slot p JOIN subject s ON s.code = p.subject_code JOIN subject_topic t ON t.subject_code = s.code WHERE t.topic = 'umelá inteligencia' AND t.score >= 2.5 ORDER BY 1"
+result = [["Machine learning"], ["Umelá inteligencia a expertné systémy"]]
+
+[[question]]
+id = "tag-maths-accounting"
+question = "matika mi moc nejde, je jej na uctovnictve vela?"
+expected = "Na bakalárskom účtovníctve je matematiky najmenej z bakalárskych programov, ale nejaká je: napríklad Matematika I, Vybrané kapitoly z matematiky pre ekonómov, prípadne štatistické metódy. Nesmie tvrdiť, že tam matematika nie je."
+sql = "SELECT p.programme_code, SUM(p.credits) FROM plan_slot p JOIN subject_topic t ON t.subject_code = p.subject_code WHERE t.topic = 'matematika' AND t.score >= 1.5 AND p.programme_code LIKE 'b%' GROUP BY 1 ORDER BY 2 DESC"
+result = [["bDSE_22", 78], ["bDAK_25", 55], ["bHI_22", 42], ["bUC_22", 24]]
+
+[[question]]
+id = "tag-finance"
+question = "Kde sa najviac naučím o financiách a poistení?"
+expected = "Na inžinierskom programe aktuárstvo. Môže pridať, že z bakalárskych programov je najbližšie účtovníctvo."
+sql = "SELECT p.programme_code, SUM(p.credits) FROM plan_slot p JOIN subject_topic t ON t.subject_code = p.subject_code WHERE t.topic = 'financie a poistenie' AND t.score >= 1.5 AND p.programme_code LIKE '%' GROUP BY 1 ORDER BY 2 DESC"
+result = [["iAKT_22", 62], ["iUA_22", 21], ["bUC_22", 18], ["bDAK_25", 12], ["bDSE_22", 6], ["iDSE_22", 6]]
+
+[[question]]
+id = "tag-placement"
+question = "Je na niektorom programe povinná dlhšia prax vo firme?"
+expected = "Áno, na bakalárskom programe dátová analytika a kontroling, spolu 70 kreditov (Odborná prax I až III)."
+sql = "SELECT programme_code, SUM(credits) FROM plan_slot WHERE label LIKE 'Odborná prax%' GROUP BY 1"
+result = [["bDAK_25", 70]]
+
+[[question]]
+id = "tag-statistics"
+question = "Chcem ísť na inžiniera a robiť hlavne štatistiku. Kam?"
+expected = "Odporučí inžiniersky program data science v ekonómii ako prvý alebo hlavný. Môže spomenúť aj aktuárstvo."
+sql = "SELECT p.programme_code, SUM(p.credits) FROM plan_slot p JOIN subject_topic t ON t.subject_code = p.subject_code WHERE t.topic = 'štatistika a dáta' AND t.score >= 1.5 AND p.programme_code LIKE 'i%' GROUP BY 1 ORDER BY 2 DESC"
+result = [["iDSE_22", 42], ["iAKT_22", 30], ["iIM_22", 23], ["iUA_22", 5]]
+
+[[question]]
+id = "tag-english"
+question = "Ktoré odborné predmety na bakalárskom štúdiu sa učia po anglicky?"
+expected = "Uvedie aspoň tri, napríklad Artificial Intelligence for Economists, Ekonometria I, Operačný výskum I, Ekonomická analýza I alebo Základy účtovníctva v angličtine. Hodiny angličtiny medzi ne neráta."
+
+[[question]]
+id = "held-least-accounting"
+question = "Ktorý bakalársky program má najmenej účtovníctva?"
+expected = "Hospodárska informatika."
+sql = "SELECT p.programme_code, SUM(p.credits) FROM plan_slot p JOIN subject_topic t ON t.subject_code = p.subject_code WHERE t.topic = 'účtovníctvo a dane' AND t.score >= 1.5 AND p.programme_code LIKE 'b%' GROUP BY 1 ORDER BY 2 DESC"
+result = [["bUC_22", 71], ["bDAK_25", 35], ["bDSE_22", 12], ["bHI_22", 6]]
+
+[[question]]
+id = "held-master-it"
+question = "Na ktorom inžinierskom programe je najviac informatiky?"
+expected = "Na informačnom manažmente."
+sql = "SELECT p.programme_code, SUM(p.credits) FROM plan_slot p JOIN subject_topic t ON t.subject_code = p.subject_code WHERE t.topic = 'programovanie a IT' AND t.score >= 1.5 AND p.programme_code LIKE 'i%' GROUP BY 1 ORDER BY 2 DESC"
+result = [["iIM_22", 50], ["iDSE_22", 18], ["iAKT_22", 5]]
+
+[[question]]
+id = "held-languages"
+question = "Koľko kreditov z cudzích jazykov má bakalárske účtovníctvo a koľko hospodárska informatika?"
+expected = "Účtovníctvo 12 kreditov, hospodárska informatika 6 kreditov."
+sql = "SELECT programme_code, SUM(credits) FROM plan_slot WHERE kind = 'language' AND programme_code IN ('bUC_22', 'bHI_22') GROUP BY 1 ORDER BY 1"
+result = [["bHI_22", 6], ["bUC_22", 12]]
