@@ -22,7 +22,7 @@ that should also become a good showcase. Plan and phases: `docs/02-technical-pla
 - `uv run study-advisor search "..."`: what a question finds, without an answer
 - `uv run study-advisor ask "..."`: Slovak answer (paid, about $0.0015); `--steps`, `--trace`
 - `uv run study-advisor chat`: the same with memory
-- `uv run study-advisor eval --note "..."`: score the 83 test questions (paid, $0.27; `--only advice
+- `uv run study-advisor eval --note "..."`: score the 85 test questions (paid, $0.27; `--only advice
   chat` for a part; `--search-only` free). See the `run-evals` skill
 - `uv run pytest`: all tests; `-m "not data"` skips those needing downloaded data
 - `uv run ruff check .`: lint (a hook also formats files after each edit)

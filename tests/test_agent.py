@@ -174,6 +174,14 @@ class TestFacts:
         assert [s.code for s in found] == ["bDSE_22", "bDAK_25", "bHI_22", "bUC_22"]
         assert "spolu 21 z 180 kreditov" in found[0].text
 
+    def test_optional_subjects_are_described_by_group(self):
+        text = facts.programme("iDSE_22", "options").text
+        assert text.index("skupina Ekonometria:") < text.index("skupina Operačný výskum:")
+        assert "Výberové predmety, ktoré si študent má vybrať: 2, 4. semester (4 kr.)" in text
+        assert "Teória hier (IIB21260" in text
+        assert "rovnaký obsah ako Simulačné modely" in text
+        assert len(text) < 20_000
+
     def test_compare_by_topic(self):
         found = facts.compare_topics(["programovanie a IT"], "bakalársky")
         assert [s.code for s in found] == ["bHI_22", "bDAK_25", "bDSE_22", "bUC_22"]

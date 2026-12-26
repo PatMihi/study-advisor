@@ -571,3 +571,16 @@ question = "Koľko kreditov z cudzích jazykov má bakalárske účtovníctvo a 
 expected = "Účtovníctvo 12 kreditov, hospodárska informatika 6 kreditov."
 sql = "SELECT programme_code, SUM(credits) FROM plan_slot WHERE kind = 'language' AND programme_code IN ('bUC_22', 'bHI_22') GROUP BY 1 ORDER BY 1"
 result = [["bHI_22", 6], ["bUC_22", 12]]
+
+# --- user: the second round of the user's conversations -----------------------------------------
+
+[[question]]
+id = "user-branches-detail"
+before = ["ako funguje inziniersky data science program?"]
+question = "tie zamerania mi opíš bližšie, aky je tam rozdiel a čo sa v nich uci"
+expected = "Opíše ekonometriu, operačný výskum a štatistické metódy a ku každému zameraniu uvedie aj konkrétny obsah aspoň jedného predmetu, nielen názvy. Nesmie tvrdiť, že podrobnosti alebo obsah predmetov nemá či nepozná."
+
+[[question]]
+id = "user-options"
+question = "aké voliteľné predmety si môžem vybrať na hospodárskej informatike a o čom sú?"
+expected = "Uvedie viacero povinne voliteľných alebo výberových predmetov bakalárskej hospodárskej informatiky a stručne opíše, čo sa v nich učí. Nesmie tvrdiť, že ich obsah alebo počet nepozná."
