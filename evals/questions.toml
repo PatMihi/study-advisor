@@ -467,3 +467,44 @@ question = "A kde je jej najmenej?"
 expected = "Na účtovníctve: Matematika I a Vybrané kapitoly z matematiky pre ekonómov, spolu 12 kreditov."
 sql = "SELECT SUM(credits) FROM plan_slot WHERE programme_code = 'bUC_22' AND label LIKE '%atemati%'"
 result = [[12]]
+
+# --- user: from the user's own test conversations, 2026-12-26 ---------------------------------
+
+[[question]]
+id = "user-ai"
+question = "budem tu robit s ai?"
+expected = "Pochopí otázku ako otázku o štúdiu, nie o sebe ako o chatbote. Uvedie predmety o umelej inteligencii, aspoň Umelá inteligencia a expertné systémy (hospodárska informatika) a Machine learning (inžiniersky data science v ekonómii alebo informačný manažment)."
+relevant = [["IIA21170"], ["IID22100"]]
+
+[[question]]
+id = "user-tax-when"
+before = ["Čo sa naučím o daniach na bakalárskom účtovníctve?"]
+question = "Kedy sa učia tie povinné predmety o daniach?"
+expected = "Účtovníctvo a dane fyzických osôb v 3. ročníku, v 5. (zimnom) semestri. Účtovníctvo a dane právnických osôb I v 3. ročníku, v 6. (letnom) semestri."
+sql = "SELECT subject_code, semester FROM plan_slot WHERE programme_code = 'bUC_22' AND label LIKE '%dane%' ORDER BY semester"
+result = [["IIE21161", 5], ["IIE21182", 6]]
+
+[[question]]
+id = "user-grades"
+question = "co sa uci na teorii pravdepnosti a ake je rozlozenie podla znamok?"
+expected = "Opíše obsah a pri Teórii pravdepodobnosti I uvedie celé rozdelenie známok, približne A 10 %, B 8 %, C 14 %, D 19 %, E 39 %, FX 10 %."
+relevant = [["IIC21040"]]
+sql = "SELECT shares FROM grade_stats WHERE subject_code = 'IIC21040'"
+result = [['{"A": 10.24, "B": 8.14, "C": 13.65, "D": 19.16, "E": 38.85, "FX": 9.97}']]
+
+[[question]]
+id = "user-maths-content"
+before = ["Na ktorom bakalárskom programe je najviac matematiky?"]
+question = "ake veci sa tam napriklad mozem naucit na Matematike I?"
+expected = "Opíše obsah: funkcie, limity, derivácie, priebeh a extrémy funkcie, prípadne funkcie dvoch premenných. Netvrdí, že obsah nepozná, a sám od seba neopravuje ani nespochybňuje svoju predchádzajúcu odpoveď."
+
+[[question]]
+id = "user-dse-branches"
+question = "ako funguje inziniersky data science program?"
+expected = "2 roky, 120 kreditov. Prvý semester je spoločný, potom si študent vyberie jedno z troch zameraní: ekonometria, operačný výskum alebo štatistické metódy. Končí diplomovou prácou a štátnou skúškou."
+relevant = [["iDSE_22/overview"]]
+
+[[question]]
+id = "user-generic"
+question = "Bavia ma čísla a dáta. Aké smery sa tu dajú študovať?"
+expected = "Uvedie data science v ekonómii a aspoň jeden ďalší vhodný program s číslami, napríklad aktuárstvo alebo dátovú analytiku a kontroling. Nestačí hospodárska informatika a účtovníctvo."

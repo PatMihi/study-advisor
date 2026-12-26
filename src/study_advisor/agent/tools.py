@@ -53,7 +53,8 @@ def search(query: str, level: Level | None = None) -> Result:
 
 @tool(response_format="content_and_artifact", parse_docstring=True)
 def get_subject(name: str, programme_code: str | None = None) -> Result:
-    """Exact facts about one subject: programmes, credits, semester, grades, failures, teachers.
+    """Exact facts about one subject: programmes, credits, year, semester, content, all grades,
+    failures, teachers.
 
     A subject can have several versions, one per programme, with different credits and results.
     All are returned unless programme_code is given.

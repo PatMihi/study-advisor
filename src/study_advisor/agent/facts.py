@@ -17,12 +17,12 @@ from study_advisor.rag import documents
 from study_advisor.rag.prompt import Source
 
 MAX_SUBJECTS = 6
-FULL_TEXTS = 2  # with more matches than this, only the facts are given and not the content
+FULL_TEXTS = 3  # different contents given at once; for others the model has to ask again
 HARDEST = 5
 FEW_STUDENTS = 30  # a failure rate of a smaller group says little
 
 LEVELS = {"bakalársky": "bakalársky", "inžiniersky": "inžiniersky / magisterský"}
-ROMAN = {"1": "i", "2": "ii", "3": "iii"}
+ROMAN = {"1": "i", "2": "ii", "3": "iii", "4": "iv"}
 COMPLETION = {"S": "skúška", "P": "priebežné hodnotenie", "Z": "zápočet", "SS": "štátna skúška"}
 
 
@@ -39,6 +39,10 @@ def _key(name: str) -> str:
 
 def _numbers(key: str) -> list[str]:
     return [word for word in key.split() if word in ROMAN.values()]
+
+
+def _unnumbered(key: str) -> str:
+    return " ".join(word for word in key.split() if word not in ROMAN.values())
 
 
 def _connect() -> closing[sqlite3.Connection]:
@@ -120,9 +124,12 @@ def _matching_codes(db: sqlite3.Connection, name: str) -> list[str]:
     if wanted in names:
         found = [wanted]
     elif not (found := [n for n in names if set(wanted.split()) <= set(n.split())]):
-        # A typing mistake is fine, but part I must never stand in for part II.
-        same_part = [n for n in names if _numbers(n) == _numbers(wanted)]
-        found = get_close_matches(wanted, same_part, n=1, cutoff=0.8)
+        # A typing mistake is fine, but part I must never stand in for part II. Without a number
+        # all parts are meant.
+        closest = get_close_matches(_unnumbered(wanted), map(_unnumbered, names), n=1, cutoff=0.8)
+        found = [
+            n for n in names if _unnumbered(n) in closest and _numbers(wanted) in ([], _numbers(n))
+        ]
     return sorted({code for n in found for code in names[n]})
 
 
@@ -138,15 +145,27 @@ def subjects(name: str, programme_code: str | None = None) -> list[Source]:
                 if any(o["programme_code"] == programme_code for o in offerings[code])
             ]
             codes = in_programme or codes
-        full = len(codes) <= FULL_TEXTS
-        return [_subject(db, code, offerings[code], full) for code in codes[:MAX_SUBJECTS]]
+        shown: dict[tuple, str] = {}  # content -> the version it was shown with
+        return [_subject(db, code, offerings[code], shown) for code in codes[:MAX_SUBJECTS]]
 
 
-def _subject(db: sqlite3.Connection, code: str, offerings: list[sqlite3.Row], full: bool) -> Source:
+def _subject(
+    db: sqlite3.Connection, code: str, offerings: list[sqlite3.Row], shown: dict[tuple, str]
+) -> Source:
+    """Versions mostly share their content, so it is given once and then referred to."""
     subject = db.execute("SELECT * FROM subject WHERE code = ?", (code,)).fetchone()
     grades = documents.latest_grades(db, code)
-    describe = documents.subject_text if full else documents.subject_facts
-    lines = [describe(subject, offerings, grades)]
+    content = (subject["outcomes"], subject["outline"] or subject["syllabus"])
+    if content in shown:
+        lines = [documents.subject_facts(subject, offerings, grades)]
+        lines.append(f"Obsah je rovnaký ako pri verzii {shown[content]}.")
+    elif len(shown) < FULL_TEXTS:
+        lines = [documents.subject_text(subject, offerings, grades)]
+        if any(content):
+            shown[content] = code
+    else:
+        lines = [documents.subject_facts(subject, offerings, grades)]
+        lines.append(f"Obsah tu nie je uvedený. Zistíš ho cez get_subject s názvom {code}.")
     endings = sorted({COMPLETION[c] for o in offerings if (c := o["completion"]) in COMPLETION})
     if endings:
         lines.append(f"Ukončenie: {', '.join(endings)}")

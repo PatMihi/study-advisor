@@ -26,6 +26,8 @@ def test_citations_become_numbers_and_made_up_ones_disappear():
         "Áno [bHI_22/overview]. Aj toto [A1, bHI_22/overview]. Toto nie [Z9].", sources
     )
     assert text == "Áno [1]. Aj toto [2][1]. Toto nie ."
+    text, _ = advisor.number_citations("Áno [A1 – Etika, bHI_22/A1]. [bežný text]", sources)
+    assert text == "Áno [1]. [bežný text]"
     assert [s.id for s in ordered] == ["programme/bHI_22/overview", "subject/A1", "subject/C3"]
 
 
@@ -80,6 +82,15 @@ def test_agent_calls_tools_and_remembers_the_conversation(scripted):
     assert first.cost == pytest.approx(2 * second.cost)
 
 
+@pytest.mark.filterwarnings("ignore:AnthropicPromptCachingMiddleware")
+def test_another_agent_continues_the_conversation(scripted):
+    scripted(message(calls=[("get_subject", {"name": "Etika"})]), message("Áno."), message("Čo?"))
+    thread = advisor.new_thread()
+    advisor.reply("Je tu etika?", thread)
+    advisor.agent.cache_clear()
+    assert "subject/A1" in [s.id for s in advisor.reply("Naozaj?", thread).sources]
+
+
 def test_old_lookups_are_not_sent_again():
     question, later = HumanMessage("Je tu etika?"), HumanMessage("Naozaj?")
     call = message(calls=[("get_subject", {"name": "Etika"})])
@@ -128,7 +139,24 @@ class TestFacts:
     def test_one_version_of_a_subject(self):
         [found] = facts.subjects("matematika i", "bHI_22")
         assert found.code == "IIC21011"
-        assert "neprešlo (FX) 14 %" in found.text
+        assert "A 6 %, B 9 %, C 13 %, D 21 %, E 37 %, FX 14 %" in found.text
+        assert "1. ročník, 1. semester štúdia (zimný semester)" in found.text
+
+    def test_content_of_many_versions_is_given_once(self):
+        texts = [s.text for s in facts.subjects("Matematika I")]
+        assert len(texts) == 4
+        assert sum("Osnova: Funkcie jednej" in text for text in texts) == 1
+        assert sum("Obsah je rovnaký" in text for text in texts) == 3
+
+    def test_name_with_a_mistake_and_no_number_means_all_parts(self):
+        names = {s.title for s in facts.subjects("teoria pravdepnosti")}
+        assert names == {"Teória pravdepodobnosti I", "Teória pravdepodobnosti II"}
+
+    def test_specialisations_are_named(self):
+        text = facts.programme("iDSE_22", "overview").text
+        assert "jedno z 3 zameraní" in text
+        assert "skupina Operačný výskum: " in text
+        assert "Zamerania" not in facts.programme("bHI_22", "overview").text
 
     def test_unknown_subject(self):
         assert facts.subjects("Kvantové počítače III") == []

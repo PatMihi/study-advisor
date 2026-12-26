@@ -63,13 +63,14 @@ def test_subject_text_puts_facts_first_and_skips_empty_parts():
     ).fetchone()
     offering = db.execute(
         "SELECT 'HI' programme, 'bakalársky' level, 'denná' form, 'choice' kind, "
-        "4 credits, 'summer' semester, 'Povinne voliteľné predmety 1' block"
+        "4 credits, 'summer' semester, 'Povinne voliteľné predmety 1' block, '2, 3' years, "
+        "NULL planned_semester"
     ).fetchone()
     grades = db.execute("""SELECT 200 students, '{"A": 10.4, "FX": 13.25}' shares""").fetchone()
     text = documents.subject_text(subject, [offering], grades)
-    assert "z 200 hodnotených neprešlo (FX) 13 %" in text
+    assert "z 200 hodnotených študentov: A 10 %, FX 13 %" in text
     assert text.startswith("Predmet: Etický hacking (X1)")
-    assert "povinne voliteľný, 4 kreditov, letný semester" in text
+    assert "povinne voliteľný, 4 kredity, 2. alebo 3. ročník, letný semester" in text
     assert "Cieľ" not in text
     language = {**dict(offering), "kind": "compulsory", "block": "Cudzie jazyky"}
     assert "povinný" not in documents.subject_text(subject, [language])

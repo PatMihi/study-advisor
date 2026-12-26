@@ -46,22 +46,40 @@ def _kind(offering: sqlite3.Row) -> str:
     return KINDS[offering["kind"]]
 
 
+def _credits(number: int) -> str:
+    return f"{number} {'kredit' if number == 1 else 'kredity' if number < 5 else 'kreditov'}"
+
+
+def _when(offering: sqlite3.Row) -> str:
+    """The study plan knows the exact semester. Optional subjects have at most a year."""
+    season = SEMESTERS[offering["semester"]]
+    if planned := offering["planned_semester"]:
+        return f"{(planned + 1) // 2}. ročník, {planned}. semester štúdia ({season})"
+    years = offering["years"].replace(", ", ". alebo ")
+    return f"{f'{years}. ročník, ' if years else ''}{season}"
+
+
+def _grades(grades: sqlite3.Row | None) -> list[str]:
+    shares = json.loads(grades["shares"]) if grades else {}
+    if "FX" not in shares:
+        return []
+    spread = ", ".join(f"{grade} {share:.0f} %" for grade, share in shares.items())
+    return [
+        f"Rozdelenie známok z {grades['students']} hodnotených študentov: {spread}. "
+        "FX znamená, že študent neprešiel."
+    ]
+
+
 def subject_facts(
     subject: sqlite3.Row, offerings: list[sqlite3.Row], grades: sqlite3.Row | None = None
 ) -> str:
     lines = [f"Predmet: {subject['name']} ({subject['code']})", "Ponúkajú ho programy:"]
     lines += [
         f"- {o['programme']} ({o['level']}, {o['form']}): {_kind(o)}, "
-        f"{o['credits']} kreditov, {SEMESTERS[o['semester']]}"
+        f"{_credits(o['credits'])}, {_when(o)}"
         for o in offerings
     ]
-    shares = json.loads(grades["shares"]) if grades else {}
-    if "FX" in shares:
-        lines.append(
-            f"Výsledky študentov: z {grades['students']} hodnotených neprešlo (FX) "
-            f"{shares['FX']:.0f} %, známku A získalo {shares['A']:.0f} %."
-        )
-    return "\n".join(lines)
+    return "\n".join(lines + _grades(grades))
 
 
 def subject_text(
@@ -81,7 +99,10 @@ def subject_text(
 def offerings(db: sqlite3.Connection, subject_code: str) -> list[sqlite3.Row]:
     """The programmes that have this subject."""
     return db.execute(
-        """SELECT ps.*, p.name AS programme, p.level, p.form FROM programme_subject ps
+        """SELECT ps.*, p.name AS programme, p.level, p.form,
+                  (SELECT MIN(semester) FROM plan_slot s WHERE s.subject_code = ps.subject_code
+                   AND s.programme_code = ps.programme_code) AS planned_semester
+           FROM programme_subject ps
            JOIN programme p ON p.code = ps.programme_code
            WHERE ps.subject_code = ? ORDER BY ps.programme_code""",
         (subject_code,),
@@ -172,14 +193,7 @@ def _overviews(db: sqlite3.Connection) -> list[Document]:
             names = [f"{s['label']} ({s['credits']})" for s in slots if s["semester"] == semester]
             year = (semester + 1) // 2
             lines.append(f"{year}. ročník, {semester}. semester: {', '.join(names)}")
-        for kind, title in (("choice", "Povinne voliteľné"), ("elective", "Výberové")):
-            names = db.execute(
-                """SELECT DISTINCT name FROM programme_subject
-                   WHERE programme_code = ? AND kind = ? ORDER BY name""",
-                (row["code"], kind),
-            ).fetchall()
-            if names:
-                lines.append(f"{title} predmety na výber: {', '.join(n['name'] for n in names)}")
+        lines += _options(db, row["code"])
         documents.append(
             Document(
                 id=f"programme/{row['code']}/overview",
@@ -195,6 +209,35 @@ def _overviews(db: sqlite3.Connection) -> list[Document]:
             )
         )
     return documents
+
+
+def _options(db: sqlite3.Connection, programme_code: str) -> list[str]:
+    """Subjects to choose from, in the groups of the catalogue."""
+    lines = []
+    branches = db.execute(
+        """SELECT DISTINCT block FROM plan_slot_block b WHERE programme_code = ? AND
+           (SELECT COUNT(*) FROM plan_slot_block o WHERE o.programme_code = b.programme_code
+            AND o.position = b.position) > 1 ORDER BY block""",
+        (programme_code,),
+    ).fetchall()
+    if branches:  # the same places in the plan can be filled from several groups
+        names = ", ".join(b["block"] for b in branches)
+        lines.append(
+            f"Zamerania: po prvom semestri si študent vyberie jedno z {len(branches)} zameraní "
+            f"({names}) a študuje povinne voliteľné predmety z neho."
+        )
+    for kind, title in (("choice", "Povinne voliteľné"), ("elective", "Výberové")):
+        rows = db.execute(
+            """SELECT DISTINCT block, name FROM programme_subject
+               WHERE programme_code = ? AND kind = ? ORDER BY block, name""",
+            (programme_code, kind),
+        ).fetchall()
+        blocks = list(dict.fromkeys(row["block"] for row in rows))
+        for block in blocks:
+            names = ", ".join(row["name"] for row in rows if row["block"] == block)
+            group = f", skupina {block}" if len(blocks) > 1 else ""
+            lines.append(f"{title} predmety na výber{group}: {names}")
+    return lines
 
 
 def _length(row: sqlite3.Row) -> str:

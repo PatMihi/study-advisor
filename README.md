@@ -5,7 +5,7 @@ Faculty of Economic Informatics, University of Economics in Bratislava. It answe
 combines a database of facts with semantic search and an LLM agent.
 
 **Status:** phase 5 of 7. It holds a conversation on the command line, looks facts up in a database
-and is measured on 68 test questions. There is no web page yet.
+and is measured on 74 test questions. There is no web page yet.
 
 Not affiliated with the university. The data comes from its public catalogue at
 [programy.euba.sk](https://programy.euba.sk) and is not included in this repository.
