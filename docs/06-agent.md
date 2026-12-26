@@ -85,14 +85,36 @@ The first full run scored 62 of 68 and looked fine, but `search` was broken: it 
 level of study was given. LangChain passes such errors to the model, which apologised and improvised.
 Failed tool calls are now marked, and the evaluation prints a warning.
 
+## After the first real conversations
+
+*26 December 2026.* The user talked to the advisor and wrote down what was odd. Six questions from
+those notes are now in the test, as the group `user-`. The score is 73 of 74, and the control group
+stays at 12 of 12.
+
+| Note | Cause | Fix |
+|---|---|---|
+| "I have no content for Matematika I" | Our bug: the tool hid the content when a subject has more than two versions | The content is given once, for all versions that share it |
+| Year is missing | Known in the study plan, but never passed on | Year and semester are in the text of each subject |
+| Only grades A and FX | The others were never passed on | The whole distribution is given |
+| Data science branches are not explained | All three were mixed in one list | The overview names the three specialisations |
+| Apologises for earlier answers | It sees its old answers without their sources and starts to doubt them | It is told that they were checked, and to correct them only when a new result disagrees |
+| "Budem tu robiť s AI?" was taken as a question about the chatbot | Unclear instructions | One sentence in the instructions |
+| Links end with "Bad gateway" | The university's website was down, including its home page | Nothing to fix here |
+| Data science and actuarial science are rarely suggested | Search finds single subjects, not directions | Partly by the instructions, properly by the tags in phase 6 |
+| Study plan as a table | A command line shows tables poorly | With the web page |
+
+The evaluation also found a bug that a single user would never see. Questions asked at the same
+moment could each build their own agent with its own empty memory. All agents now share one.
+
 ## What is still weak
 
 | Problem | Example | Plan |
 |---|---|---|
 | Comparison reads only names of subjects | "Najmenej programovania" sometimes gives a tie with dátová analytika a kontroling, whose programming is hidden in "Softvérové nástroje analýzy dát" | Phase 6, tags |
-| Descriptions guessed from a name | Lists of subjects get a short explanation that is plausible but not from the data; most of the 28 "to check" flags are this | Phase 6 |
+| Subjects taught in English | "Odborné predmety po anglicky" is answered differently in each run | Phase 6, tags |
+| Descriptions guessed from a name | Lists of subjects get a short explanation that is plausible but not from the data; most of the "to check" flags are this | Phase 6 |
 | Questions no tool covers | "Kto učí najviac predmetov?" It says so honestly, but mentioned a tool by name | When needed |
-| The test is now too easy | With nearly everything correct, it can no longer show an improvement | New, harder questions in phase 6 |
+| The test is now too easy | With nearly everything correct, it can no longer show an improvement | Questions from real conversations, as above |
 
 ## Use it
 

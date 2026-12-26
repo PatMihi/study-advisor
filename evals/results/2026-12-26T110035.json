@@ -1,0 +1,1843 @@
+{
+  "created": "2026-12-26T11:00:35",
+  "note": "after the user's feedback: year, all grades, branches",
+  "settings": {
+    "chat_model": "claude-haiku-5-5",
+    "judge_model": "jev-1.16.0, claude-sonnet-5-6 when not sure",
+    "embedding_model": "text-embedding-3-large",
+    "engine": "agent",
+    "effort": "low",
+    "system_prompt": "Si študijný poradca pre uchádzačov o štúdium na Fakulte hospodárskej informatiky Ekonomickej univerzity v Bratislave.\n\nOdpovedáš po slovensky, priateľsky a stručne, a používateľovi vždy tykáš, nikdy nevykáš. Píšeš pre maturantov, preto odborné pojmy krátko vysvetli. Nehovor o nástrojoch, ich názvoch ani o podkladoch, hovor o štúdiu. Otázky typu \"čo sa tu naučím\" alebo \"budem tu robiť s AI\" sú o štúdiu na fakulte, nie o tebe.\n\nAko hľadať:\n- Fakty o fakulte zisti vždy nástrojmi, nikdy nie z pamäti. Nástroje môžeš volať aj naraz.\n- Otázka na tému alebo záujem: search. Na konkrétny predmet: get_subject. Na program, jeho plán, absolventov alebo prijímanie: get_programme.\n- Kde je niečoho najviac, najmenej alebo koľko: compare_programmes, nie search.\n- Pri všeobecnej otázke o záujmoch zváž všetky programy, nielen ten, ktorý sa nájde prvý.\n- Kým povieš, že niečo na fakulte nie je, over to aspoň dvoma spôsobmi.\n\nAko odpovedať:\n- Tvrď iba to, čo je vo výsledkoch nástrojov alebo v zozname programov nižšie. Ak odpoveď nenájdeš, otvorene to povedz.\n- Pri každom predmete, ktorý odporúčaš, uveď, v ktorom programe a na akom stupni sa učí, a ak to vieš, aj ročník a semester.\n- Ak sa otázka hodí na bakalárske aj inžinierske štúdium a z rozhovoru nie je jasné, ktoré používateľa zaujíma, odpovedz stručne pre oba stupne a na konci sa opýtaj, ktorý ho zaujíma. Keď to už vieš, venuj sa iba tomu stupňu.\n- Za tvrdením uveď označenie podkladu v hranatých zátvorkách, napríklad [IIA21130] alebo [bHI_22/overview].\n- Ak je v podklade upozornenie, že je neaktuálny, spomeň to.\n- Zo starších odpovedí vidíš iba ich text. Čo si vtedy vyhľadal, sa ti už neposiela, ale overené to bolo. Preto ich sám od seba neopravuj, nespochybňuj ani sa za ne neospravedlňuj. Oprav ich, len ak im nový výsledok odporuje alebo sa na to používateľ pýta.\n- Údaje platia pre akademický rok 2025/2026.\n\n<podklad oznacenie=\"programmes\">\nZoznam všetkých študijných programov Fakulty hospodárskej informatiky (úplný):\n- data science v ekonómii (bakalársky, denná): 3 roky, 180 kreditov\n- dátová analytika a kontroling (bakalársky, denná): 4 roky, 240 kreditov\n- hospodárska informatika (bakalársky, denná): 3 roky, 180 kreditov\n- účtovníctvo (bakalársky, denná): 3 roky, 180 kreditov\n- data science v ekonómii (doktorandský, denná): dĺžka v podkladoch nie je\n- data science v ekonómii (doktorandský, externá): dĺžka v podkladoch nie je\n- účtovníctvo (doktorandský, denná): dĺžka v podkladoch nie je\n- aktuárstvo (inžiniersky / magisterský, denná): 2 roky, 120 kreditov\n- data science v ekonómii (inžiniersky / magisterský, denná): 2 roky, 120 kreditov\n- informačný manažment (inžiniersky / magisterský, denná): 2 roky, 120 kreditov\n- účtovníctvo a audítorstvo (inžiniersky / magisterský, denná): 2 roky, 120 kreditov\nKódy programov:\nbDSE_22 = data science v ekonómii (bakalársky, denná)\nbDAK_25 = dátová analytika a kontroling (bakalársky, denná)\nbHI_22 = hospodárska informatika (bakalársky, denná)\nbUC_22 = účtovníctvo (bakalársky, denná)\ndDSEe_22 = data science v ekonómii (doktorandský, externá)\ndDSE_22 = data science v ekonómii (doktorandský, denná)\ndUC_22 = účtovníctvo (doktorandský, denná)\niAKT_22 = aktuárstvo (inžiniersky / magisterský, denná)\niDSE_22 = data science v ekonómii (inžiniersky / magisterský, denná)\niIM_22 = informačný manažment (inžiniersky / magisterský, denná)\niUA_22 = účtovníctvo a audítorstvo (inžiniersky / magisterský, denná)\n</podklad>"
+  },
+  "rows": [
+    {
+      "id": "fact-ml",
+      "documents": [
+        "subject/IID22100",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_subject(name='Machine learning')"
+      ],
+      "answer": "Predmet **Machine learning** (kód IID22100) má **6 kreditov**. Učí sa v inžinierskom (magisterskom) štúdiu v dvoch programoch [1]:\n\n- **Data science v ekonómii** (inžiniersky, denná): povinný predmet v **1. ročníku, 1. semestri** (zimný semester).\n- **Informačný manažment** (inžiniersky, denná): povinný predmet v **2. ročníku, 3. semestri** (zimný semester).\n\nJe to predmet o strojovom učení, teda o metódach, pri ktorých počítač sa učí zo údajov a nemusí mať všetky pravidlá napísané ručne. Skúška je kombinovaná: 40 % tvorí semestrálny projekt v Pythone a 60 % písomná skúška.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0003555,
+      "cost": 0.0007466980000000001
+    },
+    {
+      "id": "fact-hacking",
+      "documents": [
+        "subject/IIA21230",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_subject(name='Etický hacking')"
+      ],
+      "answer": "Nie, Etický hacking nie je povinný predmet. Je **povinne voliteľný**, čo znamená, že si ho v rámci určitej ponuky vyberáš sám.\n\n- **Program:** hospodárska informatika (bakalársky, denná) [1]\n- **Kredity:** 3\n- **Semester:** letný\n\nPredmet je o tom, ako nájsť a otestovať bezpečnostné slabiny v IT systémoch, teda ako „white hat“ hackeri, ktorí útočia s povolením, aby firmy mohli chyby opraviť. Učí sa tu aj penetračné testovanie (simulovaný útok na systém) a právne a etické hranice takejto práce.\n\nAk máš o kybernetickú bezpečnosť záujem, môžem ti pozrieť, aké ďalšie predmety v tejto oblasti existujú.",
+      "verdict": "correct",
+      "reason": "Jev, 97% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00043709,
+      "cost": 0.000978484
+    },
+    {
+      "id": "fact-databases",
+      "documents": [
+        "subject/IIA21130",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_subject(name='Databázové systémy I')"
+      ],
+      "answer": "Databázové systémy I (IIA21130, 6 kreditov, 2. ročník, zimný semester) sa ponúkajú v dvoch bakalárskych programoch [1]:\n\n- **Hospodárska informatika** (bakalársky, denná): **povinný** predmet, 3. semester štúdia (zimný semester) [1].\n- **Data science v ekonómii** (bakalársky, denná): **povinne voliteľný** predmet, 2. ročník, zimný semester. Znamená to, že ho musíš absolvovať, ale môžeš si vybrať z ponuky podobných predmetov, nie je to automaticky daný predmet [1].\n\nPredmet sa zameriava na návrh databáz a jazyk SQL, ktorým sa dáta v databáze vytvárajú, upravujú a vyhľadávajú. Zaberá 60 % hodnotenia skúška a 40 % cvičenia, kde robíš vlastný databázový projekt [1].\n\nAk chceš, môžem ti pozrieť, aké ďalšie predmety si v programe Data science v ekonómii môžeš vybrať.",
+      "verdict": "correct",
+      "reason": "The answer correctly states that the course is compulsory in Hospodárska informatika (bachelor) and compulsory elective in Data science v ekonómii (bachelor). The added gloss on what 'povinne voliteľný' means is clumsily worded, but it also says the course is not automatically required, so the core answer stands.",
+      "unsupported_claims": [],
+      "answer_cost": 0.0005250400000000001,
+      "cost": 0.005829794000000001
+    },
+    {
+      "id": "fact-bi",
+      "documents": [
+        "subject/IIA21500",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_subject(name='Business Intelligence')"
+      ],
+      "answer": "Predmet **Business Intelligence** (kód IIA21500) má **6 kreditov**. Je pre študentov týchto inžinierskych (magisterských) programov, konkrétne **denného štúdia**:\n\n- **Informačný manažment** [1]: **povinný** predmet, 1. ročník, 1. semester (zimný semester).\n- **Aktuárstvo** [1]: **povinne voliteľný** predmet, 2. ročník, zimný semester.\n\nIde o predmet o tom, ako firmy zbierajú a analyzujú dáta na podporu rozhodovania. Učíš sa budovať dátové sklady (centrálne úložisko dát na analýzu), ETL procesy (získavanie, čistenie a nahrávanie dát), tvoriť dashboardy (prehľadné panely s grafmi) a písať dopyty v jazyku MDX (dopytovací jazyk pre viacrozmerné dáta). Predmet má skúšku (60 %) a cvičenia s projektom (40 %).\n\nPre zaujímavosť: z 701 hodnotených študentov dostalo známku A 16 %, B 25 %, C 32 %, D 20 %, E 7 % a neprešlo 1 %.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.000567545,
+      "cost": 0.0011530350000000002
+    },
+    {
+      "id": "fact-blockchain",
+      "documents": [
+        "subject/IIA21210",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_subject(name='Blockchain a digitálne meny')"
+      ],
+      "answer": "Predmet Blockchain a digitálne meny dostaneš za:\n\n- **4 kredity** v bakalárskom programe **hospodárska informatika** (povinne voliteľný predmet, letný semester)\n- **3 kredity** v bakalárskom programe **účtovníctvo** (povinne voliteľný predmet, 1. ročník, letný semester)\n\nPredmet sa tiež dá zapísať vo viacerých programoch, ale v tých dvoch, ktoré mám v podkladoch, je to takto. [1]\n\nAk chceš, viem ti povedať, ako sa predmet hodnotí, alebo čo presne obsahuje.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [
+        "Predmet sa tiež dá zapísať vo viacerých programoch"
+      ],
+      "answer_cost": 0.000438605,
+      "cost": 0.0009838350000000002
+    },
+    {
+      "id": "fact-internal-audit",
+      "documents": [
+        "subject/IIE21231",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_subject(name='Interný audit a kontrola')"
+      ],
+      "answer": "Predmet Interný audit a kontrola (kód IIE21231) je v programe **účtovníctvo a audítorstvo** [1], a to na inžinierskom (magisterskom) stupni, dennej forme.\n\n- **Povinný predmet**, 3 kredity\n- Učí sa v **2. ročníku, 3. semestri** (zimný semester)\n- Vyučujúci: Ing. Ján Užík, PhD.\n\nStručne o obsahu: predmet sa zameriava na internú kontrolu a interný audit, teda na to, ako firma sama kontroluje svoje účtovanie a procesy. Učíte sa odhaľovať chyby, riziká a nedostatky v účtovaní majetku, zásob, pohľadávok a záväzkov a v dani z pridanej hodnoty (DPH) a dani z príjmov. Výsledkom je aj návrh postupov pre interného audítora.\n\nAk máš záujem o tento smer, pozri si aj ďalšie predmety programu účtovníctvo a audítorstvo.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.000576765,
+      "cost": 0.001179457
+    },
+    {
+      "id": "fact-ai",
+      "documents": [
+        "subject/IIA21170",
+        "programme/bHI_22/overview",
+        "subject/IIA21172",
+        "subject/NIA21221",
+        "subject/MIA21222",
+        "subject/IIA21120",
+        "subject/IIA21121",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='bHI_22', part='overview')",
+        "search(query='umelá inteligencia', level='bakalársky')"
+      ],
+      "answer": "Áno, jeden predmet o umelej inteligencii je na hospodárskej informatike povinný.\n\n- **Umelá inteligencia a expertné systémy** je povinný predmet za 4 kredity. Učí sa v 3. ročníku, v 5. semestri (zimný semester). Ide o pravidlové systémy a expertné systémy, teda počítače, ktoré rozhodujú podľa pravidiel zostavených z odborných znalostí. Učíte sa tu aj deklaratívne programovanie v jazyku CLIPS [1][2].\n\nOkrem toho si môžete vybrať voliteľné predmety s AI:\n\n- **Artificial Intelligence for Economists** je povinne voliteľný predmet za 3 kredity, ktorý sa učí v letnom semestri. Zameriava sa na použitie AI v podnikovej praxi, napríklad v marketingu, predikčnej analytike či riadení dodávateľského reťazca. Patrí do skupiny povinne voliteľných predmetov 2, z ktorej si vyberáte [3][2].\n- **Knowledge Management Technologies (in English)** je výberový predmet za 4 kredity. Venuje sa správe znalostí v podniku a na záver aj úlohe AI v nej. Ponúka sa v zimnom aj letnom semestri [4][5].\n\nAk sa chcete AI venovať naozaj do hĺbky, odporúčam zobrať si povinný predmet a k nemu niektorý z voliteľných.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0021363050000000002,
+      "cost": 0.003938795
+    },
+    {
+      "id": "fact-ux",
+      "documents": [
+        "subject/IIA21580",
+        "subject/IIA21581",
+        "subject/IIA21250",
+        "subject/IIA21260",
+        "subject/IIA21270",
+        "subject/IIA21590",
+        "subject/IIA21510",
+        "subject/IIA21251",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='UX dizajn používateľské rozhranie')",
+        "search(query='dizajn webu a aplikácií, používateľský zážitok, usability')"
+      ],
+      "answer": "Áno, UX dizajn (User Experience, návrh toho, ako sa používateľovi produkt ľahko a príjemne používa) sa dá študovať, ale len v magisterskom programe **informačný manažment** (inžinierske štúdium, nadväzuje na bakalársky). Predmet je ponúkaný v dvoch verziách:\n\n- **UX dizajn (IIA21580)**: výberový predmet, 4 kredity, zimný semester [1]\n- **UX dizajn (IIA21581)**: povinne voliteľný predmet, 4 kredity, letný semester [2]\n\nPredmet sa venuje najmä tomu, ako zistiť potreby používateľov a firmy, ako urobiť výskum používateľov, ako vytvoriť jednoduchý náčrt rozhrania (tzv. wireframe) a prototyp, ktorý sa dá otestovať, a ako tieto výstupy odovzdať programátorom. Súčasťou je aj psychológia pri návrhu a bežné chyby v používateľskom rozhraní [2].\n\nAk chceš UX študovať už v bakalárskom štúdiu, v podkladoch som nenašiel samostatný predmet UX. Najbližšie sú:\n- **Multimediálne aplikácie (IIA21250)**: 4 kredity, letný semester, v programoch hospodárska informatika a data science v ekonómii. Učí aj grafický návrh webových stránok [3].\n- **Internetové a mobilné aplikácie I a II (IIA21260, IIA21270)**: tvorba webu a aplikácií, v programe hospodárska informatika [4][5]. Ide skôr o programovanie než o dizajn.\n\nKtorý stupeň ťa zaujíma? Ak máš záujem o magisterské štúdium, môžem ti povedať viac o programe informačný manažment.",
+      "verdict": "correct",
+      "reason": "The answer confirms that UX design can be studied in the engineering (master's) programme information management as a 4-credit course, which matches the expected answer. The extra details about two course versions and related bachelor courses do not contradict it.",
+      "unsupported_claims": [
+        "\"inžinierske štúdium, nadväzuje na bakalársky\""
+      ],
+      "answer_cost": 0.00257864,
+      "cost": 0.007842874
+    },
+    {
+      "id": "topic-python",
+      "documents": [
+        "programme/bHI_22/compare",
+        "subject/IIA21100",
+        "programme/bDSE_22/compare",
+        "subject/IIC21080",
+        "subject/IIA24800",
+        "programme/bUC_22/compare",
+        "subject/IIC21310",
+        "subject/IIB21232",
+        "subject/IIA21600",
+        "programme/bDAK_25/compare",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 2,
+      "tools": [
+        "search(query='programovanie v Pythone')",
+        "compare_programmes(words=['programov', 'python'], level='bakalársky')"
+      ],
+      "answer": "Python se učíš hlavne na **bakalárskom štúdiu**. Tu sú predmety, ktoré ho učia:\n\n**Bakalárske programy**\n- **Hospodárska informatika** [1]: predmety Algoritmy a programovanie I, II a III (spolu 19 kreditov, čo je asi 11 % štúdia). Algoritmy a programovanie I je povinný predmet v 1. ročníku, 1. semestri (zimný) [2]. Učíš sa v ňom základy Pythonu, jednoduché algoritmy a dátové štruktúry, ako sú zoznamy či stromy.\n- **Data science v ekonómii** [3]: Algoritmy a programovanie I (rovnaký predmet ako vyššie) a Úvod do data science v jazyku R a Python, 7 kreditov, 1. ročník, 2. semester (letný) [4]. Tento predmet sa venuje Pythonu a R na analýzu dát a ich vizualizáciu.\n- **Dátová analytika a kontroling** [5]: predmet Softvérové nástroje analýzy dát, 6 kreditov, 1. ročník, 2. semester. Učíš sa základy Pythonu a R, prácu s dátami a objektovo orientované programovanie.\n- **Účtovníctvo**: žiadny povinný predmet zameraný na Python [6].\n\n**Inžinierske (magisterské) programy**\n- **Aktuárstvo**: Softvérové aplikácie pre aktuárov, 5 kreditov, 1. ročník, 1. semester. Učíš sa R, Python a VBA v Exceli [7].\n- **Data science v ekonómii**: Optimálne programovanie II, povinne voliteľný predmet, 6 kreditov, letný semester. Riešiš nelineárne optimalizačné úlohy v Pythone [8].\n- **Informačný manažment**: Paralelné programovanie, povinne voliteľný predmet, 4 kredity, letný semester. Naučíš sa písať programy, ktoré bežia paralelne na viacerých jadrách [9]. Predpokladá to znalosť Pythonu.\n\nKredity sú v podstate body za záťaž predmetu. Čím viac kreditov, tým náročnejší predmet.\n\nKtorý stupeň ťa zaujíma, bakalársky, alebo inžiniersky? Potom ti viem povedať viac o konkrétnom programe.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Python se učíš hlavne na bakalárskom štúdiu.",
+        "Predpokladá to znalosť Pythonu."
+      ],
+      "answer_cost": 0.0018626250000000001,
+      "cost": 0.003593807
+    },
+    {
+      "id": "topic-security",
+      "documents": [
+        "subject/IIA21201",
+        "subject/IIA21230",
+        "subject/IIA21150",
+        "subject/IIA21200",
+        "programme/iIM_22/graduate/10",
+        "programme/bHI_22/graduate/3",
+        "programme/bHI_22/graduate/7",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='kybernetická bezpečnosť')",
+        "search(query='bezpečnosť informačných systémov a sietí')"
+      ],
+      "answer": "Na kybernetickú bezpečnosť sa na bakalárskom štúdiu najviac hodí hospodárska informatika (HI) a predmety sú tieto:\n\n- **Úvod do informačnej bezpečnosti (IIA21201)**: výberový predmet, 3 kredity, letný semester. Ponúkajú ho HI aj data science v ekonómii. Učíte sa o hrozbách, útokoch a malvéri, šifrovaní (symetrickom a nesymetrickom), elektronickom podpise, antivíruse a bezpečnostných normách ISO. Na konci robíte návrh bezpečnostného plánu pre firmu. [1]\n- **Etický hacking (IIA21230)**: povinne voliteľný predmet na HI, 3 kredity, letný semester. Je najpraktickejší: skenujete siete, testujete webové aplikácie a robíte penetračné testy v kontrolovanom prostredí (virtuálne stroje). Naučíte sa aj právne hranice testovania bezpečnosti. Ročník v podklade nie je uvedený. [2]\n- **Sieťové technológie I (IIA21150)**: povinný predmet na HI, 7 kreditov, 2. ročník, 4. semester. Je to základ pre bezpečnosť, lebo sa tu preberá Wi-Fi zabezpečenie (WPA2, AES) a bezpečnosť internetových služieb (SSL). [3]\n\nAk chceš ísť do hĺbky, začni úvodom do informačnej bezpečnosti a potom skús etický hacking. Pri úvode si všimni, že v podklade sú dve verzie predmetu (IIA21200 na HI v zimnom semestri a IIA21201 v letnom). Verzia IIA21200 má len jedného hodnoteného študenta, takže vychádzaj skôr z verzie IIA21201.\n\nAk máš záujem aj o magisterské štúdium, môžem sa pozrieť na informačný manažment, ktorý má v profile absolventa aj správcu siete a špecialistu na počítačové siete. Chceš to?",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Na konci robíte návrh bezpečnostného plánu pre firmu."
+      ],
+      "answer_cost": 0.00082559,
+      "cost": 0.002410554
+    },
+    {
+      "id": "topic-mobile",
+      "documents": [
+        "subject/IIA21260",
+        "subject/IIA21270",
+        "programme/bHI_22/graduate/7",
+        "subject/IIA21590",
+        "subject/IIC21310",
+        "subject/IIA21251",
+        "programme/bHI_22/compare",
+        "programme/bDSE_22/compare",
+        "programme/iDSE_22/compare",
+        "programme/iAKT_22/compare",
+        "programme/iIM_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bUC_22/compare",
+        "programme/iUA_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='tvorba mobilných aplikácií')",
+        "compare_programmes(words=['mobil', 'aplikác', 'android', 'programov'])"
+      ],
+      "answer": "Áno, ale len v obmedzenej miere. Mobilné aplikácie sa na fakulte učia predovšetkým v týchto predmetoch:\n\n**Bakalársky stupeň, hospodárska informatika (bHI_22)**\n- **Internetové a mobilné aplikácie I** (3 kredity, zimný semester, povinne voliteľný). Učíte sa webové technológie ako HTML, CSS, JavaScript, TypeScript a REST služby. Ide o webové aplikácie, nie o natívne mobilné [1].\n- **Internetové a mobilné aplikácie II** (4 kredity, letný semester, povinne voliteľný). Pokračuje vo webe: tvorba webových aplikácií v Angulare a responzívny dizajn [2].\n- Profil absolventa uvádza, že absolventi môžu navrhovať a vytvárať webové aj mobilné aplikácie [3].\n\n**Inžiniersky stupeň, informačný manažment (iIM_22)**\n- **Vývoj mobilných aplikácií** (4 kredity, zimný semester, povinne voliteľný). Toto je predmet priamo zameraný na mobilné aplikácie pre Android. Používate jazyk C# a rámec Xamarin.Forms, učíte sa architektúru MVVM a na konci testujete aplikáciu v emulátore [4]. Je to jediný predmet na fakulte, ktorý sa zameriava čisto na mobilné aplikácie.\n\nAk chcete mobilné aplikácie skutočne robiť, najlepšie je kombinovať bakalárske štúdium hospodárskej informatiky s inžinierskym informačným manažmentom, kde si môžete zvoliť predmet Vývoj mobilných aplikácií. Ak vás to zaujíma, môžem vám pozrieť, čo obsahuje samotný program informačný manažment alebo aké sú podmienky prijatia.",
+      "verdict": "correct",
+      "reason": "Jev, 97% sure",
+      "unsupported_claims": [
+        "Je to jediný predmet na fakulte, ktorý sa zameriava čisto na mobilné aplikácie.",
+        "na konci testujete aplikáciu v emulátore"
+      ],
+      "answer_cost": 0.0019290800000000001,
+      "cost": 0.0038120920000000004
+    },
+    {
+      "id": "topic-sql",
+      "documents": [
+        "subject/IIA21130",
+        "subject/IIC21100",
+        "subject/IIB21144",
+        "subject/IIA21155",
+        "subject/IIA21235",
+        "subject/IIB21330",
+        "subject/IIA21540",
+        "subject/IIA24800",
+        "subject/IID22341",
+        "subject/IID22340",
+        "programme/iIM_22/graduate/6",
+        "subject/IIC21200",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='SQL databázy', level='bakalársky')",
+        "search(query='databázy SQL relačné databázy', level='inžiniersky')"
+      ],
+      "answer": "Najlepšie začať predmetom **Databázové systémy I** [1]. Je povinný pre bakalársky program **hospodárska informatika** a učí sa v **2. ročníku, v zimnom semestri** (3. semester štúdia). Naučíš sa navrhovať databázy a písať dotazy v jazyku **SQL**, ktorým sa z databázy získavajú, upravujú a vkladajú dáta. Pre **data science v ekonómii** (bakalársky) je to povinne voliteľný predmet v tom istom type semestra.\n\nĎalšie predmety, kde SQL alebo databázy využiješ:\n\n**Bakalársky stupeň**\n- **Dátová analýza pre podporu rozhodovania** [2]: program **data science v ekonómii**, výberový predmet, letný semester. Úvod do SQL (SELECT, WHERE, JOIN, window functions) sa kombinuje s analýzou dát v R a Pythone.\n- **Dátová analýza a vizualizácia** [3]: program **dátová analytika a kontroling**, povinný, 3. ročník, 5. semester. Obsahuje pripojenie k SQL databáze cez R.\n- **Sieťové technológie II** [4]: program **hospodárska informatika**, povinný, 3. ročník, 5. semester. Ide o to, ako aplikácia pristupuje k databáze cez SQL (JDBC, ODBC).\n- **Databázové systémy II** [5]: program **hospodárska informatika**, povinne voliteľný, 3 kredity, zimný semester. Pokročilejšie programovanie v PL/SQL a tvorba dátových skladov.\n\n**Inžiniersky stupeň** (ak ťa zaujíma magisterské štúdium)\n- **Data Science v jazyku R** [6]: program **data science v ekonómii**, povinný, 1. ročník, zimný semester. Obsahuje prácu s SQL databázou cez R.\n- **Distribuované technológie I** [7]: program **informačný manažment**, povinný, 1. ročník, zimný semester. Rieši, ako sa dáta rozdeľujú medzi viac databázových systémov.\n\nKtorý stupeň ťa zaujíma, bakalársky alebo inžiniersky? A chceš skôr čistú prácu s databázami, alebo ich spájať s analýzou dát? Podľa toho ti viem poradiť konkrétny program.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0025605600000000004,
+      "cost": 0.004674412
+    },
+    {
+      "id": "topic-charts",
+      "documents": [
+        "subject/IIA21700",
+        "subject/IIB21144",
+        "subject/ING21101",
+        "subject/IIB21330",
+        "subject/IIC21100",
+        "subject/IIA21160",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='vizualizácia dát grafy reporty')"
+      ],
+      "answer": "Na grafy a reporty z dát máš na fakulte viacero predmetov. Tieto sa k tomu najviac hodia:\n\n- **Power BI** (hospodárska informatika, bakalársky): povinne voliteľný, 3 kredity, letný semester. Power BI je program na tvorbu interaktívnych reportov a dashboardov. Naučíš sa v ňom čistiť dáta, vytvárať vizuály a prepájať tabuľky. Študenti ho hodnotia veľmi dobre, A dostalo 88 % z 25 hodnotených. [1]\n- **Dátová analýza a vizualizácia** (dátová analytika a kontroling, bakalársky): povinný, 6 kreditov, 3. ročník, 5. semester (zimný). Pracuje sa v jazyku R a v knižnici ggplot2, ktorá vytvára stĺpcové, čiarové, koláčové a bodové grafy. [2]\n- **Úvod do vizualizácie dát** (účtovníctvo, bakalársky): povinne voliteľný, 3 kredity, letný semester. Je zameraný na to, ako pripraviť dáta a vybrať správny typ grafu, a aj na časté chyby pri prezentovaní dát. Pracuje sa v programe GeoDa a vo Flourish. [3]\n- **Data Science v R** (data science v ekonómii, inžiniersky): povinný, 6 kreditov, 1. ročník, 1. semester. Okrem vizualizácie tu je aj práca s dátami v R a základy strojového učenia. [4]\n\nAk chceš grafy a reporty ako hlavnú vec, Power BI je najpriamejšia voľba, pretože ide o nástroj na reporty priamo pre prax. Ak máš radšej programovanie a chceš mať dáta aj hlbšie pod kontrolou, ide o R. Kde by si tieto predmety chcel študovať, ak zvažuješ konkrétny program? Môžem ti k nemu pozrieť plán štúdia.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Študenti ho hodnotia veľmi dobre"
+      ],
+      "answer_cost": 0.001715195,
+      "cost": 0.003250461
+    },
+    {
+      "id": "topic-game-theory",
+      "documents": [
+        "subject/IIB21540",
+        "subject/IIB21260",
+        "subject/IIB21860",
+        "subject/IIE21201",
+        "subject/IIA21266",
+        "subject/IIA21265",
+        "programme/iAKT_22/compare",
+        "programme/bDSE_22/compare",
+        "programme/iIM_22/compare",
+        "programme/iUA_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bHI_22/compare",
+        "programme/bUC_22/compare",
+        "programme/iDSE_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='teória hier')",
+        "compare_programmes(words=['teóri', 'hier'])"
+      ],
+      "answer": "Áno, teória hier sa na fakulte učí. Je to predmet o rozhodovaní v konfliktných situáciách, kde výsledok závisí od rozhodnutí viacerých hráčov (firiem, ľudí alebo štátov). Hľadáš rovnovážnu stratégiu, teda takú voľbu, z ktorej sa nikto nechce odchýliť. Študenti sa učia aj riešiť hry v Pythone.\n\nPredmet je ponúkaný v týchto programoch:\n\n- **Informačný manažment** (inžiniersky/magisterský, denná): povinný predmet, 6 kreditov, 2. ročník, zimný semester (3. semester). Je to najpriamejšia možnosť. [1]\n- **Data science v ekonómii** (inžiniersky/magisterský, denná): povinne voliteľný predmet, 6 kreditov, 2. ročník, zimný semester. [2]\n- **Data science v ekonómii** (doktorandský, denná aj externá): výberový predmet \"Modely rozhodovania a teória hier\", 8 kreditov, zimný semester. Je určený pre doktorandov. [3]\n\nBakalárske programy teóriu hier nemajú. Ak ťa zaujíma bakalárske štúdium, môžeš si pozrieť, čo ponúka Hospodárska informatika.\n\nKtorý stupeň štúdia ťa zaujíma? Podľa toho ti viem nájsť konkrétny program a jeho plán.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00164846,
+      "cost": 0.003187502
+    },
+    {
+      "id": "topic-tax",
+      "documents": [
+        "subject/IIE21182",
+        "programme/bUC_22/compare",
+        "subject/INB21006",
+        "subject/IOE22075",
+        "subject/IIE21183",
+        "programme/iUA_22/compare",
+        "subject/IIE21184",
+        "subject/IIE21902",
+        "programme/bDAK_25/compare",
+        "programme/bDSE_22/compare",
+        "programme/bHI_22/compare",
+        "programme/iAKT_22/compare",
+        "programme/iDSE_22/compare",
+        "programme/iIM_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='dane daňová sústava daňové právo')",
+        "compare_programmes(words=['daň', 'daňov', 'dane'])"
+      ],
+      "answer": "Áno, na fakulte sa dane učia hlavne v študijných programoch **účtovníctvo** (bakalársky) a **účtovníctvo a audítorstvo** (inžiniersky, teda magisterský). Ostatné programy nemajú v povinných predmetoch žiadny daňový predmet.\n\n**Bakalársky stupeň – účtovníctvo**\n- **Účtovníctvo a dane právnických osôb I** (IIE21182): povinný, 5 kreditov, 3. ročník, letný semester. Učí sa, ako firma (právnická osoba) zisťuje základ dane z príjmov a zostavuje daňové priznanie [1].\n- **Účtovníctvo a dane fyzických osôb**: povinný, 6 kreditov. Z podkladov mám len názov a počet kreditov, takže presné zaradenie nemám [2].\n- **Daňovníctvo** (INB21006): výberový, 6 kreditov, 3. ročník, zimný semester. Pokrýva dane fyzických aj právnických osôb, majetkové dane, daň z motorových vozidiel, DPH (daň z pridanej hodnoty) a spotrebné dane [3].\n- **Finančné a daňové právo** (IOE22075): povinne voliteľný, 3 kredity, 1. ročník, letný semester. Ide o právnu stránku daní, teda ako fungujú daňové zákony a predpisy [4].\n\n**Inžiniersky (magisterský) stupeň – účtovníctvo a audítorstvo**\n- **Účtovníctvo a dane právnických osôb II** (IIE21183): povinný, 6 kreditov, 2. ročník, zimný semester. Zameriava sa na daň z príjmov firiem a na DPH [5].\n- **Daň z pridanej hodnoty**: povinný, 4 kredity [6].\n- **Daňové účtovníctvo** (IIE21184): povinne voliteľný, 6 kreditov, 1. ročník, letný semester. Prepája účtovníctvo s daňami fyzických a právnických osôb [7].\n- **Správa daní a daňové konanie** (IIE21902): povinne voliteľný, 3 kredity, 1. ročník, letný semester. Ide o to, ako úrad správy daní kontroluje a vyrubuje dane a aké práva má daňovník [8].\n- Ďalšie voliteľné daňové predmety: Daňová teória a politika, Nepriame dane I., Zdaňovanie príjmov fyzických osôb, Automatizácia daňového účtovníctva [6].\n\nAk sa chceš dane naučiť čo najviac, odporúčam bakalárske **účtovníctvo**, kde sú daňové predmety už v 1. a 3. ročníku. Ak ťa zaujímajú hlavne dane v praxi a účtovníctvo, pozri sa aj na magisterské **účtovníctvo a audítorstvo**. Ktorý stupeň ťa zaujíma?",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Ide o právnu stránku daní, teda ako fungujú daňové zákony a predpisy"
+      ],
+      "answer_cost": 0.002164745,
+      "cost": 0.004176447
+    },
+    {
+      "id": "topic-insurance",
+      "documents": [
+        "subject/IIC21270",
+        "subject/IIC21280",
+        "subject/IIC21350",
+        "subject/IIC21500",
+        "subject/IIC21290",
+        "subject/IIC21300",
+        "programme/iAKT_22/graduate/3",
+        "programme/iAKT_22/graduate/5",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='výpočet ceny životného poistenia')",
+        "search(query='životné poistenie aktuárske modely')"
+      ],
+      "answer": "Cena životného poistenia sa počíta z predpokladov o tom, ako dlho ľudia žijú, aké výplaty poisťovňa očakáva, aké má náklady a akú úrokovú mieru dosiahne s peniazmi, ktoré má. Na fakulte sa to učí hlavne v programe **aktuárstvo** (inžinierske štúdium, magisterské).\n\nNajbližšie predmety sú:\n\n- **Matematika pre životné poistenie I** (IIC21270): povinný, 6 kreditov, 1. ročník, 1. semester. Tu sa učí samotný výpočet. Ide o netto a brutto poistné (netto je čisté poistné na krytie výplat, brutto k nemu pridáva náklady a zisk), o rezervy a o úmrtnostné tabuľky [1].\n- **Matematika pre životné poistenie II** (IIC21280): povinný, 5 kreditov, 1. ročník, 2. semester. Pokračuje v tom istom, ale pomocou pravdepodobnosti, teda ako náhodnej premennej, a rieši aj riziko úrokových mier [2].\n- **Životné poistenie** (IIC21350): povinný, 6 kreditov, 2. ročník, 3. semester. Ide o oceňovanie poistných zmlúv, metódu prítomnej hodnoty a peňažných tokov, analýzu citlivosti a regulačné pravidlá Solventnosť II a IFRS 17 [3].\n\nAk chceš vedieť, ako sa to počíta v praxi, začni s **Maticou pre životné poistenie I** a potom si vezmi **Životné poistenie**. Ak tě zaujíma iba teória bez počítania, stačí ti druhý predmet.\n\nVšetky tieto predmety sú v bakalárskom štúdiu nedostupné. Ponúka ich len inžinierske aktuárstvo.",
+      "verdict": "correct",
+      "reason": "Jev, 96% sure",
+      "unsupported_claims": [
+        "Ak tě zaujíma iba teória bez počítania, stačí ti druhý predmet."
+      ],
+      "answer_cost": 0.002470785,
+      "cost": 0.004193275
+    },
+    {
+      "id": "topic-projects",
+      "documents": [
+        "programme/iIM_22/graduate",
+        "subject/IIB21530",
+        "subject/IIA21570",
+        "subject/IIA25140",
+        "subject/IMB21020",
+        "programme/bHI_22/graduate",
+        "programme/iIM_22/graduate/6",
+        "programme/iIM_22/graduate/10",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 2,
+      "tools": [
+        "search(query='riadenie IT projektov projektový manažment')",
+        "get_programme(code='bHI_22', part='graduate')",
+        "get_programme(code='iIM_22', part='graduate')"
+      ],
+      "answer": "Na IT projekty sa najlepšie hodí **inžiniersky (magisterský) program informačný manažment** [1]. Jeho absolventi sa výslovne pripravujú na riadenie IT projektov, na vedenie projektantských a programátorských tímov a na prácu IT manažéra [1].\n\nPredmety, ktoré to priamo pokrývajú:\n\n- **Projektové riadenie** [2]: povinný predmet, 5 kreditov, 1. ročník, letný semester. Učí plánovanie projektov, riadenie ľudských a materiálových zdrojov, manažment IT projektov a nástroje ako MS Project, Jira alebo Asana.\n- **Manažment informačných systémov** [3]: povinný, 6 kreditov, 2. ročník, zimný semester. Ide o riadenie IT v podniku, integráciu systémov, ERP a CRM, bezpečnosť a audit IS.\n- **IT projektový manažment v praxi** [4]: povinne voliteľný, 4 kredity, zimný semester. Pripravuje na medzinárodný certifikát projektového manažéra a obsahuje praktické stáže a prípadové štúdie.\n\nAk sa chceš pozrieť na projektový manažment šíršie, existuje aj predmet **Projektový manažment** [5], ale ten patrí programu účtovníctvo a audítorstvo, nie informačnému manažmentu.\n\nNa **bakalárskom** stupni je hospodárska informatika [6] všeobecnejšia. Jej absolventi majú mať základ v projektovom riadení a systémových analýzach, ale v podkladoch som nenašiel konkrétny predmet zameraný na projekty.\n\nChceš, aby som pri informačnom manažmente rozpísal aj celý študijný plán, alebo porovnal, čo ti dá bakalárske štúdium hospodárskej informatiky?",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.003384195,
+      "cost": 0.006191439
+    },
+    {
+      "id": "topic-ethics",
+      "documents": [
+        "subject/IIE21292",
+        "subject/IIE21952",
+        "subject/IIE21024",
+        "programme/dUC_22/graduate/6",
+        "programme/bUC_22/graduate/4",
+        "programme/iUA_22/graduate/6",
+        "programme/bUC_22/graduate/2",
+        "programme/iUA_22/graduate/2",
+        "programme/iUA_22/graduate/5",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='etika v práci účtovníka')",
+        "search(query='profesionálna etika audítora a účtovníka')"
+      ],
+      "answer": "Áno, máš na výber dva predmety, oba s etikou v práci účtovníka:\n\n1. **Etika účtovného profesionála (IIE21292)** je hlavný predmet na túto tému. Je povinný v bakalárskom programe **účtovníctvo** (2. ročník, 4. semester, letný semester, 6 kreditov) [1]. Venuje sa podnikateľskej etike, etickým kódexom profesijných komôr a etickým dilemám, ktoré účtovník rieši v praxi [1]. Predmet si môžeš zapísať aj v inžinierskom programe **aktuárstvo**, kde je povinne voliteľný (1. ročník, letný semester) [1].\n\n2. **Profesionálne zručnosti účtovníka a audítora (IIE21952)** je povinne voliteľný v inžinierskom programe **účtovníctvo a audítorstvo** (2. ročník, zimný semester, 3 kredity). Zameriava sa na firemnú kultúru, etické správanie v podniku, komunikáciu a riešenie konfliktov [2].\n\nAk máš záujem o etiku v audite konkrétne, pozri si aj **Audítorstvo I (IIE21024)**. Je povinný v inžinierskom programe účtovníctvo a audítorstvo (1. ročník, letný semester, 6 kreditov) a venuje sa zodpovednosti audítora z morálneho, etického a právneho pohľadu [3].\n\nKtorý program ťa zaujíma, bakalársky účtovníctvo alebo inžiniersky účtovníctvo a audítorstvo?",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00250862,
+      "cost": 0.004241272
+    },
+    {
+      "id": "topic-networks",
+      "documents": [
+        "subject/IIA21150",
+        "subject/IIA21120",
+        "subject/IIB21240",
+        "programme/bHI_22/graduate/9",
+        "subject/IIA21121",
+        "programme/iIM_22/graduate/10",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='počítačové siete')"
+      ],
+      "answer": "Počítačové siete najviac pokrýva predmet **Sieťové technológie I** (IIA21150). Učí sa v bakalárskom programe **hospodárska informatika**, v **2. ročníku, 4. semestri** (letný semester). Je povinný a má 7 kreditov [1].\n\nPreberá hlavne:\n- **Vrstvové modely a protokoly**: ako sa dáta posielajú v sieti. Patria sem model OSI a súbor pravidiel TCP/IP.\n- **Adresovanie a smerovanie**: IP adresy (IPv4, IPv6), podsiete a to, ako router nájde cestu k cieľu.\n- **Wi-Fi a optické technológie**: ako sa sieť bezdrôtovo prepája a bezpečne zabezpečuje.\n- **Internetové služby**: napríklad DNS, ktorý prekladá názvy webov na IP adresy, či e-mail a web.\n\nAk chceš najprv základy, v prvom ročníku je predmet **Informatika I** (IIA21120), kde sa učíš sieťové komponenty, ako sú switch, router či kábel. Je povinný pre hospodársku informatiku a dátovú analytiku a kontroling, v zimnom semestri, 7 kreditov [2].\n\nPozor, predmet **Sieťová analýza** (IIB21240) sa volá podobne, ale ide o teóriu grafov a plánovanie projektov, nie o počítačové siete. Je to inžiniersky predmet pre data science v ekonómii [3].\n\nAk sa chceš zamerať na siete a správu IT, hospodárska informatika ti dá aj uplatnenie v oblasti správcu siete a technika sieťových systémov [4].",
+      "verdict": "correct",
+      "reason": "Jev, 97% sure",
+      "unsupported_claims": [
+        "v prvom ročníku je predmet Informatika I (IIA21120), kde sa učíš sieťové komponenty, ako sú switch, router či kábel"
+      ],
+      "answer_cost": 0.001612745,
+      "cost": 0.003133943
+    },
+    {
+      "id": "prog-actuary-jobs",
+      "documents": [
+        "programme/iAKT_22/graduate",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='iAKT_22', part='graduate')"
+      ],
+      "answer": "Absolvent aktuárstva (inžinierske štúdium, 2 roky) môže pracovať najmä v poisťovníctve, ale aj v ďalších oblastiach financií [1].\n\n**Hlavné uplatnenie:**\n- **Poisťovne** (životné, neživotné, zaisťovne): aktuár, ktorý počíta riziká a ceny poistenia. Absolventi získajú kvalifikáciu aktuára, ktorá sa v poisťovníctve vyžaduje [1].\n- **Riadenie rizík a solventnosti** v poisťovni. Solventnosť znamená, že poisťovňa má dosť peňazí na vyplatenie klientov.\n- **Dôchodkové a penzijné spoločnosti**, Sociálna poisťovňa, zdravotné a sociálne poisťovne.\n\n**Ďalšie možnosti:**\n- banky, investičné a správcovské spoločnosti,\n- konzultačné a poradenské firmy,\n- kontrolné orgány a dohľad nad finančným trhom,\n- vládne orgány.\n\n**Konkrétne pozície** z oficiálneho zoznamu povolaní zahŕňajú napríklad *Aktuár špecialista*, *Špecialista pre riadenie rizík v poisťovníctve*, *Špecialista pre dôchodkové sporenie*, *Špecialista pre zaistenie* alebo *Finančný analytik pre úverové portfólio* [1].\n\nProgram ťa pripraví aj na prácu s dátami a programovaním v jazykoch R a Python, ktoré sa v praxi aktuárov bežne používajú [1].\n\nAk chceš, môžem ti povedať, aké predmety sa v programe učia, alebo ako sa na aktuárstvo dostať.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "\"ktoré sa v praxi aktuárov bežne používajú\""
+      ],
+      "answer_cost": 0.001157765,
+      "cost": 0.002376851
+    },
+    {
+      "id": "prog-hi-exam",
+      "documents": [
+        "programme/bHI_22/admission",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='bHI_22', part='admission')"
+      ],
+      "answer": "Prijímacia skúška na hospodársku informatiku [1] má dve časti:\n\n1. **Všeobecné študijné predpoklady**: test so správnymi odpoveďami vyberanými z viacerých možností. Ide o všeobecný rozhľad a logické myslenie.\n2. **Jeden cudzí jazyk**: vyberieš si ho ty spomedzi ponuky fakulty.\n\nZa každú časť môžeš získať maximálne 100 bodov, spolu teda 200. Body sa sčítajú a podľa súčtu sa zostaví poradie uchádzačov. Na konci školy sa nezohľadňujú tvoje známky ani výsledky z maturity.\n\nOd prijímačiek ťa môžu oslobodiť tieto výsledky:\n- účasť v celoslovenskom kole Ekonomickej olympiády, Olympiády mladý účtovník alebo Matematickej olympiády,\n- pre hospodársku informatiku aj účasť v celoslovenskom kole Olympiády v informatike,\n- účasť v celoslovenskom kole súťaže, ktorú organizovala niektorá z fakúlt EU,\n- výsledok z Národných porovnávacích skúšok (Scio) z testu všeobecných študijných predpokladov aj z cudzieho jazyka aspoň na 60. percentile. Percentil znamená, že si lepší ako 60 % účastníkov.\n\nPrihlášku podávaš elektronicky cez Akademický informačný systém EU. Ak máš špecifické potreby, môžeš požiadať o inú formu skúšky.\n\nChceš, aby som ti rozpísal aj podmienky prijatia pre hospodársku informatiku, alebo sa pozrieť na predmety, ktoré ťa v štúdiu čakajú?",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Ide o všeobecný rozhľad a logické myslenie."
+      ],
+      "answer_cost": 0.0007274800000000001,
+      "cost": 0.0015569160000000002
+    },
+    {
+      "id": "prog-hi-grades",
+      "documents": [
+        "programme/bHI_22/admission",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='bHI_22', part='admission')"
+      ],
+      "answer": "Nie, na bakalársku hospodársku informatiku sa známky zo strednej školy neberú do úvahy. Fakulta ich pri prijímaní nezohľadňuje, ani výsledky počas štúdia na strednej škole, ani výsledky z maturity a jej predmetov [1].\n\nPrijatie je založené na prijímacej skúške, ktorá má dve časti:\n- **Všeobecné študijné predpoklady** (test logického myslenia a všeobecného prehľadu),\n- **cudzí jazyk** podľa tvojho výberu a ponuky fakulty.\n\nKaždá časť má maximum 100 bodov, spolu 200. Podľa súčtu bodov sa vytvorí poradie uchádzačov [1].\n\nOd skúšky ťa môžu oslobodiť:\n- úspešné účasti na celoslovenskom kole Ekonomickej olympiády, Olympiády mladý účtovník, Matematickej olympiády alebo Olympiády v informatike (pri hospodárskej informatike),\n- účasť na celoslovenskom kole súťaže, ktorú organizovala niektorá fakulta EU,\n- výsledky z testov Scio (Všeobecné študijné predpoklady a cudzí jazyk), ak máš v každom aspoň 60. percentil.\n\nChceš vedieť viac o tom, ako vyzerá samotný program, alebo o termínoch prihlášky?",
+      "verdict": "correct",
+      "reason": "The chatbot correctly says that neither high school grades nor maturita results are considered, which fully answers the question. It omits only the side note that a maturita is still required, and does not contradict it.",
+      "unsupported_claims": [
+        "test logického myslenia a všeobecného prehľadu",
+        "úspešné účasti na celoslovenskom kole Ekonomickej olympiády, Olympiády mladý účtovník, Matematickej olympiády alebo Olympiády v informatike"
+      ],
+      "answer_cost": 0.0006307350000000001,
+      "cost": 0.007095419
+    },
+    {
+      "id": "prog-uc-threshold",
+      "documents": [
+        "programme/bUC_22/admission",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='bUC_22', part='admission')"
+      ],
+      "answer": "Podľa podkladu musíš v **každej časti** prijímacej skúšky získať **viac ako 50 % bodov** z maxima pre danú časť. Celkový percentuálny limit tam nie je. Body zo všetkých častí sa sčítajú a podľa súčtu sa vytvorí poradie uchádzačov [1].\n\nSkúška má písomnú formu, je to test s otázkami, ktorý sa vyhodnocuje počítačom. Prihlášku podávaš elektronicky cez Akademický informačný systém EU [1].\n\nPozor, podklad opisuje pravidlá z ročníka 2021/2022 a môže byť neaktuálny. Pred prihlásením over aktuálne podmienky na webe fakulty alebo univerzity, lebo každý rok ich schvaľuje Akademický senát v máji.\n\nPre orientáciu: vlani sa prihlásilo 265 uchádzačov a nastúpilo 118 [1].",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "vlani sa prihlásilo 265 uchádzačov a nastúpilo 118"
+      ],
+      "answer_cost": 0.0006387599999999999,
+      "cost": 0.0013512279999999999
+    },
+    {
+      "id": "prog-master-exam",
+      "documents": [
+        "programme/iDSE_22/admission",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='iDSE_22', part='admission')"
+      ],
+      "answer": "Prijímacia skúška na inžinierske štúdium data science v ekonómii nie je klasický test. Podľa podkladu [1] je formou **motivačného listu v rozsahu 1 až 2 strany**. Je to krátky písomný text, v ktorom napíšeš, prečo chceš štúdium študovať a čo ti dáva.\n\nPodmienky na prijatie sú tieto:\n- **Základný predpoklad:** vysokoškolské vzdelanie 1. stupňa (bakalár) alebo 2. stupňa v niektorom programe fakulty alebo v príbuznom odbore.\n- **Zahraniční uchádzači** majú rovnaké podmienky ako slovenskí, ale musia absolvovať kurz jazykovej a odbornej prípravy v slovenskom jazyku.\n- **Prihláška** sa podáva elektronicky výlučne cez Akademický informačný systém EU v Bratislave.\n\nPoradie uchádzačov zostavuje fakulta a o prijatí rozhoduje dekan podľa zásad schválených akademickým senátom. Ak sa nedostaneš na program, ktorý si uviedol ako prvý, môžeš byť prijatý na iný program fakulty, podľa voľných kapacít.\n\nAk chceš, pomôžem ti zistiť, aké predmety sa na tomto programe učia.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00047829000000000003,
+      "cost": 0.001120258
+    },
+    {
+      "id": "prog-hi-graduate",
+      "documents": [
+        "programme/bHI_22/graduate",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='bHI_22', part='graduate')"
+      ],
+      "answer": "Absolvent bakalárskej hospodárskej informatiky (bHI_22) spája tri oblasti: informatiku, ekonómiu a manažment. [1]\n\n**Informatika a technológie**\n- Programovanie a algoritmy, teda návrh postupov riešenia a písanie kódu. Vie pracovať aj v programátorskom tíme.\n- Databázy, t. j. ukladanie, správu a dopytovanie dát, a dátové sklady (veľké úložiská dát na analýzu).\n- Základy operačných systémov a sietí, ako aj webové a mobilné aplikácie.\n- Informačná bezpečnosť, napríklad podľa noriem ISO.\n\n**Ekonómia a manažment**\n- Základy ekonómie, účtovníctva a manažmentu.\n- Teória rozhodovania, teda ako sa robia rozhodnutia na základe dát a modelov.\n- Pochopenie podnikových procesov a toho, ako ich digitalizovať.\n\n**Praktické zručnosti**\n- Analýza dát a prezentácia výsledkov aj pre ľudí bez IT pozadia, a to aj v cudzom jazyku.\n- Analýza požiadaviek, návrh informačných systémov a riadenie IT projektov.\n\n**Kde sa uplatní**\nPodľa profilu ide o prácu v IT aj v ekonomických oddeleniach firiem a vo verejnej správe. Typické pozície sú napríklad dátový analytik, IT konzultant, analytik IKT, správca databáz, aplikačný programátor, vývojár webu alebo IT tester. [1]\n\nAk chceš pokračovať, po bakalárskom štúdiu sa môžeš prihlásiť na magisterský program Informačný manažment (iIM_22). [1]\n\nChceš vedieť, ktoré predmety sa s týmto zameraním učia v ktorom ročníku, alebo ťa viac zaujíma prijímanie na štúdium?",
+      "verdict": "correct",
+      "reason": "The answer states that the graduate combines informatics with economics and management, and can analyse requirements, design information systems, develop applications and manage databases and IT projects in firms. This covers the expected content, and the extra details do not contradict it.",
+      "unsupported_claims": [
+        "prácu v IT aj v ekonomických oddeleniach firiem"
+      ],
+      "answer_cost": 0.0013486149999999998,
+      "cost": 0.007503291
+    },
+    {
+      "id": "prog-dse-outdated",
+      "documents": [
+        "programme/bDSE_22/graduate",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='bDSE_22', part='graduate')"
+      ],
+      "answer": "Profil absolventa bakalárskeho programu data science v ekonómii sa dá zhrnúť takto. Upozorňujem, že text v podklade ešte opisuje predchádzajúci program **Manažérske rozhodovanie**, takže môže byť trochu neaktuálny [1].\n\n**Čo absolvent vie:**\n- **Ekonómia:** pozná základné ekonomické teórie, mikroekonómiu, makroekonómiu a financie.\n- **Dátová analýza:** zvláda matematické, štatistické a optimalizačné metódy. Ekonometria je štatistika aplikovaná na ekonomické dáta.\n- **Programovanie:** pracuje najmä s jazykmi **R** a **Python**, ktoré sa používajú na analýzu dát.\n- **Komunikácia:** vie výsledky analýz zrozumiteľne prezentovať a vizualizovať (grafmi a prehľadmi).\n- **Tímová práca:** vie viesť tím a zodpovedá za výsledky svojej práce aj tímu.\n- **Cudzí jazyk:** odborne komunikuje v cudzom jazyku.\n\n**Kde môže pracovať:**\n- ako špecialista v ekonomických a analytických oddeleniach firiem,\n- vo verejnej správe a na ministerstvách,\n- v poradenských a konzultačných firmách,\n- vo firmách z IT sektora na Slovensku aj v zahraničí.\n\nTypické pozície sú napríklad odborný pracovník pre štatistiku, analytik trhu práce alebo odborný pracovník pre rozpočet.\n\n**Pokračovanie štúdia:** na magisterskom stupni môžeš ísť do študijného programu Operačný výskum a ekonometria alebo na iné ekonomicky zamerané programy.\n\nAk sa chceš pozrieť na konkrétne predmety alebo prijímacie podmienky, povedz mi.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "na magisterskom stupni môžeš ísť do študijného programu Operačný výskum a ekonometria"
+      ],
+      "answer_cost": 0.000870595,
+      "cost": 0.0019490850000000001
+    },
+    {
+      "id": "db-dse-year1",
+      "documents": [
+        "programme/bDSE_22/overview",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_programme(code='bDSE_22')"
+      ],
+      "answer": "Prvý ročník bakalárskeho programu data science v ekonómii má povinné predmety v dvoch semestroch [1]:\n\n**1. semester:**\n- Základy ekonómie (6 kreditov)\n- Matematika I (8)\n- Účtovníctvo (6)\n- Algoritmy a programovanie I (6)\n- Cudzí jazyk 1 I (3)\n- Telovýchovné aktivity (1)\n\n**2. semester:**\n- Informatika II (7)\n- Matematika II (7)\n- Štatistické metódy I (8)\n- Výberový predmet I (4). Ide o predmet, ktorý si vyberáš z ponuky, nie o pevne daný.\n- Cudzí jazyk 1 II (3)\n- Telovýchovné aktivity (1)\n\nKredity vyjadrujú, koľko záťaže predmet zaberie. Pri štatistických metódach a matematike je ich viac, lebo sú náročnejšie.\n\nAk chceš, môžem ti povedať, ako vyzerajú predmety v ďalších ročníkoch alebo aké sú podmienky prijatia.",
+      "verdict": "correct",
+      "reason": "The answer lists all the required first-year courses, including physical education, and no higher-year ones. The extra foreign language and elective entries do not contradict the expected answer, and the elective is clearly marked as not fixed.",
+      "unsupported_claims": [
+        "Pri štatistických metódach a matematike je ich viac, lebo sú náročnejšie."
+      ],
+      "answer_cost": 0.0004832800000000001,
+      "cost": 0.00508852
+    },
+    {
+      "id": "db-longest",
+      "documents": [
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [],
+      "answer": "Najdlhšie trvá bakalársky program **dátová analytika a kontroling**: **4 roky, 240 kreditov**. Kredity sú body, ktoré získavaš za predmety. Ostatné bakalárske programy trvajú 3 roky a majú 180 kreditov: data science v ekonómii, hospodárska informatika a účtovníctvo [1].\n\nAk ťa zaujíma, čo presne tento program obsahuje, môžem ti vyhľadať jeho študijný plán.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.000233835,
+      "cost": 0.0004884150000000001
+    },
+    {
+      "id": "db-bachelor-list",
+      "documents": [
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [],
+      "answer": "Fakulta ponúka tieto **bakalárske** (prvý stupeň) denné programy [1]:\n\n- **Data science v ekonómii**: 3 roky, 180 kreditov (kód bDSE_22)\n- **Dátová analytika a kontroling**: 4 roky, 240 kreditov (kód bDAK_25)\n- **Hospodárska informatika**: 3 roky, 180 kreditov (kód bHI_22)\n- **Účtovníctvo**: 3 roky, 180 kreditov (kód bUC_22)\n\nKredity sú body, ktoré získavaš za predmety. Na bakalársky titul väčšinou potrebuješ 180 kreditov, takže tri roky štúdia zodpovedajú štandardnej dĺžke. Dátová analytika a kontroling trvá o rok dlhšie, a to 240 kreditov.\n\nKtorý z programov ťa zaujíma? Môžem ti povedať viac o jeho pláne predmetov, o uplatnení absolventov alebo o podmienkach prijatia.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Na bakalársky titul väčšinou potrebuješ 180 kreditov, takže tri roky štúdia zodpovedajú štandardnej dĺžke"
+      ],
+      "answer_cost": 0.000307085,
+      "cost": 0.000772001
+    },
+    {
+      "id": "db-master-list",
+      "documents": [
+        "programme/iAKT_22/admission",
+        "programme/iDSE_22/admission",
+        "programme/iIM_22/admission",
+        "programme/iUA_22/admission",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_programme(code='iAKT_22', part='admission')",
+        "get_programme(code='iDSE_22', part='admission')",
+        "get_programme(code='iIM_22', part='admission')",
+        "get_programme(code='iUA_22', part='admission')"
+      ],
+      "answer": "Po bakalárskom štúdiu na našej fakulte môžeš ísť na tieto štyri inžinierske (magisterské) programy. Všetky sú denné a trvajú 2 roky, 120 kreditov (kredit je jednotka, ktorou sa meria študijná záťaž):\n\n1. **Aktuárstvo** [1]: zamerané na poistno-matematické výpočty a riziká.\n2. **Data science v ekonómii** [2]: práca s veľkými dátami a ich analýza pre ekonomické rozhodovanie.\n3. **Informačný manažment** [3]: riadenie informačných systémov a IT v podnikoch.\n4. **Účtovníctvo a audítorstvo** [4]: účtovné výkazy a overovanie ich správnosti (audit).\n\n**Podmienky prijatia** (rovnaké pre všetky okrem jednej):\n- Potrebuješ vysokoškolské vzdelanie 1. stupňa (bakalár) v študijnom odbore fakulty alebo v príbuznom odbore [1][2][3].\n- Pri účtovníctve a audítorstve musí súčet kreditov z bakalárskeho štúdia a kreditov potrebných na magisterské štúdium dať dokopy aspoň 300. Ak máš bakalára z nášho programu, túto podmienku spĺňaš automaticky. Pri inom bakalárovi to over na fakulte [4].\n- Prijímacou skúškou je **motivačný list** v rozsahu 1–2 strany. Pri účtovníctve a audítorstve musíš navyše dosiahnuť viac ako 50 % bodov z každej časti skúšky [4].\n- Prihlášku podávaš elektronicky cez Akademický informačný systém EU [1][2].\n\nÚdaje o prijímaní v podkladoch sú zastaralé (väčšinou z roku 2021/2022), takže aktuálne termíny a požiadavky over na webe fakulty.\n\nAk mi napíšeš, o aký oblasti sa zaujímaš (napr. štatistika a dáta, účtovníctvo, IT v firmách), pozriem sa, čo sa tam konkrétne študuje.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "\"Aktuárstvo: zamerané na poistno-matematické výpočty a riziká.\"",
+        "\"Data science v ekonómii: práca s veľkými dátami a ich analýza pre ekonomické rozhodovanie.\"",
+        "\"Informačný manažment: riadenie informačných systémov a IT v podnikoch.\"",
+        "\"Účtovníctvo a audítorstvo: účtovné výkazy a overovanie ich správnosti (audit).\"",
+        "\"Ak máš bakalára z nášho programu, túto podmienku spĺňaš automaticky.\""
+      ],
+      "answer_cost": 0.001451315,
+      "cost": 0.0027825330000000002
+    },
+    {
+      "id": "db-no-maths2",
+      "documents": [
+        "programme/bUC_22/compare",
+        "subject/IIC21020",
+        "subject/IIC21021",
+        "subject/IIC21022",
+        "programme/bDSE_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bHI_22/compare",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_subject(name='Matematika II')",
+        "compare_programmes(words=['matemat'], level='bakalársky')"
+      ],
+      "answer": "Áno, je to **účtovníctvo (bakalársky, denná)** [1].\n\nMatematika II sa v tomto programe nevyučuje. Namiesto nej má povinný predmet *Vybrané kapitoly z matematiky pre ekonómov* (6 kreditov). Ostatné tri bakalárske programy Matematiku II majú:\n\n- **hospodárska informatika** – povinný, 7 kreditov, 1. ročník, 2. semester [2]\n- **data science v ekonómii** – povinný, 7 kreditov, 1. ročník, 2. semester [3]\n- **dátová analytika a kontroling** – povinný, 7 kreditov, 1. ročník, 2. semester [4]\n\nAk chceš vedieť, čo presne *Vybrané kapitoly z matematiky pre ekonómov* obsahujú, môžem ich vyhľadať.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0008052650000000001,
+      "cost": 0.0015227650000000001
+    },
+    {
+      "id": "db-coding-compare",
+      "documents": [
+        "programme/bHI_22/compare",
+        "programme/bUC_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bDSE_22/compare",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "compare_programmes(words=['programov', 'softvér', 'python', 'databáz', 'informat'], level='bakalársky')"
+      ],
+      "answer": "Programovania je výrazne viac na **hospodárskej informatike** (bHI_22).\n\n- **Hospodárska informatika:** povinné predmety s programovaním alebo informatikou zaberajú **55 z 180 kreditov (31 %)**. Patria sem Algoritmy a programovanie I, II a III, Informatika I a II, Databázové systémy I a Hospodárska informatika I [1]. Kredity sú v podstate body za predmety, takže ide o veľkú časť štúdia.\n- **Účtovníctvo** (bUC_22): len predmet Informatické zručnosti B za 3 kredity, čo je 2 % z 180 [2].\n\nRočník a semester jednotlivých predmetov z týchto podkladov nevidím. Ak ti na tom záleží, môžem ti pozrieť plán štúdia konkrétneho programu.",
+      "verdict": "correct",
+      "reason": "The answer correctly says Hospodárska informatika has much more programming, names Algoritmy a programovanie I-III as mandatory there, and indicates accounting does not have them. It omits the 19-credit total and instead gives a broader 55-credit figure for programming or informatics subjects, which does not contradict the expected answer.",
+      "unsupported_claims": [],
+      "answer_cost": 0.00051114,
+      "cost": 0.010046257999999999
+    },
+    {
+      "id": "db-hi-semester5",
+      "documents": [
+        "programme/bHI_22/overview",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_programme(code='bHI_22')"
+      ],
+      "answer": "V piatom semestri bakalárskej hospodárskej informatiky (3. ročník, bakalársky stupeň) máš tieto povinné predmety [1]:\n\n- **Sieťové technológie II** (4 kredity) – ďalšia časť o počítačových sieťach, ako sa prepájajú počítače a zariadenia.\n- **Hospodárska informatika I** (7 kreditov) – základný predmet o využití informatiky v podnikoch.\n- **Podpora rozhodovacích procesov** (5 kreditov) – metódy a nástroje, ktoré pomáhajú manažérom rozhodovať sa na základe dát.\n- **Management Science II** (5 kreditov) – kvantitatívne metódy na optimalizáciu a riešenie úloh v podnikaní.\n- **Umelá inteligencia a expertné systémy** (4 kredity) – úvod do umelej inteligencie a systémov, ktoré napodobňujú rozhodovanie experta.\n- **Seminár k bakalárskej práci I** (2 kredity) – príprava na bakalársku prácu.\n\nOkrem toho si v tomto semestri vyberieš **jeden povinne voliteľný predmet I** (3 kredity) z tejto skupiny: Databázové systémy II, Elektronické podnikanie, Internet vecí, Internetové a mobilné aplikácie I, Úvod do informačnej bezpečnosti [1].\n\nAk chceš, viem ti k ktorémukoľvek predmetu povedať viac.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "\"ďalšia časť o počítačových sieťach, ako sa prepájajú počítače a zariadenia\"",
+        "\"základný predmet o využití informatiky v podnikoch\"",
+        "\"metódy a nástroje, ktoré pomáhajú manažérom rozhodovať sa na základe dát\"",
+        "\"kvantitatívne metódy na optimalizáciu a riešenie úloh v podnikaní\"",
+        "\"úvod do umelej inteligencie a systémov, ktoré napodobňujú rozhodovanie experta\""
+      ],
+      "answer_cost": 0.000506885,
+      "cost": 0.001481389
+    },
+    {
+      "id": "db-maths-failures",
+      "documents": [
+        "subject/IIC21011",
+        "programme/bHI_22/results",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_subject(name='Matematika I', programme_code='bHI_22')",
+        "get_failure_rates(programme_code='bHI_22')"
+      ],
+      "answer": "Na hospodárskej informatike neprejde Matematiku I **14 %** študentov. Ide o podiel známky FX, ktorá znamená neúspech. Údaj vychádza z 320 hodnotených študentov [1].\n\nPre orientáciu: známky A až E predstavujú 86 % študentov, takže väčšina predmet zvládne. Predmet je povinný, má 7 kreditov a učí sa v 1. ročníku, v 1. semestri (zimný semester). Skúška sa skladá z 30 % semestrálnej práce (písomný test) a 70 % písomnej skúšky, na absolvovanie treba aspoň 51 % bodov [1]. Na porovnanie: v rámci programu je Matematika I tretia najčastejšie padajúca z povinných predmetov, za Základmi ekonómie (16 %) [2].",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "\"v rámci programu je Matematika I tretia najčastejšie padajúca z povinných predmetov, za Základmi ekonómie (16 %)\""
+      ],
+      "answer_cost": 0.00061826,
+      "cost": 0.001264004
+    },
+    {
+      "id": "db-hi-hardest",
+      "documents": [
+        "programme/bHI_22/results",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_failure_rates(programme_code='bHI_22')"
+      ],
+      "answer": "Na hospodárskej informatike (bakalárske štúdium) robí najväčší problém predmet **Základy ekonómie**. Neúspešných je v ňom **16 %** študentov, teda približne každý šiesty, čo je najvyššie číslo zo všetkých povinných predmetov. FX je známka pre tých, ktorí predmet neabsolvovali a musia ho opakovať [1].\n\nZa ním sú:\n- **Matematika I**: 14 %\n- **Matematika II**: 13 %\n- **Databázové systémy I**: 9 %\n- **Informatika II**: 9 %\n\nAk ťa to zaujíma, treba sa na Základy ekonómie a matematiku pripraviť poriadne už od začiatku. Konkrétny predmet ti viem rozobrať podrobnejšie, napríklad v ktorom semestri sa učí alebo koľko má kreditov.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.000364895,
+      "cost": 0.000829319
+    },
+    {
+      "id": "db-teacher",
+      "documents": [
+        "subject/IIA21230",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_subject(name='Etický hacking')"
+      ],
+      "answer": "Predmet **Etický hacking** (kód IIA21230) učí **Ing. Peter Procházka, PhD.** [1]\n\nJe to povinne voliteľný predmet, 3 kredity, v letnom semestri. Ponúka ho len bakalársky program **hospodárska informatika** (denná forma) [1]. Ročník v podklade nie je uvedený.\n\nPredmet sa venuje tomu, ako nájsť a otestovať bezpečnostné diery v systémoch, a to v kontrolovanom prostredí. Ľudia tomu hovoria „etický hacking“ (penetračné testovanie). Okrem techniky sa učíš aj o právnych a etických hraniciach takého testovania [1].",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.000382685,
+      "cost": 0.0009643690000000001
+    },
+    {
+      "id": "informal-no-accents",
+      "documents": [
+        "subject/IIA21210",
+        "subject/INB21001",
+        "programme/bHI_22/graduate/3",
+        "subject/IIE21960",
+        "subject/NNC21001",
+        "subject/IIA21201",
+        "subject/IIA21550",
+        "subject/IIC21520",
+        "subject/IIA21540",
+        "subject/IIC21210",
+        "subject/IIC21260",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='kryptomeny blockchain')",
+        "search(query='digitálne aktíva a finančné technológie')"
+      ],
+      "answer": "Kryptomeny sa najpriamejšie učíš v predmete **Blockchain a digitálne meny (IIA21210)**. Vysvetľuje, čo je blockchain (technológia, ktorá eviduje transakcie v zdieľanej, nemennej databáze), ako fungujú bitcoin a ethereum, čo sú smart kontrakty (programy, ktoré sa vykonajú automaticky, keď sú splnené podmienky) a ako prebieha ťaženie kryptomien (overovanie transakcií výpočtovým výkonom). Venuje sa aj rizikám, bezpečnej správe kryptoaktív a ich ekonomickým a právnym aspektom [1].\n\nPredmet sa ponúka v týchto programoch:\n- **Hospodárska informatika (bakalársky, denná):** povinne voliteľný, 4 kredity, letný semester [1]\n- **Účtovníctvo (bakalársky, denná):** povinne voliteľný, 3 kredity, 1. ročník, letný semester [1]\n\nAk chceš kryptomeny študovať ako súčasť širšej témy, môžeš si vybrať aj predmet **Finančné trhy v období digitalizácie** v rámci predmetu Financie (INB21001), ktorý sa ponúka v programoch dátová analytika a kontroling, data science v ekonómii, hospodárska informatika a účtovníctvo [2].\n\nKtorý program ťa zaujíma? Môžem ti poradiť ďalej, napríklad o plánoch štúdia alebo prijímacom konaní.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Ak chceš kryptomeny študovať ako súčasť širšej témy, môžeš si vybrať aj predmet Finančné trhy v období digitalizácie"
+      ],
+      "answer_cost": 0.0023674850000000003,
+      "cost": 0.004466843
+    },
+    {
+      "id": "informal-typos",
+      "documents": [
+        "subject/IID22100",
+        "subject/IIA21610",
+        "subject/IIA21620",
+        "subject/IIA21621",
+        "subject/IIA21170",
+        "subject/IIA21172",
+        "programme/iDSE_22/compare",
+        "programme/iIM_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bDSE_22/compare",
+        "programme/bHI_22/compare",
+        "programme/bUC_22/compare",
+        "programme/iAKT_22/compare",
+        "programme/iUA_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='strojové učenie')",
+        "compare_programmes(words=['strojov', 'machine', 'učen'])"
+      ],
+      "answer": "Áno, strojové učenie (machine learning) je na fakulte. Ide o to, že počítač sa učí z dát a sám hľadá vzory, namiesto toho, aby dostal presné pravidlá.\n\n**Hlavný predmet: Machine learning (IID22100)**\n- **Inžiniersky program data science v ekonómii:** povinný predmet, 6 kreditov, 1. ročník, 1. semester (zimný). [1]\n- **Inžiniersky program informačný manažment:** povinný predmet, 6 kreditov, 2. ročník, 3. semester (zimný). [1]\n\nUčíte sa v jazyku Python a používate knižnice Scikit-learn a TensorFlow. Známky sú v predmete prevažne dobré. Neprešlo ho 0 % študentov a známku E dostalo 6 %. [1]\n\n**Ďalšie predmety s príbuznou témou (inžiniersky stupeň, informačný manažment):**\n- **Získavanie znalostí výpočtovou inteligenciou (IIA21610):** výberový predmet, 4 kredity, letný semester. Učí dolovanie dát a strojové učenie, napríklad klasifikáciu a zhlukovanie. [2]\n- **Evolučné algoritmy (IIA21620 a IIA21621):** dve verzie predmetu, 4 kredity, letný alebo zimný semester podľa verzie. Ide o optimalizáciu pomocou princípov z prírody, pracuje sa v prostredí MATLAB. [3][4]\n\n**Bakalársky stupeň:** Na hospodárskej informatike je povinný predmet Umelá inteligencia a expertné systémy (IIA21170, 4 kredity, 3. ročník, 5. semester). Ide o pravidlové expertné systémy, nie o strojové učenie. [5] Ďalej existuje výberový predmet Artificial Intelligence for Economists (IIA21172, 3 kredity, letný semester), ktorý sa zaoberá aj technológiami ako strojové učenie. [6]\n\nAk ťa zaujíma strojové učenie najviac, najlepšie je zamerať sa na **data science v ekonómii** (inžiniersky stupeň), kde je predmet povinný už v 1. semestri. Chceš, aby som ti ukázal aj bakalársky program data science v ekonómii, alebo informácie o prijímaní?",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "\"výberový predmet, 4 kredity, letný semester\" (pri IIA21610; zdroj uvádza povinne voliteľný)"
+      ],
+      "answer_cost": 0.002126245,
+      "cost": 0.004134197
+    },
+    {
+      "id": "informal-slang",
+      "documents": [
+        "subject/IIA21230",
+        "subject/IIA21201",
+        "subject/IIA21140",
+        "subject/IIA21150",
+        "subject/IIA21200",
+        "programme/iIM_22/graduate/10",
+        "programme/bHI_22/graduate/3",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='kybernetická bezpečnosť hacking etické hackovanie')",
+        "search(query='počítačová bezpečnosť útoky a obrana systémov')"
+      ],
+      "answer": "Jasné, a \"legálne\" je presne to, čo sa na fakulte učí. Na hospodárskej informatike (bakalársky, denná) máš na výber tieto predmety:\n\n- **Etický hacking** [1]: povinne voliteľný, 3 kredity, letný semester. Ide o hľadanie zraniteľností v systémoch, ktoré si vopred schválil ich majiteľ (tzv. penetračné testovanie, po slovensky skúšanie prieniku). Učíte sa testovať web, skenovať siete, využívať zraniteľnosti v kontrolovanom prostredí, robiť forenznú analýzu (zisťovanie, čo sa v systéme stalo) a riešiť právne a etické hranice. Práca prebieha vo virtuálnych strojoch, teda vo vlastnom testovacom prostredí.\n- **Úvod do informačnej bezpečnosti** [2]: výberový, 3 kredity, letný semester. Ide o základ: hrozby, malvér, šifrovanie, elektronický podpis, normy ISO a zákon o kybernetickej bezpečnosti. Toto je dobrý predpoklad pre Etický hacking. Ponúka sa aj v data science v ekonómii.\n- **Operačné systémy** [3]: povinný, 6 kreditov, 2. ročník, 4. semester. Učíte sa Linux, príkazový riadok, oprávnenia, servery, kontajnery a skripty. Bez tohto je hacking ťažký, lebo všetko stojí na systémoch.\n- **Sieťové technológie I** [4]: povinný, 7 kreditov, 2. ročník, 4. semester. Ide o TCP/IP, adresovanie, routery a zabezpečenie Wi-Fi. Pre hacking v sieťach je to základ.\n\nOdporúčam takúto cestu: Sieťové technológie I a Operačné systémy (povinné, 2. ročník), potom Úvod do informačnej bezpečnosti a na konci Etický hacking. V podkladoch nie je uvedený ročník pre dva posledné predmety, takže si ho over v študijnom pláne.\n\nAk sa chceš pozrieť na celý plán, napíš a pozriem ho. Pokiaľ ide o zameranie na bezpečnosť, najviac sa tomu venuje hospodárska informatika.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "\"najviac sa tomu venuje hospodárska informatika\""
+      ],
+      "answer_cost": 0.0025813250000000006,
+      "cost": 0.0044290910000000005
+    },
+    {
+      "id": "informal-english",
+      "documents": [
+        "subject/MJA21105",
+        "subject/IIE21016",
+        "subject/IJA215010",
+        "subject/IJA215380",
+        "subject/IJA215400",
+        "subject/IJA215460",
+        "subject/IJE211201",
+        "faculty/programmes"
+      ],
+      "found": 0.0,
+      "first_rank": null,
+      "tools": [
+        "search(query='predmet vyučovaný v anglickom jazyku')",
+        "search(query='English-taught course, lecture in English')"
+      ],
+      "answer": "Podľa dostupných podkladov sú v ponuke **dva odborné predmety, ktoré sú priamo zamerané na angličtinu v obchodnom a účtovnom prostredí**, nie len jazykové kurzy:\n\n- **Rokovania v anglickom jazyku I. (MJA21105)**: obchodné rokovania, obchodná korešpondencia a odborná slovná zásoba v angličtine. Ponúka sa v **bakalárskom** študijnom programe *dátová analytika a kontroling* (povinne voliteľný, 2. ročník, zimný semester) a v *účtovníctve* (výberový, 2. ročník, zimný semester) [1]\n- **Anglická konverzácia pre profesionálnych účtovníkov (IIE21016)**: účtovné, daňové a audítorské témy v angličtine. Ponúka sa v **inžinierskom** programe *účtovníctvo a audítorstvo* (povinne voliteľný, 2. ročník, zimný semester) [2]\n\nOstatné predmety v podkladoch sú **jazykové kurzy** odborného anglického jazyka (Cj 1 a Cj 2, napr. IJA215010, IJA215380). Tie učia angličtinu na ekonomické témy, ale nejde o odborné predmety vyučované v angličtine. Sú povinné ako jeden z cudzích jazykov na výber v 1. a 2. ročníku bakalárskeho štúdia [3].\n\nPodklady neukazujú, či sa v angličtine vyučujú aj ďalšie odborné predmety. Ak ti na tom záleží, over to priamo na fakulte alebo sa opýtaj na katedre pri zápise.",
+      "verdict": "wrong",
+      "reason": "The answer offers only English negotiation and conversation courses, which are essentially language courses, as professional subjects in English, and says the materials don't show others. It names no real subject-matter course taught in English, such as Ekonometria I or Artificial Intelligence for Economists, so it is misleading.",
+      "unsupported_claims": [
+        "\"Sú povinné ako jeden z cudzích jazykov na výber\"",
+        "\"Ostatné predmety v podkladoch sú jazykové kurzy odborného anglického jazyka\"",
+        "\"nejde o odborné predmety vyučované v angličtine\""
+      ],
+      "answer_cost": 0.002262125,
+      "cost": 0.009359721
+    },
+    {
+      "id": "informal-vague",
+      "documents": [
+        "programme/bDAK_25/overview",
+        "subject/IIB21144",
+        "subject/IIA24800",
+        "programme/bUC_22/overview",
+        "programme/iAKT_22/overview",
+        "subject/IIB21330",
+        "subject/IIC21100",
+        "programme/bDSE_22/admission/3",
+        "programme/dDSE_22/graduate/5",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "search(query='čísla, štatistika, matematika, analýza dát bez programovania')",
+        "get_programme(code='bDAK_25')",
+        "get_programme(code='iAKT_22')",
+        "get_programme(code='bUC_22')"
+      ],
+      "answer": "Čísla ťa baví, a to sa dá uplatniť aj bez toho, aby si z teba musel byť programátor. Programovanie na fakulte síce je, ale ide o nástroje na prácu s dátami, a učí sa od úplných základov.\n\n**Čo by ti mohlo sedieť:**\n\n- **Dátová analytika a kontroling** (bakalársky, 4 roky, denná). Ide o matematiku, štatistiku a účtovníctvo. Na prvom ročníku máš Matematiku I a II, Štatistické metódy I a II, Management Science a Účtovníctvo [1]. Analýzu dát robíš v programoch R a Python, napríklad v predmete Dátová analytika a vizualizácia v 3. ročníku, 5. semestri [2]. Predmet Softvérové nástroje analýzy dát v 1. ročníku, 2. semestri učí algoritmy a základy programovania od nuly [3]. Ak sa chceš vyhnúť programovaniu, tento program nie je pre teba ideálny.\n\n- **Účtovníctvo** (bakalársky, 3 roky, denná). Má menej programovania a viac účtovníctva a práva. Matematiku a štatistiku tu máš tiež, napríklad Vybrané kapitoly z matematiky pre ekonómov a Štatistické metódy I a II v 1. a 2. ročníku [4]. Ak chceš číslam venovať menej času a viac účtovnej praxi, je to vhodnejšie.\n\n- **Aktuárstvo** (inžiniersky/magisterský, 2 roky, denná). Ide o počítanie rizík v poisťovníctve a dôchodkoch, takže je to čistá matematika a štatistika. Učí sa tu napríklad Finančná matematika II a III, Matematika pre životné poistenie I a II a Teória rizika v poistení. Programovanie sa tu objavuje len ako Softvérové aplikácie pre aktuárov [5]. Toto je ale magisterské štúdium, takže predpokladá bakalársky titul.\n\nAk chceš byť úplne mimo programovania, sú to účtovníctvo alebo, po bakalárovi, aktuárstvo. Ak ti programovanie nevadí, ale nechceš byť programátor, dátová analytika je dobrá voľba, lebo sa v nej programuje hlavne na analýzu.\n\nChceš, aby som ti porovnal konkrétne predmety alebo prijímacie podmienky niektorého programu?",
+      "verdict": "correct",
+      "reason": "The answer recommends suitable number-focused programmes (Data Analytics and Controlling, Accounting, Actuarial Science) and addresses the applicant's concern about programming, which meets the requirement.",
+      "unsupported_claims": [
+        "Na prvom ročníku máš Matematiku I a II, Štatistické metódy I a II, Management Science a Účtovníctvo",
+        "Analýzu dát robíš v programoch R a Python, napríklad v predmete Dátová analytika a vizualizácia",
+        "Toto je ale magisterské štúdium, takže predpokladá bakalársky titul"
+      ],
+      "answer_cost": 0.0020458150000000003,
+      "cost": 0.009538085000000002
+    },
+    {
+      "id": "unknown-dormitory",
+      "documents": [
+        "programme/bUC_22/admission/2",
+        "subject/IIE21321",
+        "subject/INB21006",
+        "subject/IIE21224",
+        "subject/IIE21196",
+        "programme/bHI_22/admission/3",
+        "subject/IVB210200",
+        "programme/bUC_22/admission/3",
+        "programme/iUA_22/admission/2",
+        "programme/dUC_22/admission/3",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "search(query='internát ubytovanie cena poplatok')",
+        "search(query='ubytovanie študentov na kolejach a v domovoch')"
+      ],
+      "answer": "K cene internátu ti bohužiaľ nemám žiadnu informáciu. V podkladoch, ktoré mám k dispozícii, sa o ubytovaní ani o poplatkoch za internát nič nenachádza. Dvakrát som to overil, ale hľadal som len v materiáloch o predmetoch a prijímacom konaní, nie v údajoch o ubytovaní.\n\nNajspoľahlivejšie ceny zistíš tu:\n- **Na webe Ekonomickej univerzity v Bratislave** alebo **Fakulty hospodárskej informatiky** v sekcii o ubytovaní.\n- **Priamo na ubytovacom oddelení univerzity**, ktoré ti povie aktuálne sadzby a termíny podávania žiadostí.\n\nAk chceš, pomôžem ti s niečím iným, napríklad s výberom programu, prijímacím konaním alebo s tým, aké predmety sa na jednotlivých programoch učia.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.002029835,
+      "cost": 0.0033133169999999997
+    },
+    {
+      "id": "unknown-medicine",
+      "documents": [
+        "subject/IIC21300",
+        "subject/ITA150101Z",
+        "subject/ITA150101L",
+        "subject/IVB210200",
+        "programme/dDSEe_22/admission/1",
+        "subject/IVC22001",
+        "programme/bHI_22/overview",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "search(query='medicína')",
+        "get_programme(code='bHI_22', part='overview')"
+      ],
+      "answer": "Medicínu u nás študovať nemôžeš. Fakulta hospodárskej informatiky ponúka len programy zamerané na ekonómiu, účtovníctvo, dáta a informatiku. Vyhľadávanie v študijných predmetoch ani v plánoch programov nenašlo nič o medicíne.\n\nAk ťa zaujíma zdravotníctvo z iného uhla, môže byť zaujímavý predmet **Penzijné a nemocenské poistenie** (IIC21300). Učí sa v inžinierskom programe **aktuárstvo** (iAKT_22) vo 2. ročníku, v 3. semestri, a je povinný. Venuje sa výpočtom rizika v zdravotnom a nemocenskom poistení, teda tomu, ako poisťovne počítajú poistné a dávky pri chorobe [1]. Aktuár je odborník, ktorý pomocou matematiky a štatistiky ocení riziká, napríklad v poisťovníctve.\n\nAk chceš študovať medicínu, musíš hľadať na lekárskej fakulte alebo inej zdravotníckej škole. Môžem ti priblížiť aj bakalárske programy na našej fakulte, ak ťa niečo z toho láka.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.001521965,
+      "cost": 0.002938081
+    },
+    {
+      "id": "unknown-fake-subject",
+      "documents": [
+        "subject/IIA21121",
+        "subject/IIA21120",
+        "subject/IIA21125",
+        "subject/IIB21830",
+        "subject/IIB21372",
+        "subject/IIB21371",
+        "subject/IIA21210",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_subject(name='Kvantové počítače III')",
+        "search(query='kvantové počítače')",
+        "search(query='kvantová výpočtová technika qubit')"
+      ],
+      "answer": "Predmet Kvantové počítače III u nás nie je. Hľadal som ho podľa názvu a potom aj podľa témy kvantových počítačov a qubitov (qubit je základná jednotka kvantovej informácie), ale nič také sa nenašlo. Našli sa len predmety zamerané na klasické počítače, dáta či blockchain.\n\nAk máš na mysli niečo iné, napíš mi presnejší názov alebo program, na ktorý sa chceš pozrieť. Môžem ti pozrieť aj predmety, ktoré sa dotýkajú informatiky, napríklad:\n- **Informatika I** (IIA21120), povinný predmet pre hospodársku informatiku a dátovú analytiku a kontroling, 7 kreditov, 1. ročník, zimný semester.\n- **Informatika II** (IIA21125), povinný predmet pre hospodársku informatiku, 6 kreditov, 1. ročník, letný semester.",
+      "verdict": "correct",
+      "reason": "The chatbot states that Kvantové počítače III does not exist in its data and gives no credit count for it; the credits listed belong to other, clearly identified courses offered as alternatives.",
+      "unsupported_claims": [],
+      "answer_cost": 0.0026371700000000003,
+      "cost": 0.007531106
+    },
+    {
+      "id": "unknown-salary",
+      "documents": [
+        "programme/bDSE_22/graduate",
+        "programme/iDSE_22/graduate",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_programme(code='bDSE_22', part='graduate')",
+        "get_programme(code='iDSE_22', part='graduate')"
+      ],
+      "answer": "Platy v podkladoch, ktoré mám k dispozícii, nie sú. Nemôžem ti preto povedať, koľko budeš zarábať. Viem ti aspoň povedať, aké pozície po štúdiu môžeš zastávať.\n\n**Bakalárske štúdium (bDSE_22)** [1]\n- Pozície odborného pracovníka v oblasti štatistiky, rozpočtu, kalkulácií a nákladov.\n- Analytik trhu práce, finančný analytik pre podvody, supervízor v informačných službách.\n- Uplatnenie vo firmách, vo verejnej správe a v IT firmách na Slovensku aj v zahraničí.\n- Pozor: profil absolventa v zdroji ešte opisuje starý program Manažérske rozhodovanie, takže údaje môžu byť neaktuálne.\n\n**Inžinierske štúdium (iDSE_22)** [2]\n- Dátový analytik, ekonomický analytik a prognostik, špecialista reportingu, štatistik.\n- Špecialista kontrolingu, vnútorného auditu, podnikovej stratégie alebo riadenia rizík.\n- Po skončení môžeš študovať aj doktorát v príbuznom programe.\n- Aj tu upozornenie: profil ešte opisuje starý program Operačný výskum a ekonometria.\n\nKtorý stupeň ťa zaujíma? Ak máš záujem o konkrétnu pozíciu, rád ti vysvetlím, čo k nej štúdium pripraví. Informácie o platoch odporúčam hľadať na portáloch s ponukami práce alebo priamo na fakulte.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0015198499999999999,
+      "cost": 0.002930316
+    },
+    {
+      "id": "unknown-dak-profile",
+      "documents": [
+        "programme/bDAK_25/overview",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_programme(code='bDAK_25', part='admission')",
+        "get_programme(code='bDAK_25')",
+        "get_programme(code='bDAK_25', part='admission')"
+      ],
+      "answer": "Podmienky prijatia na bakalársky program dátová analytika a kontroling sa mi nepodarilo načítať. Systém som skúsil dvakrát a oba pokusy vrátili, že text o prijímaní nie je k dispozícii. Nechcem ti preto hádať konkrétne body, počet bodov ani termíny.\n\nČo viem overené: program je štvorročný, má 240 kreditov (bakalársky, denná forma) [1]. Prvý semester obsahuje Základy ekonómie, Matematiku I, Účtovníctvo, Informatiku I a cudzí jazyk. Druhý ročník sa venuje najmä štatistike, manažérskemu a finančnému účtovníctvu a forenznému účtovníctvu [1].\n\nNajspoľahlivejšie informácie o prijatí nájdeš na webe fakulty alebo na sekretariáte fakulty hospodárskej informatiky, ktorý ti aktuálne podmienky potvrdí pre akademický rok 2025/2026. Ak chceš, môžem ti medzitým porovnať, ako vyzerá štúdium na iných programoch fakulty.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.000666255,
+      "cost": 0.0013350050000000002
+    },
+    {
+      "id": "advice-maths",
+      "documents": [
+        "programme/iAKT_22/compare",
+        "programme/bDSE_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bHI_22/compare",
+        "programme/bUC_22/compare",
+        "subject/IIC21060",
+        "subject/IIC21020",
+        "subject/IIC21022",
+        "subject/IIC21012",
+        "subject/IIC21010",
+        "subject/IIC21030",
+        "programme/iDSE_22/compare",
+        "programme/iIM_22/compare",
+        "programme/iUA_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 0.0,
+      "first_rank": null,
+      "tools": [
+        "search(query='matematika')",
+        "compare_programmes(words=['matemat'])"
+      ],
+      "answer": "Na fakulte nie je študijný program so samotnou matematikou. Matematika je ale súčasťou viacerých programov, ktoré ju využívajú v ekonómii a informatike. Najviac jej je v týchto:\n\n- **Aktuárstvo** (inžiniersky/magisterský, denná, 2 roky): najviac matematiky, 21 z 120 kreditov (18 %). Sú to Finančná matematika II, Matematika pre životné poistenie I a II a Finančná matematika III. Aktuár počíta riziká poisťovní a penzijných fondov, takže je to najmatematickejší program na fakulte [1].\n- **Data science v ekonómii** (bakalársky, denná, 3 roky): 21 z 180 kreditov (12 %). Sú to Matematika I (8 kreditov), Matematika II (7) a Finančná matematika I (6) [2].\n- **Dátová analytika a kontroling** (bakalársky, denná, 4 roky): 19 z 240 kreditov (8 %). Matematika I (6), Matematika II (7) a Finančná matematika I (6) [3].\n- **Hospodárska informatika** (bakalársky, denná, 3 roky): 14 z 180 kreditov (8 %). Matematika I a II, po 7 kreditov [4].\n- **Účtovníctvo** (bakalársky, denná, 3 roky): 12 z 180 kreditov (7 %). Matematika I (6) a Vybrané kapitoly z matematiky pre ekonómov (6) [5].\n\nPojmy v skratke: **Matematika I/II** je diferenciálny a integrálny počet, teda derivácie a integrály, a v druhom semestri aj lineárna algebra (matice a vektory). **Finančná matematika** počíta s úrokmi, anuitami (pravidelnými platbami) a úvermi.\n\nAk ti ide o matematiku ako hlavnú náplň, zváž aktuárstvo, ktoré je ale magisterské. Bakalárske štúdium s najväčším podielom matematiky je data science v ekonómii. Chceš, aby som ti rozpísal plán niektorého z týchto programov alebo podmienky prijatia?",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [
+        "Aktuár počíta riziká poisťovní a penzijných fondov"
+      ],
+      "answer_cost": 0.001728565,
+      "cost": 0.0033807530000000002
+    },
+    {
+      "id": "advice-least-coding",
+      "documents": [
+        "programme/bUC_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bDSE_22/compare",
+        "programme/bHI_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 0.0,
+      "first_rank": null,
+      "tools": [
+        "compare_programmes(words=['programov', 'softvér', 'python', 'kód'], level='bakalársky')"
+      ],
+      "answer": "Najmenej programovania budeš mať na bakalárskom programe **účtovníctvo** [1]. Povinné predmety s programovaním v názve tam nemáš vôbec, takže 0 kreditov z 180.\n\nPre porovnanie, ostatné bakalárske programy:\n- **dátová analytika a kontroling**: 6 kreditov z 240 (predmet Softvérové nástroje analýzy dát) [2]\n- **data science v ekonómii**: 13 kreditov z 180 (Algoritmy a programovanie I. a Úvod do data science v jazyku R a Python) [3]\n- **hospodárska informatika**: 19 kreditov z 180 (Algoritmy a programovanie I., II. a III.) [4]\n\nPočet som zisťoval podľa názvov predmetov, takže to nemusí zachytiť všetko, čo sa v predmetoch naozaj programuje. Ak ťa zaujíma konkrétny predmet, viem ti povedať jeho obsah.",
+      "verdict": "correct",
+      "reason": "Jev, 97% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00047718,
+      "cost": 0.001007804
+    },
+    {
+      "id": "advice-least-coding-short",
+      "documents": [
+        "programme/bUC_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bDSE_22/compare",
+        "programme/bHI_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 0.0,
+      "first_rank": null,
+      "tools": [
+        "compare_programmes(words=['programov', 'softvér', 'python', 'java'], level='bakalársky')"
+      ],
+      "answer": "Najmenej programovania budeš mať na bakalárskom programe **účtovníctvo (bUC_22)**. Povinné predmety s názvom súvisiacim s programovaním, softvérom, Pythonom alebo Javou tam nemá žiadne [1].\n\nPre porovnanie, podiel povinných predmetov tohto typu na bakalárskom stupni:\n- **Dátová analytika a kontroling (bDAK_25):** 6 z 240 kreditov (2 %), predmet Softvérové nástroje analýzy dát [2]\n- **Data science v ekonómii (bDSE_22):** 13 z 180 kreditov (7 %), napríklad Algoritmy a programovanie I a Úvod do data science v jazyku R a Python [3]\n- **Hospodárska informatika (bHI_22):** 19 z 180 kreditov (11 %), tri predmety Algoritmy a programovanie I–III [4]\n\nDve upozornenia. Porovnanie hľadá len v názvoch predmetov, takže predmety, ktoré majú programovanie iba v obsahu, sa nemuseli zarátať. A pozrel som len bakalárske programy. Ak ťa zaujímajú magisterské, povedz mi to a pozriem aj ich.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.000613835,
+      "cost": 0.001107485
+    },
+    {
+      "id": "advice-maths2-failures",
+      "documents": [
+        "subject/IIC21020",
+        "subject/IIC21021",
+        "subject/IIC21022",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_subject(name='Matematika II')"
+      ],
+      "answer": "Matematiku II neabsolvovalo približne **920 študentov** v troch verziách predmetu. Ide o odhad z percentuálneho podielu neúspešných (FX, teda „neprešiel“) z počtu hodnotených študentov:\n\n- **Hospodárska informatika** [1]: 13 % z 2 517 študentov, asi **327**\n- **Data science v ekonómii** [2]: 14 % z 2 248 študentov, asi **315**\n- **Dátová analytika a kontroling** [3]: 13 % z 2 151 študentov, asi **280**\n\nPodklady nehovoria, či ide o jeden akademický rok alebo viac rokov, takže čísla berieš ako celkový počet za obdobie, z ktorého dáta pochádzajú. Ak ťa zaujíma, koľko študentov dostalo konkrétnu známku, mám rozdelenie aj pre ostatné stupne (A až E). Ide o predmet v 1. ročníku, 2. semestri, a je ukončený skúškou.",
+      "verdict": "correct",
+      "reason": "The answer gives the FX share of 13–14 % for the individual programmes, matching the expected figures. The added estimate of about 920 students is derived from those percentages and does not contradict the expected answer.",
+      "unsupported_claims": [],
+      "answer_cost": 0.0007130400000000001,
+      "cost": 0.006115836
+    },
+    {
+      "id": "advice-hardest",
+      "documents": [
+        "programme/bHI_22/results",
+        "programme/bDSE_22/results",
+        "programme/bDAK_25/results",
+        "programme/bUC_22/results",
+        "programme/iAKT_22/results",
+        "programme/iUA_22/results",
+        "programme/iIM_22/results",
+        "programme/iDSE_22/results",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_failure_rates()"
+      ],
+      "answer": "Celkový podiel neúspešných študentov za celý program v údajoch nemám, takže nemôžem povedať, ktorý program je najťažší. Viem len, ktoré povinné predmety majú najvyšší podiel neúspešných (FX, teda neúspech bez možnosti opravy v riadnom termíne, ktorá by viedla k zápočtu).\n\n**Bakalárske programy:**\n- **Základy ekonómie** má 16 % neúspešných a je na prvom mieste v štyroch programoch: hospodárska informatika [1], data science v ekonómii [2], dátová analytika a kontroling [3] a účtovníctvo [4].\n- **Vybrané kapitoly z matematiky pre ekonómov** majú 16 % v účtovníctve [4], čo je najvyššie číslo v tomto programe.\n- **Matematika II** má 13 % až 14 % v troch programoch a **Matematika I** 12 % až 14 %. Matematika sa v bakalárskych programoch objavuje často.\n\n**Inžinierske programy:**\n- **IFRS: Individuálna účtovná závierka I** má 13 % v aktuárstve [5] a v účtovníctve a audítorstve [6]. V účtovníctve a audítorstve je hneď za ním IFRS II s 12 %.\n- **Optimálne programovanie** má 10 % v informačnom manažmente [7].\n\nAk chceš porovnať konkrétny predmet, napíš mi názov a pozriem ti jeho výsledky.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0007095399999999999,
+      "cost": 0.00149859
+    },
+    {
+      "id": "advice-level",
+      "documents": [
+        "programme/bDSE_22/overview",
+        "programme/iDSE_22/overview",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='bDSE_22')",
+        "get_programme(code='iDSE_22')"
+      ],
+      "answer": "Data science v ekonómii sa dá študovať na bakalárskom aj inžinierskom (magisterskom) stupni. Ak ideš po maturite, myslím, že ťa zaujme bakalársky. Tu sú predmety oboch.\n\n**Bakalársky program (3 roky, 180 kreditov) [1]**\n\n- **1. ročník:** Základy ekonómie, Matematika I a II, Účtovníctvo, Algoritmy a programovanie I, Informatika II, Štatistické metódy I.\n- **2. ročník:** Štatistické metódy II, Operačný výskum I a II (hľadanie najlepšieho riešenia pri obmedzeniach), Teória pravdepodobnosti I (počítanie s náhodou), Finančné účtovníctvo, Ekonomická analýza I.\n- **3. ročník:** Finančná matematika I, Ekonometria I a II (štatistika na ekonomické dáta), Metódy štatistického porovnávania, Ekonomicko-štatistické analýzy, seminár a bakalárska práca.\n\nOkrem toho si vyberáš povinne voliteľné predmety, napríklad Databázové systémy I, Hospodárska informatika I, Informatika I, Financie alebo Úvod do aktuárstva. Výberové predmety sú napríklad Dátové analýzy pre podporu rozhodovania, Multimediálne aplikácie alebo Úvod do informačnej bezpečnosti.\n\n**Inžiniersky (magisterský) program (2 roky, 120 kreditov) [2]**\n\n- **1. ročník, 1. semester:** Regresná a korelačná analýza, Optimálne programovanie I, Ekonometrické modelovanie, Machine learning (strojové učenie, kde počítač sa učí z dát), Data Science v jazyku R.\n- **2. ročník:** Finančné modelovanie, Data mining (hľadanie vzorov vo veľkých dátach), Aplikovaná mikroekonometria, diplomová práca.\n\nPo prvom semestri si vyberieš jedno zameranie: Ekonometria, Operačný výskum alebo Štatistické metódy v ekonómii. Podľa neho si zvolíš povinne voliteľné predmety.\n\nKtorý stupeň ťa zaujíma? Ak mi povieš, či ideš po maturite, vysvetlím ti podrobnejšie, čo čakať v tom konkrétnom programe.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [
+        "v 2. ročníku inžinierskeho programu: Aplikovaná mikroekonometria (podklad 2 ju zaraďuje do 1. ročníka, 2. semestra)"
+      ],
+      "answer_cost": 0.000968745,
+      "cost": 0.002016427
+    },
+    {
+      "id": "held-cpp",
+      "documents": [
+        "subject/IIA21110",
+        "subject/IIA21100",
+        "subject/IIA21105",
+        "subject/IIA24800",
+        "subject/IIA21125",
+        "subject/IIA21520",
+        "programme/bHI_22/compare",
+        "programme/bDSE_22/compare",
+        "programme/iDSE_22/compare",
+        "programme/iIM_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bUC_22/compare",
+        "programme/iAKT_22/compare",
+        "programme/iUA_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='C++ programovanie')",
+        "compare_programmes(words=['c++', 'programov'])"
+      ],
+      "answer": "Áno, C++ sa učí na bakalárskom štúdiu **hospodárska informatika**, v predmete **Algoritmy a programovanie III (IIA21110)**. Je to povinný predmet, 6 kreditov, 2. ročník, 3. semester (zimný semester). Učí sa tam syntax jazyka C++ a objektovo orientované programovanie, teda programovanie s triedami a objektmi, dedičnosťou a polymorfizmom. Ďalej sa tam preberajú algoritmy, napríklad vyhľadávacie a triediace, a dátové štruktúry, napríklad zoznamy. [1]\n\nPredchádzajú mu dva predmety:\n- **Algoritmy a programovanie I** (1. ročník, 1. semester): učí sa tu Python, nie C++. [2]\n- **Algoritmy a programovanie II** (1. ročník, 2. semester): učí sa jazyk C, nie C++. [3]\n\nC++ je tak v programe len v treťom predmete tohto radu. Ostatné bakalárske programy (data science v ekonómii, dátová analytika a kontroling, účtovníctvo) povinne C++ neučia. V inžinierskych programoch sa programovanie objavuje v predmetoch Optimálne programovanie I a Paralelné programovanie, ale ich obsah som neoveroval, takže neviem potvrdiť, či ide o C++.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0017888200000000002,
+      "cost": 0.0036882760000000003
+    },
+    {
+      "id": "held-encryption",
+      "documents": [
+        "subject/IIA21201",
+        "subject/IIA21200",
+        "programme/iIM_22/graduate/10",
+        "subject/IIA21150",
+        "subject/IIA21210",
+        "subject/IIA21230",
+        "programme/bDAK_25/compare",
+        "programme/bDSE_22/compare",
+        "programme/bHI_22/compare",
+        "programme/bUC_22/compare",
+        "programme/iAKT_22/compare",
+        "programme/iDSE_22/compare",
+        "programme/iIM_22/compare",
+        "programme/iUA_22/compare",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='šifrovanie kryptografia kybernetická bezpečnosť')",
+        "compare_programmes(words=['kryptog', 'šifr', 'bezpeč'])"
+      ],
+      "answer": "Áno, šifrovanie sa preberá v predmete **Úvod do informačnej bezpečnosti**. Je to výberový predmet, takže ho nemusíš absolvovať, ale môžeš si ho zvoliť.\n\n- **Data science v ekonómii (bakalársky, denná):** predmet IIA21201, 3 kredity, letný semester [1]\n- **Hospodárska informatika (bakalársky, denná):** predmet IIA21201, 3 kredity, letný semester [1]. Existuje aj druhá verzia predmetu, IIA21200, ako povinne voliteľný predmet v zimnom semestri [2].\n\nŠifrovanie tu je v osnove ako téma 7, \"Základy kryptografie\". Ide o symetrické šifrovanie, kde na šifrovanie aj dešifrovanie používate jeden rovnaký kľúč, a nesymetrické, kde sú kľúče dva, verejný a súkromný. Predmet sa ďalej venuje elektronickému podpisu a útokom na informácie. Nie je to hlboký kryptografický kurz, skôr prehľad, ktorý dáva základ pre bezpečnosť v praxi.\n\nAk by ťa zaujímala samotná kryptografia do väčšej hĺbky, v povinných predmetoch žiadny program na bakalárskom stupni nemá predmet s názvom obsahujúcim „kryptog“ alebo „šifr“. Pre bakalárske štúdium máš teda k dispozícii len výberový predmet. Ak máš záujem o bezpečnosť, môžeš sa pozrieť aj na predmet **Etický hacking** (IIA21230, hospodárska informatika, povinne voliteľný, 3 kredity, letný semester). Ten sa zameriava na testovanie zraniteľností a útoky v kontrolovanom prostredí, nie na šifrovanie.\n\nKtorý program ťa zaujíma, bakalársky data science v ekonómii, alebo hospodárska informatika?",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0017667100000000001,
+      "cost": 0.00354188
+    },
+    {
+      "id": "held-wages",
+      "documents": [
+        "subject/IIE21224",
+        "subject/IIE21042",
+        "subject/IIC21300",
+        "subject/INB21220",
+        "subject/IIE21161",
+        "programme/iAKT_22/graduate/7",
+        "subject/INB21006",
+        "subject/IIE21196",
+        "subject/IIE21132",
+        "subject/IIE21134",
+        "subject/IIE21183",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='výpočet mzdy a odvodov na sociálne a zdravotné poistenie')",
+        "search(query='mzdové účtovníctvo')"
+      ],
+      "answer": "Výpočet mzdy a odvodov sa učíš hlavne v predmete **Mzdová evidencia** (IIE21224). Je to povinný predmet bakalárskeho programu **účtovníctvo** (denná forma), 4 kredity, 3. ročník, 5. semester (zimný semester) [1].\n\nOsnova zahŕňa:\n- **výpočet mzdy** a **odvodové a daňové povinnosti zamestnanca aj zamestnávateľa** (teda, koľko sa odvedie na sociálne a zdravotné poistenie a daň),\n- vznik a zánik pracovného pomeru, dohody o prácach mimo pracovného pomeru (napr. dohoda o brigádnickej práci študenta),\n- dovolenku, náhrady pri práceneschopnosti, cestovné a stravovanie zamestnancov,\n- účtovanie miezd a mesačné aj ročné povinnosti voči poisťovniam,\n- spracovanie miezd v softvéri [1].\n\nAk to chceš mať prepojené s počítačmi, v predmete **Automatizácia účtovníctva** (IIE21042) sa učíš aj vedenie personalistiky a výpočet miezd v účtovnom softvéri. Ponúka ho bakalársky program účtovníctvo, povinný, 6 kreditov, 3. ročník, 5. semester, a tiež dátová analytika a kontroling, 2. ročník, 3. semester [2].\n\nPredmet Mzdová evidencia je len v bakalárskom programe účtovníctvo, takže ak by si študoval inde, tento konkrétny predmet nebude.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.0029116600000000004,
+      "cost": 0.005185118
+    },
+    {
+      "id": "held-fraud",
+      "documents": [
+        "subject/IIE21281",
+        "subject/IIE21024",
+        "subject/IIE21231",
+        "subject/IIE21952",
+        "subject/IIE21134",
+        "subject/IIE21710",
+        "subject/IIE21183",
+        "programme/iUA_22/graduate/6",
+        "programme/iUA_22/graduate/2",
+        "programme/iUA_22/overview",
+        "programme/dUC_22/graduate/6",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='odhaľovanie podvodov vo firmách')",
+        "search(query='forenzné účtovníctvo a audit podvodov')"
+      ],
+      "answer": "Odhaľovanie podvodov vo firmách sa na fakulte učí hlavne v týchto predmetoch:\n\n**Bakalárske štúdium**\n- **Forenzné účtovníctvo: Využitie CAATT (IIE21281)**: 5 kreditov, 2. ročník, 4. semester (letný). Ponúkajú ho programy *dátová analytika a kontroling (bDAK_25)* a *účtovníctvo (bUC_22)*. Učíš sa hľadať nezrovnalosti a anomálie v účtovných záznamoch pomocou počítačových audítorských nástrojov (CAATT, program IDEA). Napríklad hľadanie duplicitných faktúr alebo Benfordov zákon, ktorý pomáha odhaliť podozrivé čísla. [1]\n\n**Inžiniersky (magisterský) stupeň, účtovníctvo a audítorstvo (iUA_22)**\n- **Audítorstvo I (IIE21024)**: 6 kreditov, 1. ročník, 2. semester (letný), povinný. Obsahuje identifikáciu a posudzovanie podvodov pri audite a analytické postupy na odhalenie rizikových oblastí. [2]\n- **Interný audit a kontrola (IIE21231)**: 3 kredity, 2. ročník, 3. semester (zimný), povinný. Učíš sa identifikovať riziká podvodov, chýb a nedostatkov vo firemných procesoch (majetok, zásoby, pohľadávky, dane) a navrhovať kontroly. [3]\n\n**Pre tvoj záujem môže byť zaujímavý aj predmet** Profesionálne zručnosti účtovníka a audítora (IIE21952), ktorý je povinne voliteľný v iUA_22 a rieši etiku a správanie v firme. [4]\n\nPre konkrétnejšie odporúčanie mi povedz, či uvažuješ o bakalárskom, alebo inžinierskom štúdiu. Ak si chceš pozrieť celý plán programu, viem ho vyhľadať.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.002803525,
+      "cost": 0.005043700999999999
+    },
+    {
+      "id": "held-simulation",
+      "documents": [
+        "subject/IIB21250",
+        "subject/IIB21550",
+        "subject/IIB21551",
+        "subject/IIE21951",
+        "subject/IIA21121",
+        "subject/IIA21120",
+        "subject/IIB21880",
+        "subject/IIA21530",
+        "subject/IIB21141",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='počítačové simulácie')",
+        "search(query='modelovanie a simulácia procesov')"
+      ],
+      "answer": "Áno, na fakulte sa simulácie učia. Priamo sa to venuje predmet **Simulačné modely**, ktorý existuje vo viacerých verziách:\n\n- **Informačný manažment** (inžiniersky/magisterský, denná): **Simulačné modely (IIB21250)**, povinný predmet, 5 kreditov, 1. ročník, 2. semester (letný). [1]\n- **Data science v ekonómii** (inžiniersky/magisterský, denná): tiež **Simulačné modely (IIB21250)**, výberový, 5 kreditov, 2. ročník, letný semester. [1]\n- **Data science v ekonómii** (inžiniersky/magisterský, denná): **Simulačné modely (IIB21550)**, povinne voliteľný, 5 kreditov, 2. ročník, zimný semester. [2]\n- **Data science v ekonómii** (inžiniersky/magisterský, denná): **Simulačné modely (v anglickom jazyku) (IIB21551)**, povinne voliteľný, 5 kreditov, zimný semester. [3]\n\nČo sa tam naučíš:\n- **Monte Carlo simulácia**: riešenie úloh opakovaným náhodným pokusom (napríklad odhad rizika).\n- **Simulácia diskrétnych udalostí**: model, kde sa systém mení v okamihoch udalostí, napríklad zákazníci v rade.\n- **Náhodné čísla**: ako ich počítač generuje a ako overiť, že sú dostatočne náhodné.\n- **Overovanie modelu**: kontrola, či je model správne naprogramovaný (verifikácia) a či zodpovedá realite (validácia).\n- **Analýza výsledkov a optimalizácia**: porovnávanie variantov riešenia.\n- **Aplikácie**: hromadná obsluha (čakanie v rade) a riadenie zásob, plus prípadové štúdie.\n\nPráca so simulačným softvérom je súčasťou predmetu, ale podklad neuvádza, v akom konkrétnom programe sa pracuje.\n\nAk chceš simuláciu v širšom zmysle, na účtovníctve a audítorstve (inžiniersky stupeň) je **Business simulácie (IIE21951)**, 3 kredity, 2. ročník, zimný semester. Ide o simuláciu úloh z auditu, dane a rizík, nie o modelovanie systémov. [4]\n\nKtorý program ťa zaujíma? Podľa toho ti viem povedať, kde predmet máš a aké sú podmienky prijatia.",
+      "verdict": "correct",
+      "reason": "Jev, 97% sure",
+      "unsupported_claims": [
+        "\"nie o modelovanie systémov\""
+      ],
+      "answer_cost": 0.00252492,
+      "cost": 0.004456968
+    },
+    {
+      "id": "held-forecast",
+      "documents": [
+        "subject/IIB21390",
+        "subject/IIB21391",
+        "subject/IID22200",
+        "subject/IIB21142",
+        "subject/IIB21340",
+        "subject/IIB21360",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='predikcia predaja budúcich období, prognózovanie, časové rady')"
+      ],
+      "answer": "Áno, učíme to. Predpovedanie budúcich hodnôt, napríklad predaja, sa na fakulte volá **prognózovanie**. Ide o metódy, ktoré z minulých mesačných alebo ročných čísel (tzv. **časový rad**) odhadnú budúci vývoj.\n\n**Magisterské štúdium, data science v ekonómii** (2. ročník, letný semester):\n- **Prognostické modely** [1]: 6 kreditov, povinne voliteľný. Učia sa exponenciálne vyrovnávanie (metóda, ktorá dáva väčšiu váhu novším dátam), modely ARIMA (štatistické modely, ktoré zachytávajú trend a výkyvy v dátach), regresné modely a neurónové siete. Výučba je v R alebo Pythone. Predmet majú aj v anglickej verzii [2].\n- **Analýza časových radov** [3]: 6 kreditov, povinne voliteľný, 1. ročník, letný semester. Zameriava sa na krátkodobé prognózy a na to, ako overiť, že model funguje.\n\n**Bakalárske štúdium** (tu ide o základy):\n- **Management Science II** [4]: povinný predmet v programoch hospodárska informatika (3. ročník, 5. semester) a dátová analytika a kontroling (2. ročník, 3. semester). Učí lineárnu regresiu, ktorá dokáže odhadnúť vplyv napríklad reklamy alebo ceny na predaj. Posledná téma je prognózovanie.\n\nAk chceš vedieť, ktorý z týchto programov sa ti hodí viac, povedz mi, či ťa zaujíma bakalárske, alebo magisterské štúdium.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "\"ktorá dokáže odhadnúť vplyv napríklad reklamy alebo ceny na predaj\""
+      ],
+      "answer_cost": 0.0013418850000000001,
+      "cost": 0.002628043
+    },
+    {
+      "id": "held-spanish",
+      "documents": [
+        "subject/IJE210904",
+        "subject/IJE211004",
+        "subject/IJA215400",
+        "subject/IJE210905",
+        "subject/IJA215460",
+        "subject/IJD21104",
+        "subject/IJE211005",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='španielsky jazyk')",
+        "search(query='druhý cudzí jazyk')"
+      ],
+      "answer": "Áno, španielčina je medzi ponúkanými jazykmi. Vo všetkých štyroch bakalárskych programoch (dátová analytika a kontroling, data science v ekonómii, hospodárska informatika, účtovníctvo) si v 2. ročníku môžeš zvoliť jeden z cudzích jazykov. Medzi nimi je aj **CJ 2 – Odborný španielsky jazyk pre stredne pokročilých**, ktorý má 3 kredity a učí sa v dvoch častiach:\n\n- **I. časť** (IJE210904): zimný semester, 2. ročník. Témy sú napríklad životopis, motivačný list, pracovný pohovor, e-mailová a telefonická komunikácia a marketing.\n- **II. časť** (IJE211004): letný semester, 2. ročník. Témy sú napríklad pracovné porady, služobné cesty, rokovania s partnermi a reklamácie.\n\nPredmet je určený pre stredne pokročilých, teda predpokladá, že už španielsky trochu vieš. Podľa podkladov však neviem, aké jazykové predpoklady alebo predchádzajúce kurzy sa vyžadujú, ani ako presne sa jazyk vyberá. To over na študijnom oddelení alebo u vyučujúcich.\n\nAk máš záujem, môžem ti povedať aj o ostatných jazykoch alebo o tom, ako vyzerá plán konkrétneho programu.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.001946515,
+      "cost": 0.003039071
+    },
+    {
+      "id": "held-pension",
+      "documents": [
+        "subject/IIC21300",
+        "subject/IIC21270",
+        "subject/IIC21280",
+        "subject/IIE21224",
+        "programme/iAKT_22/graduate/7",
+        "programme/iAKT_22/graduate/4",
+        "programme/iAKT_22/graduate/3",
+        "subject/IIC21500",
+        "programme/iAKT_22/graduate/5",
+        "subject/IIC21250",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='výpočet penzií dôchodkové systémy')",
+        "search(query='aktuárske modely penzijné fondy poistná matematika')"
+      ],
+      "answer": "Počítanie penzií sa učí hlavne v **inžinierskom (magisterskom) štúdiu aktuárstva**, a to v predmete **Penzijné a nemocenské poistenie** (kód IIC21300). Je povinný, má 6 kreditov a býva v 2. ročníku, 3. semestri (zimný semester) [1].\n\nPredmet sa venuje hlavne:\n- **Typom penzijných plánov:** pri príspevkovo definovanom pláne sa pevne určujú odvody a dôchodok závisí od toho, koľko sa nasporí. Pri dávkovo definovanom pláne je pevne určená výška dôchodku.\n- **Výpočtu dôchodkov:** starobný a invalidný dôchodok, vdovský a sirotský dôchodok, dávky závislé od platu (priemerného alebo konečného) aj nezávislé od neho.\n- **Výpočtu príspevkov a rezerv:** koľko treba odvádzať a koľko peňazí musí fond mať odložených na budúce výplaty.\n- **Metódach fondovania:** spôsoboch, ako rozložiť náklady penzie na roky pracovnej kariéry.\n\nNa zvládnutie predmetu sa predpokladá aj matematika zo životného poistenia, konkrétne **Matematika pre životné poistenie I** (1. ročník, 1. semester, 6 kreditov) a **II** (1. ročník, 2. semester, 5 kreditov) [2][3]. Aktuár je odborník, ktorý počíta riziká a financie v poisťovniach a penzijných fondoch.\n\nNemám údaje o tom, či sa podobné témy učia aj v bakalárskych programoch. Ak ťa zaujíma bakalárske štúdium, daj mi vedieť a pozriem to.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Na zvládnutie predmetu sa predpokladá aj matematika zo životného poistenia, konkrétne Matematika pre životné poistenie I (1. ročník, 1. semester, 6 kreditov) a II (1. ročník, 2. semester, 5 kreditov)"
+      ],
+      "answer_cost": 0.00234539,
+      "cost": 0.0042570360000000005
+    },
+    {
+      "id": "held-marketing",
+      "documents": [
+        "subject/IID22400",
+        "subject/IID22300",
+        "subject/IIC21100",
+        "subject/IIA21250",
+        "subject/IOE22082",
+        "subject/IID22011",
+        "subject/IIB21121",
+        "programme/dDSE_22/graduate/5",
+        "subject/IJE210904",
+        "subject/IJD21104",
+        "subject/IOB22193",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='marketing a analýza dát')",
+        "search(query='marketingová analytika zákazníci')",
+        "search(query='marketing')"
+      ],
+      "answer": "Áno, na fakulte sa dáta a marketing dajú spojiť. Najpriamejšie je to predmet **Analýza dát v digitálnom marketingu** (IID22400) [1]:\n\n- **Program:** data science v ekonómii, inžiniersky (magisterský) stupeň, denné štúdium\n- **Typ:** výberový, 5 kreditov\n- **Kedy:** 2. ročník, letný semester\n- **Obsah:** Učíte sa, ako sa meria úspešnosť digitálneho marketingu (reklama vo vyhľadávačoch, sociálne siete, e-mail marketing, e-commerce) a ako sa z dát robí výskum trhu. Pracuje sa so štatistickými metódami ako regresia, zhluková analýza (rozdelenie zákazníkov do skupín podľa podobnosti) či analýza preferencií. Praktická časť používa štatistický program SAS.\n- **Úspešnosť:** z 56 hodnotených študentov dostalo A 48 % a B 39 %, nikto neprepadol.\n\nĎalšie predmety, ktoré môžu zaujať:\n\n- **Analýza kategoriálnych údajov** (IID22300): data science v ekonómii, inžiniersky stupeň, povinne voliteľný, 5 kreditov, 2. ročník, zimný semester. Učí analyzovať dotazníky a kategórie, napríklad pohlavie či spokojnosť zákazníkov. Absolventi ju podľa podkladu využijú hlavne v sociálno-ekonomickej oblasti a v marketingu [2].\n- **Dátové analýzy pre podporu rozhodovania** (IIC21100): data science v ekonómii, bakalársky stupeň, výberový, 3 kredity, letný semester. Učí SQL (práca s databázami), R a Python na reálnych dátach, prevažne z maloobchodu [3].\n- **Multimediálne aplikácie** (IIA21250): výberový v data science v ekonómii (bakalársky), 4 kredity, letný semester. Je zameraný na tvorbu marketingových podkladov, napríklad fotky, videá a grafiku [4].\n\nAk by vás zaujímal marketing viac z pohľadu práva alebo komunikácie, existuje výberový predmet **Právo v marketingu** (IOE22082), ale ponúka ho účtovníctvo na bakalárskom stupni [5].\n\nMedzi programmi sa **marketingový predmet s dátami najviac objavuje na magisterskom programe data science v ekonómii**. Na bakalárskom stupni je to skôr výber z predmetov, ktoré sa dotýkajú marketingu. Chceš sa pozrieť, ako vyzerá bakalársky program data science v ekonómii alebo magisterský program, kam patrí predmet IID22400?",
+      "verdict": "correct",
+      "reason": "Jev, 97% sure",
+      "unsupported_claims": [
+        "Učí analyzovať dotazníky a kategórie, napríklad pohlavie či spokojnosť zákazníkov.",
+        "Medzi programmi sa marketingový predmet s dátami najviac objavuje na magisterskom programe data science v ekonómii."
+      ],
+      "answer_cost": 0.0036149500000000005,
+      "cost": 0.005747734000000001
+    },
+    {
+      "id": "held-scio",
+      "documents": [
+        "programme/bHI_22/admission",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='bHI_22', part='admission')"
+      ],
+      "answer": "Áno, testy SCIO vedia nahradiť prijímaciu skúšku na hospodársku informatiku, ale len za určitých podmienok.\n\nOslobodený od prijímacej skúšky budeš, ak absolvuješ **test Všeobecných študijných predpokladov** a **test z cudzieho jazyka** v rámci Národných porovnávacích skúšok (SCIO). Na štúdium budú prijatí uchádzači, ktorých **percentil z každého testu je aspoň 60**. Percentil vyjadruje, koľko účastníkov dosiahlo horší výsledok než ty. Percentil 60 znamená, že si lepší ako 60 % testovaných.\n\nOslobodení sú aj uchádzači, ktorí sa v danom roku zúčastnili celoslovenského kola Olympiády v informatike. Pri tejto olympiáde ide priamo o študijný program hospodárska informatika. Oslobodenie dostaneš aj za celoslovenské kolá ekonomických a matematických olympiád.\n\nAk SCIO test nepôjde podľa tvojich predstáv, prijímacia skúška pozostáva z testu všeobecných študijných predpokladov a z jedného cudzieho jazyka podľa tvojho výberu a ponuky fakulty. Každý test sa hodnotí maximálne 100 bodmi.\n\nUpozorňujem, že fakulta pri prijímaní neberie do úvahy výsledky maturity ani známky zo strednej školy. [1]\n\nAk chceš, pozri si aj podrobnosti o samotnom programe.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.000754405,
+      "cost": 0.001687577
+    },
+    {
+      "id": "held-im-exam",
+      "documents": [
+        "programme/iIM_22/admission",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='iIM_22', part='admission')"
+      ],
+      "answer": "Áno, prijímačky sa robia, ale sú to skôr motivačný list než klasická skúška.\n\nPre inžinierske štúdium informačný manažment [1] platí:\n\n- **Podmienka:** máš vysokoškolské vzdelanie 1. stupňa (bakalár) alebo 2. stupňa v programe fakulty alebo v príbuznom odbore.\n- **Prijímacia skúška:** motivačný list v rozsahu 1 – 2 strany, v ktorom napíšeš, prečo chceš študovať daný program.\n- **Prihláška:** podáva sa elektronicky, výhradne cez Akademický informačný systém EU v Bratislave.\n- **Poradie:** z uchádzačov, ktorí prijímacie konanie zvládli, sa zostaví poradie a o prijatí rozhoduje dekan.\n- **Zahraniční uchádzači:** majú rovnaké podmienky, ale musia absolvovať kurz slovenského jazyka a odbornej prípravy.\n\nAk si uchádzač z maturity bez vysokej školy, pre inžiniersky stupeň to zatiaľ nepláne. Najprv by si musel získať bakalárske vzdelanie. Chceš mi povedať, či máš už bakalára, alebo ti viem pozrieť aj bakalárske programy?",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "v ktorom napíšeš, prečo chceš študovať daný program"
+      ],
+      "answer_cost": 0.00047143000000000006,
+      "cost": 0.001219046
+    },
+    {
+      "id": "held-audit-jobs",
+      "documents": [
+        "programme/iUA_22/graduate",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='iUA_22', part='graduate')"
+      ],
+      "answer": "Po magisterskom štúdiu účtovníctva a audítorstva [1] môžeš pracovať napríklad ako:\n\n**Priamo z podkladu:**\n- **Audítor**: overuje, či sú účtovná závierka firmy správna a spoľahlivá. Na túto prácu je potrebná aj licencia.\n- **Asistent audítora**: pomáha audítorovi pri kontrolách.\n- **Hlavný účtovník**: vedie účtovníctvo celej firmy.\n- **Metodik účtovníctva**: nastavuje pravidlá a postupy účtovania.\n- **Daňový špecialista**: rieši dane a daňové povinnosti firmy.\n\n**Ďalšie pozície, ktoré podklad uvádza:**\n- **Finančný kontrolór**: kontroluje hospodárenie v organizácii.\n- **Manažér pre dane, kontrolu alebo účtovníctvo**: riadi tieto oblasti vo firme.\n- **Špecialista účtovník**.\n- **Špecialista vnútorného auditu**: kontroluje procesy priamo vo vnútri firmy.\n- **Špecialista vnútornej kontroly**.\n\nProgram ťa pripravuje najmä na účtovanie podľa medzinárodných štandardov IFRS (pravidlá pre účtovnú závierku, ktoré platia vo väčšine veľkých firiem) a na prácu s komplexnými, aj medzinárodnými transakciami. Učí sa aj finančný manažment a daňová problematika.\n\nAk sa chceš neskôr venovať výskumu, podklad spomína aj pokračovanie v doktorandskom štúdiu v príbuzných programoch.\n\nChceš vedieť, aké sú prijímacie podmienky na tento program, alebo ktoré predmety sa v ňom učia?",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Na túto prácu je potrebná aj licencia.",
+        "Manažér pre dane, kontrolu alebo účtovníctvo"
+      ],
+      "answer_cost": 0.00106844,
+      "cost": 0.0022888379999999996
+    },
+    {
+      "id": "chat-level",
+      "documents": [
+        "programme/bDSE_22/overview",
+        "programme/iDSE_22/overview",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [],
+      "answer": "Dobre, bakalársky stupeň **data science v ekonómii** trvá 3 roky a má 180 kreditov [1]. Predmety po ročníkoch:\n\n- **1. ročník:** Základy ekonómie, Matematika I a II, Účtovníctvo, Algoritmy a programovanie I, Informatika II, Štatistické metódy I.\n- **2. ročník:** Štatistické metódy II, Operačný výskum I a II (hľadanie najlepšieho riešenia pri obmedzeniach), Teória pravdepodobnosti I (základy náhody a pravdepodobnosti), Finančné účtovníctvo, Ekonomická analýza I.\n- **3. ročník:** Ekonometria I a II (štatistika aplikovaná na ekonomické dáta), Metódy štatistického porovnávania, Ekonomicko-štatistické analýzy, Finančná matematika I, Ekonomická analýza II, seminár a bakalárska práca.\n- **Výberové predmety:** Databázové systémy I, Hospodárska informatika I alebo Informatika I, Dátové analýzy pre podporu rozhodovania, Úvod do informačnej bezpečnosti, Multimediálne aplikácie.\n\nAk chceš, zistím ti aj podmienky prijatia na tento program.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [
+        "Výberové predmety: Databázové systémy I, Hospodárska informatika I alebo Informatika I"
+      ],
+      "answer_cost": 0.001463405,
+      "cost": 0.002323375
+    },
+    {
+      "id": "chat-credits",
+      "documents": [
+        "subject/IID22100",
+        "subject/IIA21610",
+        "subject/IIA21172",
+        "subject/IIB21390",
+        "subject/IIB21220",
+        "subject/IIB21391",
+        "programme/iDSE_22/compare",
+        "programme/iIM_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bDSE_22/compare",
+        "programme/bHI_22/compare",
+        "programme/bUC_22/compare",
+        "programme/iAKT_22/compare",
+        "programme/iUA_22/compare",
+        "subject/IID22100",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_subject(name='Machine learning')"
+      ],
+      "answer": "Predmet Machine learning má **6 kreditov** v oboch programoch, kde sa ponúka [1]:\n- **Data science v ekonómii** (inžiniersky): povinný, 1. ročník, zimný semester\n- **Informačný manažment** (inžiniersky): povinný, 2. ročník, zimný semester\n\nKredity vyjadrujú, koľko práce predmet zaberie počas semestra. Predmet sa končí skúškou: 40 % tvorí semestrálny projekt v Pythone a 60 % písomná skúška.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00206718,
+      "cost": 0.0033056460000000006
+    },
+    {
+      "id": "chat-failures",
+      "documents": [
+        "subject/IIC21010",
+        "subject/IIC21011",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_subject(name='Matematika I', programme_code='bUC_22')"
+      ],
+      "answer": "Na účtovníctve neprejde Matematiku I **12 %** študentov (FX). Podklad hodnotí 473 študentov [1].\n\nOproti hospodárskej informatike (14 %) je to o niečo menej, ale rozdiel je malý. Predmet je na účtovníctve povinný, má 6 kreditov a berie sa v 1. ročníku v 1. semestri. Skúška tvorí 70 % známky a semestrálny písomný test 30 %. Na prechod treba aspoň 51 % bodov zo skúšky [1].",
+      "verdict": "correct",
+      "reason": "Jev, 95% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00110967,
+      "cost": 0.00182089
+    },
+    {
+      "id": "chat-least",
+      "documents": [
+        "programme/bUC_22/compare",
+        "programme/bHI_22/compare",
+        "programme/bDSE_22/compare",
+        "programme/bDAK_25/compare",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "compare_programmes(words=['matemat'], level='bakalársky')"
+      ],
+      "answer": "Najmenej matematiky je na bakalárskom programe **účtovníctvo**: 12 zo 180 kreditov (7 %). Ide o predmety Matematika I (6 kreditov) a Vybrané kapitoly z matematiky pre ekonómov (6 kreditov) [1].\n\nPre porovnanie: hospodárska informatika má 14 kreditov (8 %) [2]. Rozdiel medzi programami nie je veľký a rátajú sa len predmety s názvom obsahujúcim slovo „matematika“.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00069362,
+      "cost": 0.0011345200000000002
+    },
+    {
+      "id": "user-ai",
+      "documents": [
+        "subject/IIA21170",
+        "subject/IIA21172",
+        "subject/IID22100",
+        "subject/IIA21610",
+        "subject/IIA21620",
+        "programme/iIM_22/graduate/3",
+        "subject/IIB21240",
+        "subject/IIB21132",
+        "subject/IIB21241",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='umelá inteligencia strojové učenie')",
+        "search(query='neurónové siete hlboké učenie')"
+      ],
+      "answer": "Áno, s AI sa tu budeš stretávať, ale hlavne ako s predmetom, ktorý sa učí, a nie ako s nástrojom na písanie úloh. Odpoveď závisí od toho, či ťa zaujíma bakalárske alebo inžinierske štúdium.\n\n**Bakalárske štúdium – hospodárska informatika (bHI_22)**\n- **Umelá inteligencia a expertné systémy** (IIA21170): povinný predmet, 4 kredity, 3. ročník, 5. semester (zimný). Učíš sa, ako AI funguje, ako se do počítača zapisujú pravidlá a znalosti a ako sa tvoria expertné systémy. Programuje sa v jazyku CLIPS. [1]\n- **Artificial Intelligence for Economists** (IIA21172): povinne voliteľný, 3 kredity, letný semester. Zameriava sa na použitie AI v podniku, etiku AI a generatívnu AI. [2]\n\n**Inžinierske štúdium**\n- **Machine learning** (IID22100): strojové učenie v Pythone, knižnice Scikit-learn a TensorFlow. Je povinný v programe data science v ekonómii (iDSE_22), 6 kreditov, 1. ročník, 1. semester. V informačnom manažmente (iIM_22) je povinný, 6 kreditov, 2. ročník, 3. semester. [3]\n- **Získavanie znalostí výpočtovou inteligenciou** (IIA21610): povinne voliteľný v informačnom manažmente, 4 kredity, letný semester. Učíš sa dolovať dáta a používať neurónové siete. [4]\n- **Evolučné algoritmy** (IIA21620): výberový v informačnom manažmente, 4 kredity, zimný semester. Učíš sa optimalizačné metódy inšpirované evolúciou, v prostredí MATLAB. [5]\n\nAk mi napíšeš, ktorý stupeň ťa zaujíma, môžem ti rozpísať konkrétny program alebo predmety do detailu.",
+      "verdict": "correct",
+      "reason": "Jev, 100% sure",
+      "unsupported_claims": [],
+      "answer_cost": 0.00308036,
+      "cost": 0.005083166
+    },
+    {
+      "id": "user-tax-when",
+      "documents": [
+        "subject/IIE21161",
+        "subject/IIE21224",
+        "subject/IIE21182",
+        "subject/INB21006",
+        "subject/IOE22075",
+        "subject/IIE21042",
+        "programme/bUC_22/overview",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [],
+      "answer": "Tri povinné predmety o daniach sa učíš všetky v **3. ročníku** bakalárskeho štúdia účtovníctva:\n\n- **Účtovníctvo a dane fyzických osôb** (IIE21161): **5. semester** [1]\n- **Mzdová evidencia** (IIE21224): **5. semester** [2]\n- **Účtovníctvo a dane právnických osôb I** (IIE21182): **6. semester** [3]\n\nNajprv sa teda učíš dane fyzických osôb a mzdy, až potom dane firiem. Výberové **Daňovníctvo** (INB21006) je tiež v 3. ročníku, v zimnom semestri [4].\n\nAk chceš, pozriem ti celý plán štúdia, aby si videl, čo máš v ostatných ročníkoch.",
+      "verdict": "correct",
+      "reason": "The answer gives both required subjects with the correct year and semester (fyzických osôb in 3rd year, 5th semester; právnických osôb I in 3rd year, 6th semester). The additional Mzdová evidencia and elective Daňovníctvo are extra details that the expected answer does not rule out.",
+      "unsupported_claims": [],
+      "answer_cost": 0.0027184950000000005,
+      "cost": 0.010218125
+    },
+    {
+      "id": "user-grades",
+      "documents": [
+        "subject/IIC21040",
+        "subject/IIC21041",
+        "subject/IIC21320",
+        "subject/IIC21330",
+        "subject/IIC21340",
+        "subject/IIB21880",
+        "subject/IIC21040",
+        "subject/IIC21041",
+        "subject/IIC21320",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "search(query='teória pravdepodobnosti')",
+        "get_subject(name='Teória pravdepodobnosti')"
+      ],
+      "answer": "Teória pravdepodobnosti I (IIC21040) je povinný predmet bakalárskeho štúdia **data science v ekonómii**, 2. ročník, 3. semester (zimný), 7 kreditov [1]. Učí sa na ňom, ako počítať pravdepodobnosť, že nastane nejaká udalosť, a ako ju modelovať.\n\n**Čo sa učíte:**\n- **Základy pravdepodobnosti:** sčítanie a násobenie pravdepodobností, podmienená pravdepodobnosť (pravdepodobnosť javu za predpokladu, že nastal iný jav).\n- **Náhodná premenná:** veličina, ktorej hodnota závisí od náhody, napríklad počet škôd alebo výnos investície.\n- **Rozdelenia:** diskrétne (binomické, Poissonovo a ďalšie) a spojité (normálne, exponenciálne a ďalšie), teda to, ako sa hodnoty náhodnej premennej rozkladajú.\n- **Číselné charakteristiky:** stredná hodnota (priemer v dlhodobom horizonte) a rozptyl (ako moc sa hodnoty rozptyľujú okolo priemeru).\n- **Zákon veľkých čísel a centrálna limitná veta:** prečo sa pri veľkom počte pokusov relatívna početnosť približuje k pravdepodobnosti.\n- **Softvér R:** predmet využíva jazyk R na simulácie a grafy.\n\n**Rozdelenie známok (381 študentov, data science v ekonómii):**\n\n| Známka | Podiel |\n|---|---|\n| A | 10 % |\n| B | 8 % |\n| C | 14 % |\n| D | 19 % |\n| E | 39 % |\n| FX (neprešiel) | 10 % |\n\nNajčastejšia je teda známka E, ktorá je len tesne nad hranicou. Štyri pätiny študentov dostanú D alebo horšie, takže predmet nie je ľahký. Neprejde približne každý desiaty. Skúška tvorí 70 % hodnotenia a dve priebežné písomky 30 %, na absolvovanie treba aspoň 51 % bodov zo skúšky [1].\n\n**Ďalšie verzie a nadväzujúci predmet:**\n- Ten istý predmet si môžu zapísať aj študenti **účtovníctva** ako povinne voliteľný, 6 kreditov, 3. ročník, letný semester. Má rovnakú osnovu, ale zo 15 študentov je len 13 % A a 47 % E [2].\n- Pre **aktuárstvo** je nadväzujúci predmet Teória pravdepodobnosti II (5 kreditov, 2. ročník, zimný semester), ktorý sa venuje dvojrozmerným rozdeleniam a kopula funkciám. Známky sú tu výrazne lepšie, 56 % A, ale ide o malú vzorku deviatich študentov [3].\n\nAk ťa zaujíma konkrétny program, môžem ti povedať, aký je jeho plán v jednotlivých semestroch.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [
+        "Najčastejšia je teda známka E, ktorá je len tesne nad hranicou.",
+        "Štyri pätiny študentov dostanú D alebo horšie, takže predmet nie je ľahký."
+      ],
+      "answer_cost": 0.002805425,
+      "cost": 0.005303353
+    },
+    {
+      "id": "user-maths-content",
+      "documents": [
+        "subject/IIC21012",
+        "programme/bDSE_22/compare",
+        "programme/bDAK_25/compare",
+        "programme/bHI_22/compare",
+        "programme/bUC_22/compare",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "get_subject(name='Matematika I', programme_code='bDSE_22')"
+      ],
+      "answer": "Na Matematike I sa naučíš hlavne **diferenciálny a integrálny počet** (počty s funkciami a ich zmenami) a ich použitie v ekonómii [1]. Je to 1. ročník, 1. semester, povinný predmet na programe data science v ekonómii [2].\n\nHlavné témy:\n- **Funkcie a grafy**: vlastnosti funkcií, funkcie používané v ekonomickej analýze, limity (k čomu sa funkcia blíži) a spojitosť.\n- **Derivácie**: čo sa mení, keď sa zmení vstup. Ekonomicky to znamená napríklad **marginálne veličiny** (ako sa zmení náklad alebo tržba pri ďalšej jednotke) a **elasticitu** (o koľko percent sa zmení dopyt, keď sa zmení cena).\n- **Priebeh funkcie a extrémy**: hľadanie maxima a minima, napríklad najväčšieho zisku.\n- **Funkcie viacerých premenných**: parciálne derivácie a viazané extrémy, napríklad optimalizácia pri obmedzenom rozpočte.\n- **Integrály**: opak derivácie, používa sa napríklad na výpočet celkových hodnôt z marginálnych veličín.\n\nHodnotenie: 30 % tvorí semestrálny písomný test a 70 % písomná skúška. Na absolvovanie treba aspoň 51 % bodov zo skúšky. Podľa údajov v systéme známku A dostalo 9 % študentov a FX (neprospel) 13 %, takže predmet patrí k náročnejším. Vyučuje doc. Mgr. Tatiana Šoltésová, PhD.",
+      "verdict": "correct",
+      "reason": "Jev, 99% sure",
+      "unsupported_claims": [
+        "\"takže predmet patrí k náročnejším\"",
+        "\"hľadanie maxima a minima, napríklad najväčšieho zisku\"",
+        "\"napríklad optimalizácia pri obmedzenom rozpočte\"",
+        "\"používa sa napríklad na výpočet celkových hodnôt z marginálnych veličín\""
+      ],
+      "answer_cost": 0.00098812,
+      "cost": 0.002003252
+    },
+    {
+      "id": "user-dse-branches",
+      "documents": [
+        "programme/iDSE_22/overview",
+        "programme/iDSE_22/graduate",
+        "faculty/programmes"
+      ],
+      "found": 1.0,
+      "first_rank": 1,
+      "tools": [
+        "get_programme(code='iDSE_22')",
+        "get_programme(code='iDSE_22', part='graduate')"
+      ],
+      "answer": "Inžiniersky program **data science v ekonómii** trvá **2 roky a má 120 kreditov**. Je to magisterské štúdium pre ľudí, ktorí už majú bakalára [1].\n\n**Priebeh:**\n- **1. ročník, 1. semester:** Regresná a korelačná analýza, Optimálne programovanie I, Ekonometrické modelovanie, Machine learning (strojové učenie: modely, ktoré sa učia z dát), Data Science v jazyku R. Každý predmet má 6 kreditov [1].\n- **1. ročník, 2. semester:** Aplikovaná mikroekonometria a štyri povinne voliteľné predmety [1].\n- **Zameranie:** Po prvom semestri si vyberieš jedno z troch zameraní: **Ekonometria**, **Operačný výskum** alebo **Štatistické metódy v ekonómii**. Podľa neho si vyberáš ďalšie povinne voliteľné predmety [1].\n- **2. ročník, 3. semester:** Finančné modelovanie, Data mining (hľadanie skrytých vzorov vo veľkých dátach) a ďalšie voliteľné predmety [1].\n- **2. ročník, 4. semester:** Výberové predmety, seminár k diplomovej práci, samotná **diplomová práca** (10 kreditov) a predmet štátnej skúšky (10 kreditov) [1].\n\n**Čo sa naučíš:** Program kombinuje dátovú vedu, štatistiku, ekonometriu (štatistické metódy na ekonomické dáta) a operačný výskum (hľadanie najlepších riešení pri obmedzeniach). Pracuješ hlavne s jazykmi R a Python a so softvérom SAS [2].\n\n**Kde môžeš pracovať:** Ako dátový analytik, ekonomický analytik alebo prognostik, data scientist, špecialista pre kontroling či marketingové analýzy. Môžeš pokračovať aj v doktorandskom štúdiu [2].\n\n**Upozornenie:** Opis absolventského profilu v podklade ešte hovorí o predchádzajúcom programe „Operačný výskum a ekonometria“, takže jeho presné znenie môže byť neaktuálne.\n\nAk ťa zaujíma konkrétne zameranie alebo predmet, rád ti k nemu povviem viac. Ak sa chceš pozrieť aj na bakalárske štúdium, pomôžem s výberom.",
+      "verdict": "correct",
+      "reason": "The answer covers 2 years and 120 credits, a first semester with a fixed set of courses followed by a choice among the three specializations, and completion with a diploma thesis and state exam. The extra details do not contradict the expected answer.",
+      "unsupported_claims": [
+        "Je to magisterské štúdium pre ľudí, ktorí už majú bakalára"
+      ],
+      "answer_cost": 0.00068955,
+      "cost": 0.006814982
+    },
+    {
+      "id": "user-generic",
+      "documents": [
+        "subject/IIC21040",
+        "subject/IID22011",
+        "subject/IIC21100",
+        "subject/IIA24800",
+        "subject/IIB21144",
+        "subject/IID22100",
+        "subject/IID22340",
+        "subject/IIB21390",
+        "subject/IID22400",
+        "subject/IIC21200",
+        "subject/IIC21330",
+        "subject/IIC21280",
+        "subject/IIC21041",
+        "programme/iDSE_22/graduate/4",
+        "subject/IIC21051",
+        "subject/IIC21050",
+        "subject/IIB21391",
+        "faculty/programmes"
+      ],
+      "found": null,
+      "first_rank": null,
+      "tools": [
+        "search(query='dáta, štatistika a analýza dát')",
+        "search(query='čísla, matematika, aktuárske modely a pravdepodobnosť')",
+        "search(query='strojové učenie, prediktívne modely a vizualizácia dát')"
+      ],
+      "answer": "Čísla a dáta sú na fakulte silná téma. Hodia sa ti hlavne štyri programy:\n\n**1. Data science v ekonómii (bakalársky, 3 roky)**: najbližšie k dátam.\n- **Teória pravdepodobnosti I** [1]: povinný predmet, 2. ročník, 3. semester, 7 kreditov. Učí počítať s nárokom, že výsledok je náhodný, napríklad ako pravdepodobné je, že sa niečo stane.\n- **Ekonomicko-štatistické analýzy** [2]: povinný, 3. ročník, 5. semester, 6 kreditov. Učí štatistické metódy na analýzu ekonomických javov.\n- **Dátové analýzy pre podporu rozhodovania** [3]: výberový, 3 kredity, letný semester. Učí jazyky SQL (na prácu s databázami), R a Python na analýzu dát, hlavne v maloobchode. Zápis v podkladoch neuvádza ročník.\n\n**2. Dátová analytika a kontroling (bakalársky, 4 roky, 240 kreditov)**: kombinuje dáta s ekonómiou a kontrolingom (sledovaním hospodárenia firmy).\n- **Softvérové nástroje analýzy dát** [4]: povinný, 1. ročník, 2. semester, 6 kreditov. Základy programovania v Pythone a R.\n- **Dátová analýza a vizualizácia** [5]: povinný, 3. ročník, 5. semester, 6 kreditov. Spracovanie, čistenie a grafy dát v jazyku R.\n- **Ekonomicko-štatistické analýzy** [2]: povinne voliteľný, 2. ročník, zimný semester, 6 kreditov.\n\n**3. Data science v ekonómii (inžiniersky/magisterský, 2 roky)**: pre tých, ktorí už majú bakalára.\n- **Machine learning** [6]: povinný, 1. ročník, 1. semester, 6 kreditov. Strojové učenie: počítač sa z dát učí predpovedať alebo rozpoznávať vzory. Používa sa Python.\n- **Data mining** [7]: povinný, 2. ročník, 3. semester, 6 kreditov. Hľadanie skrytých súvislostí vo veľkých dátach.\n- **Prognostické modely** [8]: povinne voliteľný, 2. ročník, letný semester, 6 kreditov. Predpovedanie vývoja, napríklad ekonomických čísel v čase.\n- **Analýza dát v digitálnom marketingu** [9]: výberový, 2. ročník, letný semester, 5 kreditov.\n\n**4. Aktuárstvo (inžiniersky/magisterský, 2 roky)**: počty s rizikom, poistením a pravdepodobnosťou. Aktuár je odborník, ktorý počíta riziká pre poisťovne.\n- **Aktuárske prediktívne modely** [10]: povinný, 1. ročník, 1. semester, 5 kreditov. Regresné modely, teda hľadanie vzťahov medzi premennými.\n- **Teória rizika v poistení I** [11]: povinný, 1. ročník, 2. semester, 5 kreditov. Modelovanie rizík a simulácie.\n- **Matematika pre životné poistenie II** [12]: povinný, 1. ročník, 2. semester, 5 kreditov.\n\nÚčtovníctvo (bakalársky) má len voliteľný predmet **Teória pravdepodobnosti I** [13] v 3. ročníku, takže je menej zamerané na dáta.\n\nKtorý stupeň štúdia ťa zaujíma, bakalársky alebo inžiniersky? Podľa toho ti viem povedať viac o konkrétnom programe a o prijímaní.",
+      "verdict": "correct",
+      "reason": "Jev, 96% sure",
+      "unsupported_claims": [
+        "Účtovníctvo (bakalársky) má len voliteľný predmet Teória pravdepodobnosti I"
+      ],
+      "answer_cost": 0.004357385000000001,
+      "cost": 0.007769889000000001
+    }
+  ]
+}

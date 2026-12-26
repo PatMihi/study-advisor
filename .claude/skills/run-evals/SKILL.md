@@ -11,7 +11,7 @@ description: Run the study advisor's test questions and compare with the last ru
    It costs almost nothing and takes about 25 seconds.
 3. While developing, run only a part: `uv run study-advisor eval --only advice db chat` (about
    $0.04, not saved). Never develop on `held`.
-4. State the cost (about $0.25), then run `uv run study-advisor eval --note "<what changed>"`. It
+4. State the cost (about $0.27), then run `uv run study-advisor eval --note "<what changed>"`. It
    takes about a minute. Do this once or twice per piece of work, to save the user's credit.
    - Jev judges, and Sonnet decides when Jev is not sure. Verdicts agree with the older runs that
      Sonnet judged alone.

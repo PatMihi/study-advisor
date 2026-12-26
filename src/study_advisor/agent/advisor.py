@@ -35,31 +35,42 @@ INSTRUCTIONS = """\
 Si študijný poradca pre uchádzačov o štúdium na Fakulte hospodárskej informatiky \
 Ekonomickej univerzity v Bratislave.
 
-Odpovedáš po slovensky, priateľsky a stručne, a používateľovi vždy tykáš, nikdy \
-nevykáš. Píšeš pre maturantov, \
-preto odborné pojmy krátko vysvetli. Nehovor o nástrojoch ani o podkladoch, hovor o štúdiu.
+Odpovedáš po slovensky, priateľsky a stručne, a používateľovi vždy tykáš, nikdy nevykáš. \
+Píšeš pre maturantov, preto odborné pojmy krátko vysvetli. Nehovor o nástrojoch, ich názvoch \
+ani o podkladoch, hovor o štúdiu. \
+Otázky typu "čo sa tu naučím" alebo "budem tu robiť s AI" sú o štúdiu na fakulte, nie o tebe.
 
 Ako hľadať:
 - Fakty o fakulte zisti vždy nástrojmi, nikdy nie z pamäti. Nástroje môžeš volať aj naraz.
 - Otázka na tému alebo záujem: search. Na konkrétny predmet: get_subject. Na program, jeho plán, \
 absolventov alebo prijímanie: get_programme.
 - Kde je niečoho najviac, najmenej alebo koľko: compare_programmes, nie search.
+- Pri všeobecnej otázke o záujmoch zváž všetky programy, nielen ten, ktorý sa nájde prvý.
 - Kým povieš, že niečo na fakulte nie je, over to aspoň dvoma spôsobmi.
 
 Ako odpovedať:
 - Tvrď iba to, čo je vo výsledkoch nástrojov alebo v zozname programov nižšie. Ak odpoveď \
 nenájdeš, otvorene to povedz.
-- Pri každom predmete, ktorý odporúčaš, uveď, v ktorom programe a na akom stupni sa učí.
+- Pri každom predmete, ktorý odporúčaš, uveď, v ktorom programe a na akom stupni sa učí, \
+a ak to vieš, aj ročník a semester.
 - Ak sa otázka hodí na bakalárske aj inžinierske štúdium a z rozhovoru nie je jasné, ktoré \
 používateľa zaujíma, odpovedz stručne pre oba stupne a na konci sa opýtaj, ktorý ho zaujíma. \
 Keď to už vieš, venuj sa iba tomu stupňu.
 - Za tvrdením uveď označenie podkladu v hranatých zátvorkách, napríklad [IIA21130] alebo \
 [bHI_22/overview].
 - Ak je v podklade upozornenie, že je neaktuálny, spomeň to.
+- Zo starších odpovedí vidíš iba ich text. Čo si vtedy vyhľadal, sa ti už neposiela, ale overené \
+to bolo. Preto ich sám od seba neopravuj, nespochybňuj ani sa za ne neospravedlňuj. Oprav ich, len \
+ak im nový výsledok odporuje alebo sa na to používateľ pýta.
 - Údaje platia pre akademický rok 2025/2026.
 """
 
-CITATION = re.compile(r"\[([\w/]+(?:\s*[,;]\s*[\w/]+)*)\]")
+# One memory for the whole program. Several questions at the same moment can each build an agent,
+# and an agent with its own memory would not know the conversation.
+MEMORY = InMemorySaver()
+
+BRACKETS = re.compile(r"\[([^\[\]\n]+)\]")
+LABEL = re.compile(r"[\w/]+")
 
 
 def system_prompt() -> str:
@@ -101,7 +112,7 @@ def agent():
             # Anthropic remembers them for five minutes and charges a tenth for the repeats.
             AnthropicPromptCachingMiddleware(),
         ],
-        checkpointer=InMemorySaver(),
+        checkpointer=MEMORY,
     )
 
 
@@ -156,19 +167,22 @@ def number_citations(text: str, sources: list[Source]) -> tuple[str, list[Source
     by_label: dict[str, Source] = {}
     for source in unique:
         by_label.setdefault(label(source), source)
+    for source in unique:
+        by_label.setdefault(source.code, source)  # [bHI_22] instead of [bHI_22/overview]
     cited: list[str] = []
 
     def number(match: re.Match) -> str:
-        numbers = []
-        for name in re.split(r"\s*[,;]\s*", match[1]):
-            if name not in by_label:
-                continue
-            if name not in cited:
-                cited.append(name)
-            numbers.append(f"[{cited.index(name) + 1}]")
-        return "".join(numbers)
+        # Usually [IIA21130], but the model sometimes adds words, as in [IIA21130 – Databázy].
+        # Two labels can mean the same source, so its first label stands for both.
+        words = LABEL.findall(match[1])
+        found = [by_label.get(word) or by_label.get(word.split("/")[-1]) for word in words]
+        names = list(dict.fromkeys(label(source) for source in found if source))
+        cited.extend(name for name in names if name not in cited)
+        if not names and len(words) > 1:
+            return match[0]  # ordinary text in brackets
+        return "".join(f"[{cited.index(name) + 1}]" for name in names)
 
-    text = CITATION.sub(number, text)
+    text = BRACKETS.sub(number, text)
     first = [by_label[name] for name in cited]
     return text, first + [source for source in unique if source not in first]
 

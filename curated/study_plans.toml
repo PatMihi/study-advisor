@@ -62,7 +62,7 @@ not_in_catalogue = [
 profile_note = "Profil absolventa v zdroji ešte opisuje predchádzajúci program Operačný výskum a ekonometria."
 [iDSE_22.subjects]
 "Predmet štátnej skúšky" = "IIB21910"
-[iDSE_22.choices] # one of three specialisations
+[iDSE_22.choices] # AGREED: students choose one of three specialisations after the first semester
 "Povinne voliteľný predmet 1" = ["Štatistické metódy v ekonómii", "Operačný výskum", "Ekonometria"]
 "Povinne voliteľný predmet 2" = ["Štatistické metódy v ekonómii", "Operačný výskum", "Ekonometria"]
 "Povinne voliteľný predmet 3" = ["Štatistické metódy v ekonómii", "Operačný výskum", "Ekonometria"]
