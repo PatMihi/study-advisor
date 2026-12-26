@@ -2,6 +2,7 @@
 # programme descriptions. Change or add questions freely; every id must stay unique.
 #
 # expected   what a good answer must say (the judge compares by meaning, not by words)
+# before     earlier messages of the same conversation, for questions that depend on them
 # relevant   what search should find: each inner list is one need, any item in it satisfies it.
 #            A subject is its code; a programme text is "code/graduate" or "code/admission".
 #            Left out when the answer is spread over the database or does not exist.
@@ -243,6 +244,20 @@ expected = "Asi 14 % (hodnotenie FX), podľa štatistiky hodnotení predmetu."
 sql = "SELECT CAST(json_extract(shares, '$.FX') AS INTEGER) FROM grade_stats WHERE subject_code = 'IIC21011'"
 result = [[14]]
 
+[[question]]
+id = "db-hi-hardest"
+question = "Ktorý povinný predmet na hospodárskej informatike robí študentom najväčší problém?"
+expected = "V bakalárskom programe Základy ekonómie: neprejde asi 16 %. Hneď za ním sú Matematika I (14 %) a Matematika II (13 %)."
+sql = "SELECT CAST(ROUND(json_extract(shares, '$.FX')) AS INTEGER) FROM grade_stats WHERE subject_code IN ('INE22001', 'IIC21011', 'IIC21020') ORDER BY 1 DESC"
+result = [[16], [14], [13]]
+
+[[question]]
+id = "db-teacher"
+question = "Kto učí Etický hacking?"
+expected = "Peter Procházka."
+sql = "SELECT teacher FROM subject_teacher WHERE subject_code = 'IIA21230' ORDER BY 1"
+result = [["Ing. Peter Procházka, PhD."]]
+
 # --- informal: how people really type -------------------------------------------------------
 
 [[question]]
@@ -420,3 +435,35 @@ id = "held-audit-jobs"
 question = "Čím môžem byť po skončení účtovníctva a audítorstva?"
 expected = "Napríklad hlavný účtovník, metodik účtovníctva, audítor, špecialista interného auditu alebo kontroly."
 relevant = [["iUA_22/graduate"]]
+
+# --- chat: the question makes sense only after the earlier messages ---------------------------
+
+[[question]]
+id = "chat-level"
+before = ["Chcem študovať data science. Aké predmety ma čakajú?"]
+question = "Skôr to bakalárske."
+expected = "Opíše predmety bakalárskeho programu data science v ekonómii, napríklad Matematika I, Štatistické metódy, Algoritmy a programovanie I alebo Ekonometria. Nevenuje sa už podrobne inžinierskemu programu a nepýta sa znova na stupeň."
+
+[[question]]
+id = "chat-credits"
+before = ["Učí sa u vás Machine learning?"]
+question = "A koľko má kreditov?"
+expected = "6 kreditov."
+sql = "SELECT DISTINCT credits FROM programme_subject WHERE subject_code = 'IID22100'"
+result = [[6]]
+
+[[question]]
+id = "chat-failures"
+before = ["Koľko percent študentov neprejde Matematiku I na hospodárskej informatike?"]
+question = "A na účtovníctve?"
+expected = "Asi 12 % na bakalárskom účtovníctve."
+sql = "SELECT CAST(ROUND(json_extract(shares, '$.FX')) AS INTEGER) FROM grade_stats WHERE subject_code = 'IIC21010'"
+result = [[12]]
+
+[[question]]
+id = "chat-least"
+before = ["Na ktorom bakalárskom programe je najviac matematiky?"]
+question = "A kde je jej najmenej?"
+expected = "Na účtovníctve: Matematika I a Vybrané kapitoly z matematiky pre ekonómov, spolu 12 kreditov."
+sql = "SELECT SUM(credits) FROM plan_slot WHERE programme_code = 'bUC_22' AND label LIKE '%atemati%'"
+result = [[12]]

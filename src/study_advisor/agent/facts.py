@@ -1,0 +1,237 @@
+"""Exact facts from the database, written as texts for the agent.
+
+Search finds texts that are similar to a question. It cannot count, compare or list everything.
+These functions can, because they are ordinary SQL: the same question always gets the same answer.
+"""
+
+import json
+import sqlite3
+import unicodedata
+from collections.abc import Sequence
+from contextlib import closing
+from difflib import get_close_matches
+from functools import lru_cache
+
+from study_advisor import config
+from study_advisor.rag import documents
+from study_advisor.rag.prompt import Source
+
+MAX_SUBJECTS = 6
+FULL_TEXTS = 2  # with more matches than this, only the facts are given and not the content
+HARDEST = 5
+FEW_STUDENTS = 30  # a failure rate of a smaller group says little
+
+LEVELS = {"bakalársky": "bakalársky", "inžiniersky": "inžiniersky / magisterský"}
+ROMAN = {"1": "i", "2": "ii", "3": "iii"}
+COMPLETION = {"S": "skúška", "P": "priebežné hodnotenie", "Z": "zápočet", "SS": "štátna skúška"}
+
+
+def plain(text: str) -> str:
+    """Lower case without accents, so that "statistika" also finds "Štatistika"."""
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).strip()
+
+
+def _key(name: str) -> str:
+    """For comparing names of subjects: "matematika 2" is the same as "Matematika II"."""
+    return " ".join(ROMAN.get(word, word) for word in plain(name).replace(".", " ").split())
+
+
+def _numbers(key: str) -> list[str]:
+    return [word for word in key.split() if word in ROMAN.values()]
+
+
+def _connect() -> closing[sqlite3.Connection]:
+    db = sqlite3.connect(f"{config.DB_PATH.as_uri()}?mode=ro", uri=True)
+    db.row_factory = sqlite3.Row
+    return closing(db)
+
+
+@lru_cache
+def _documents() -> dict[str, documents.Document]:
+    return {document.id: document for document in documents.load_documents(config.DB_PATH)}
+
+
+def _source(id: str, title: str, code: str, url: str, lines: Sequence[str]) -> Source:
+    return Source(id=id, title=title, code=code, url=url, text="\n".join(lines), score=1.0)
+
+
+def _programme_source(row: sqlite3.Row, part: str, title: str, lines: Sequence[str]) -> Source:
+    heading = f"Študijný program: {row['name']} ({row['level']}, {row['form']})"
+    return _source(
+        f"programme/{row['code']}/{part}",
+        f"{row['name']} ({row['level']}) – {title}",
+        row["code"],
+        row["url"],
+        [heading, *lines],
+    )
+
+
+@lru_cache
+def programme_list() -> Source:
+    """All programmes. Short enough to be part of the agent's instructions."""
+    document = _documents()["faculty/programmes"]
+    with _connect() as db:
+        rows = db.execute("SELECT code, name, level, form FROM programme ORDER BY level, name")
+        codes = [f"{r['code']} = {r['name']} ({r['level']}, {r['form']})" for r in rows]
+    return _source(
+        document.id,
+        document.metadata["title"],
+        document.metadata["code"],
+        document.metadata["url"],
+        [document.text, "Kódy programov:", *codes],
+    )
+
+
+def programme(code: str, part: str) -> Source | None:
+    """One programme: its study plan, its graduates or its admission. None if there is no text."""
+    with _connect() as db:
+        row = db.execute("SELECT * FROM programme WHERE code = ?", (code,)).fetchone()
+        if not row:
+            return None
+        if part == "overview":
+            if document := _documents().get(f"programme/{code}/overview"):
+                return _programme_source(row, part, "Prehľad programu", [document.text])
+            # Doctoral programmes have no study plan, only a list of subjects.
+            names = db.execute(
+                "SELECT DISTINCT name FROM programme_subject WHERE programme_code = ?"
+                " ORDER BY name",
+                (code,),
+            )
+            lines = ["Študijný plán nie je k dispozícii. Predmety v katalógu:"]
+            return _programme_source(
+                row, part, "Predmety", [*lines, ", ".join(n["name"] for n in names)]
+            )
+    if not row[part]:
+        return None
+    note = row["profile_note"] if part == "graduate" else None
+    lines = [f"Upozornenie: {note}"] if note else []
+    return _programme_source(row, part, documents.SECTIONS[part], [*lines, row[part]])
+
+
+def _matching_codes(db: sqlite3.Connection, name: str) -> list[str]:
+    names: dict[str, set[str]] = {}
+    for row in db.execute("SELECT code, name FROM subject"):
+        names.setdefault(_key(row["name"]), set()).add(row["code"])
+        names.setdefault(_key(row["code"]), set()).add(row["code"])
+    wanted = _key(name)
+    if not wanted:
+        return []
+    if wanted in names:
+        found = [wanted]
+    elif not (found := [n for n in names if set(wanted.split()) <= set(n.split())]):
+        # A typing mistake is fine, but part I must never stand in for part II.
+        same_part = [n for n in names if _numbers(n) == _numbers(wanted)]
+        found = get_close_matches(wanted, same_part, n=1, cutoff=0.8)
+    return sorted({code for n in found for code in names[n]})
+
+
+def subjects(name: str, programme_code: str | None = None) -> list[Source]:
+    """Every version of a subject. Several programmes have their own, with other credits."""
+    with _connect() as db:
+        codes = _matching_codes(db, name)
+        offerings = {code: documents.offerings(db, code) for code in codes}
+        if programme_code:
+            in_programme = [
+                code
+                for code in codes
+                if any(o["programme_code"] == programme_code for o in offerings[code])
+            ]
+            codes = in_programme or codes
+        full = len(codes) <= FULL_TEXTS
+        return [_subject(db, code, offerings[code], full) for code in codes[:MAX_SUBJECTS]]
+
+
+def _subject(db: sqlite3.Connection, code: str, offerings: list[sqlite3.Row], full: bool) -> Source:
+    subject = db.execute("SELECT * FROM subject WHERE code = ?", (code,)).fetchone()
+    grades = documents.latest_grades(db, code)
+    describe = documents.subject_text if full else documents.subject_facts
+    lines = [describe(subject, offerings, grades)]
+    endings = sorted({COMPLETION[c] for o in offerings if (c := o["completion"]) in COMPLETION})
+    if endings:
+        lines.append(f"Ukončenie: {', '.join(endings)}")
+    if subject["completion_conditions"]:
+        lines.append(f"Podmienky absolvovania: {subject['completion_conditions']}")
+    for title, column, table in (
+        ("Vyučujúci", "teacher", "subject_teacher"),
+        ("Treba najprv absolvovať", "requires", "prerequisite"),
+    ):
+        rows = db.execute(f"SELECT {column} FROM {table} WHERE subject_code = ?", (code,))
+        if values := [row[0] for row in rows]:
+            lines.append(f"{title}: {', '.join(values)}")
+    return _source(f"subject/{code}", subject["name"], code, subject["url"], lines)
+
+
+def _programmes_with_plan(db: sqlite3.Connection, level: str | None) -> list[sqlite3.Row]:
+    return db.execute(
+        "SELECT * FROM programme WHERE plan_credits IS NOT NULL AND level = COALESCE(?, level)"
+        " ORDER BY code",
+        (LEVELS[level] if level else None,),
+    ).fetchall()
+
+
+def compare(words: Sequence[str], level: str | None = None) -> list[Source]:
+    """Credits for compulsory subjects whose name contains any of the words, most first."""
+    stems = [plain(word) for word in words if plain(word)]
+
+    def matches(*names: str | None) -> bool:
+        return any(stem in plain(name) for name in names if name for stem in stems)
+
+    results = []
+    with _connect() as db:
+        for row in _programmes_with_plan(db, level):
+            slots = db.execute(
+                """SELECT ps.label, ps.credits, s.name FROM plan_slot ps
+                   LEFT JOIN subject s ON s.code = ps.subject_code
+                   WHERE ps.programme_code = ? AND ps.kind = 'subject' ORDER BY ps.position""",
+                (row["code"],),
+            ).fetchall()
+            found = [s for s in slots if matches(s["label"], s["name"])]
+            options = db.execute(
+                "SELECT DISTINCT name FROM programme_subject"
+                " WHERE programme_code = ? AND kind != 'compulsory' ORDER BY name",
+                (row["code"],),
+            ).fetchall()
+            chosen = [o["name"] for o in options if matches(o["name"])]
+            credits = sum(s["credits"] for s in found)
+            names = [f"{s['name'] or s['label']} ({s['credits']})" for s in found]
+            lines = [
+                f"Povinné predmety, ktoré majú v názve {' / '.join(words)}: spolu {credits} z "
+                f"{row['plan_credits']} kreditov ({credits / row['plan_credits']:.0%})",
+                f"Sú to: {', '.join(names) or 'žiadne'}",
+                f"Na výber navyše: {', '.join(chosen) or 'žiadne'}",
+            ]
+            results.append(
+                (credits, _programme_source(row, "compare", "Porovnanie predmetov", lines))
+            )
+    return [source for _, source in sorted(results, key=lambda r: r[0], reverse=True)]
+
+
+def failure_rates(programme_code: str | None = None, level: str | None = None) -> list[Source]:
+    """The compulsory subjects that most students fail, for one programme or for all."""
+    results = []
+    with _connect() as db:
+        for row in _programmes_with_plan(db, level):
+            if programme_code and row["code"] != programme_code:
+                continue
+            rates = []
+            for slot in db.execute(
+                "SELECT DISTINCT subject_code, label FROM plan_slot"
+                " WHERE programme_code = ? AND kind = 'subject' AND subject_code IS NOT NULL",
+                (row["code"],),
+            ):
+                grades = documents.latest_grades(db, slot["subject_code"])
+                shares = json.loads(grades["shares"]) if grades else {}
+                if "FX" in shares and grades["students"] >= FEW_STUDENTS:
+                    rates.append((shares["FX"], slot["label"]))
+            if not rates:
+                continue
+            rates.sort(reverse=True)
+            hardest = ", ".join(f"{name} {share:.0f} %" for share, name in rates[:HARDEST])
+            lines = [
+                f"Povinné predmety s najvyšším podielom neúspešných študentov (FX): {hardest}",
+                "Koľko študentov nedokončí celý program, v údajoch nie je, preto z nich "
+                "neurčuj najťažší program.",
+            ]
+            results.append(_programme_source(row, "results", "Výsledky študentov", lines))
+    return results

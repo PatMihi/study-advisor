@@ -1,6 +1,6 @@
 # Technical plan
 
-*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 4 are built; later phases are still plans. Explained in [Basic RAG](03-basic-rag.md), [Evaluation](04-evaluation.md) and [Better search](05-better-search.md).*
+*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 5 are built; later phases are still plans. Explained in [Basic RAG](03-basic-rag.md), [Evaluation](04-evaluation.md), [Better search](05-better-search.md) and [The agent](06-agent.md).*
 
 ## 1. Data sources
 
@@ -79,11 +79,13 @@ Jev is young (launched September 2026), so tagging sits behind one small interfa
 
 | Tool | Purpose |
 |---|---|
-| `find_programmes` | List or filter programmes |
-| `get_programme_plan` | Subjects of a programme by year and semester |
-| `get_subject` | Details, including grade statistics |
-| `search_subjects` | Search by meaning |
-| `compare_programmes` | Share of maths, coding and so on, weighted by credits |
+| `search` | Search by meaning |
+| `get_subject` | Details of every version, including grade statistics |
+| `get_programme` | Study plan by semester, graduates or admission |
+| `compare_programmes` | Share of maths, coding and so on, weighted by credits. By names of subjects until the tags exist |
+| `get_failure_rates` | Subjects that students fail most often |
+
+The list of programmes is always in the instructions, so it needs no tool.
 
 These are fixed, tested functions, not SQL written by the model. That is safer and easier to test. Letting the model write SQL can be a later experiment.
 

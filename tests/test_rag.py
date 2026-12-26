@@ -4,6 +4,8 @@ import sqlite3
 from types import SimpleNamespace
 
 import pytest
+from langchain_core.embeddings import Embeddings
+from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 
 from study_advisor import costs
@@ -162,3 +164,21 @@ def test_langchain_version_sends_the_same_prompt(monkeypatch):
     result = with_langchain.answer("Kde?")
     assert [m.content for m in sent] == [prompt.SYSTEM, prompt.user_message("Kde?", [source])]
     assert result.cost == pytest.approx(0.00015)
+
+
+def test_langchain_search_with_and_without_a_level(store, monkeypatch):
+    store[0].metadata["levels"], store[1].metadata["levels"] = ["one"], ["two"]
+    index.build_index()
+
+    class FakeEmbeddings(Embeddings):
+        def embed_documents(self, texts):
+            return fake_embed(None, texts)[0]
+
+        def embed_query(self, text):
+            return self.embed_documents([text])[0]
+
+    vectors = QdrantVectorStore(index.qdrant_client(), index.COLLECTION, FakeEmbeddings())
+    monkeypatch.setattr(with_langchain, "vector_store", lambda: vectors)
+    monkeypatch.setenv("LANGSMITH_TRACING", "false")
+    assert [s.code for s in with_langchain.retrieve("Python")] == ["A", "B"]
+    assert [s.code for s in with_langchain.retrieve("Python", level="two")] == ["B"]

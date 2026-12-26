@@ -2,9 +2,11 @@
 
 import argparse
 import sys
+from types import ModuleType
 
 from study_advisor import config
 from study_advisor.ingest import download, pipeline
+from study_advisor.rag.prompt import Answer
 
 
 def _build() -> None:
@@ -33,30 +35,69 @@ def _search(question: str) -> None:
         print(f"{source.score:.3f}  {source.code:<12} {source.title}")
 
 
-def _ask(question: str, engine: str, trace: bool) -> None:
-    if engine == "hand":
-        from study_advisor.rag import by_hand as rag
-    else:
-        from study_advisor.rag import with_langchain as rag
-        from study_advisor.settings import enable_tracing
+ENGINES = ["agent", "langchain", "hand"]
 
-        if trace and not enable_tracing():
-            print("LANGSMITH_API_KEY is not set, so this run is not traced.", file=sys.stderr)
-    result = rag.answer(question)
-    print(result.text, "\n\nZdroje:", sep="")
-    for number, source in enumerate(result.sources, start=1):
-        print(f"[{number}] {source.title}  {source.url}")
+
+def _engine(name: str) -> ModuleType:
+    """The agent is the real advisor. The other two are basic RAG, kept for learning."""
+    if name == "agent":
+        from study_advisor.agent import advisor as engine
+    elif name == "langchain":
+        from study_advisor.rag import with_langchain as engine
+    else:
+        from study_advisor.rag import by_hand as engine
+    return engine
+
+
+def _trace() -> None:
+    from study_advisor.settings import enable_tracing
+
+    if not enable_tracing():
+        print("LANGSMITH_API_KEY is not set, so this run is not traced.", file=sys.stderr)
+
+
+def _print_answer(result: Answer, steps: bool) -> None:
+    if steps:
+        print(*(f"-> {call}" for call in result.tools), sep="\n")
+    print(result.text)
+    cited = [
+        f"[{number}] {source.title}  {source.url}"
+        for number, source in enumerate(result.sources, start=1)
+        if f"[{number}]" in result.text
+    ]
+    if cited:
+        print("\nZdroje:", *cited, sep="\n")
     print(f"\n{result.input_tokens} + {result.output_tokens} tokens, ${result.cost:.5f}")
+
+
+def _ask(args: argparse.Namespace) -> None:
+    if args.trace:
+        _trace()
+    _print_answer(_engine(args.engine).answer(args.question), args.steps)
+
+
+def _chat(args: argparse.Namespace) -> None:
+    from study_advisor.agent import advisor
+
+    if args.trace:
+        _trace()
+    thread = advisor.new_thread()
+    print("Pýtaj sa na štúdium na FHI. Prázdny riadok rozhovor ukončí.")
+    while question := input("\nTy: ").strip():
+        print()
+        _print_answer(advisor.reply(question, thread), args.steps)
 
 
 def _eval(args: argparse.Namespace) -> None:
     from study_advisor.evaluation import run
     from study_advisor.evaluation.questions import load
-    from study_advisor.rag import by_hand
+    from study_advisor.rag import by_hand, prompt
 
     questions = load(args.only)
+    if args.engine != "agent" or args.search_only:
+        questions = [q for q in questions if not q.before]  # basic RAG has no memory
     if not questions:
-        sys.exit(f"No question id starts with {args.only!r}")
+        sys.exit(f"No question id starts with any of {args.only}")
     if args.search_only:
         rows = run.run_search(questions, by_hand.retrieve)
         for row in rows:
@@ -65,9 +106,17 @@ def _eval(args: argparse.Namespace) -> None:
         print(run.search_summary(rows))
         return
 
-    result = run.run(questions, by_hand.answer, args.note, args.strong_judge)
+    engine = _engine(args.engine)
+    if args.engine == "agent":
+        ask = lambda q: engine.answer(q.question, q.before)  # noqa: E731
+        instructions = engine.system_prompt()
+    else:
+        ask = lambda q: engine.answer(q.question)  # noqa: E731
+        instructions = prompt.SYSTEM
+    about = {"engine": args.engine, "effort": prompt.EFFORT, "system_prompt": instructions}
+    result = run.run(questions, ask, args.note, about)
     print(run.summary(result))
-    if args.only:
+    if args.only != [""]:
         print("\nNot saved, because only some of the questions were asked.")
         return
     old = run.latest()
@@ -92,7 +141,9 @@ def _rag(args: argparse.Namespace) -> None:
             case "search":
                 _search(args.question)
             case "ask":
-                _ask(args.question, args.engine, args.trace)
+                _ask(args)
+            case "chat":
+                _chat(args)
             case "eval":
                 _eval(args)
     except ResponseHandlingException:
@@ -110,15 +161,18 @@ def main() -> None:
     search.add_argument("question")
     ask = commands.add_parser("ask", help="answer a question in Slovak (paid, under a cent)")
     ask.add_argument("question")
-    ask.add_argument("--engine", choices=["langchain", "hand"], default="langchain")
-    ask.add_argument("--trace", action="store_true", help="record a LangChain run in LangSmith")
+    ask.add_argument("--engine", choices=ENGINES, default="agent")
+    chat = commands.add_parser("chat", help="talk to the advisor, which remembers the conversation")
+    for command in (ask, chat):
+        command.add_argument("--steps", action="store_true", help="show which tools were called")
+        command.add_argument("--trace", action="store_true", help="record the run in LangSmith")
     evaluate = commands.add_parser(
         "eval", help="ask and score the test questions (paid, about $0.25)"
     )
     evaluate.add_argument("--search-only", action="store_true", help="score only the search (free)")
-    evaluate.add_argument("--only", default="", help="only questions whose id starts with this")
+    evaluate.add_argument("--engine", choices=ENGINES, default="agent")
     evaluate.add_argument(
-        "--strong-judge", action="store_true", help="let Sonnet judge correctness (about $0.50)"
+        "--only", nargs="+", default=[""], help="only questions whose id starts with one of these"
     )
     evaluate.add_argument("--langsmith", action="store_true", help="also show it in LangSmith")
     evaluate.add_argument("--note", default="", help="what is different in this run")
@@ -131,7 +185,7 @@ def main() -> None:
             print(f"Saved in {download.download()}")
         case "build":
             _build()
-        case "index" | "search" | "ask" | "eval":
+        case "index" | "search" | "ask" | "chat" | "eval":
             _rag(args)
 
 

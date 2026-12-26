@@ -4,8 +4,8 @@ A learning project: a chat assistant that helps applicants choose a study progra
 Faculty of Economic Informatics, University of Economics in Bratislava. It answers in Slovak and
 combines a database of facts with semantic search and an LLM agent.
 
-**Status:** phase 4 of 7. It answers single questions on the command line and is measured on 62
-test questions; there is no chat yet.
+**Status:** phase 5 of 7. It holds a conversation on the command line, looks facts up in a database
+and is measured on 68 test questions. There is no web page yet.
 
 Not affiliated with the university. The data comes from its public catalogue at
 [programy.euba.sk](https://programy.euba.sk) and is not included in this repository.
@@ -22,10 +22,11 @@ uv run study-advisor build
 docker compose up -d
 uv run study-advisor index
 uv run study-advisor ask "Kde sa naučím programovať v Pythone?"
+uv run study-advisor chat
 ```
 
 `download` fetches about 30 files slowly, on purpose. `build` creates `data/advisor.sqlite` and
-`data/data-report.md`. `index` costs about $0.05 the first time and one answer about $0.002.
+`data/data-report.md`. `index` costs about $0.05 the first time and one answer about $0.0015.
 Run the tests with `uv run pytest`; they call no paid services.
 
 ## Where things are
@@ -34,8 +35,9 @@ Run the tests with `uv run pytest`; they call no paid services.
 |---|---|
 | `src/study_advisor/ingest/` | Download, cleaning, PDF reading, database |
 | `src/study_advisor/rag/` | Embeddings, search and answers, by hand and with LangChain |
+| `src/study_advisor/agent/` | The advisor: tools, instructions and memory |
 | `src/study_advisor/evaluation/` | Scoring of search and answers |
 | `evals/` | Test questions and saved results |
 | `src/study_advisor/models.py` | The clean data types; start reading here |
 | `curated/study_plans.toml` | Hand-made decisions linking study plans to subjects |
-| `docs/` | Assessment, technical plan and guides to the basic RAG, the evaluation and the better search |
+| `docs/` | Assessment, technical plan and guides to each phase; the newest is [the agent](docs/06-agent.md) |

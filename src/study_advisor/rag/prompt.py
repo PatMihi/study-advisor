@@ -1,13 +1,14 @@
 """Settings, prompt and answer format shared by both versions, so that a comparison is fair."""
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 TOP_K = 10  # texts given to the model
 CANDIDATES = 40  # texts taken from the search, before the similar ones are dropped
 MAX_PER_TITLE = 2
 MAX_TOKENS = 4000
 EFFORT = "low"
+FAILED = " FAILED"  # marks a tool call that ended with an error
 
 SYSTEM = """\
 Si študijný poradca pre uchádzačov o štúdium na Fakulte hospodárskej informatiky \
@@ -45,6 +46,7 @@ class Answer:
     input_tokens: int
     output_tokens: int
     cost: float
+    tools: list[str] = field(default_factory=list)  # what an agent called, for example search(...)
 
 
 def varied(sources: list[Source], limit: int) -> list[Source]:

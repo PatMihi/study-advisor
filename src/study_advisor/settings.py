@@ -16,6 +16,7 @@ class Settings(BaseSettings):
 
     openai_api_key: SecretStr
     anthropic_api_key: SecretStr
+    typesafe_api_key: SecretStr | None = None  # Jev, used only as a judge in the evaluation
     langsmith_api_key: SecretStr | None = None
     langsmith_endpoint: str | None = None  # needed only for accounts in the EU region
     langsmith_project: str = "study-advisor"

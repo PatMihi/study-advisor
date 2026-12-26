@@ -11,6 +11,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import OpenAIEmbeddings
 from langchain_qdrant import QdrantVectorStore
 from langsmith import traceable
+from qdrant_client.models import FieldCondition, Filter, MatchValue
 
 from study_advisor import costs
 from study_advisor.rag import index
@@ -47,7 +48,12 @@ def chat_model() -> ChatAnthropic:
 
 
 @traceable(run_type="retriever")
-def retrieve(question: str, limit: int = TOP_K) -> list[Source]:
+def retrieve(question: str, limit: int = TOP_K, level: str | None = None) -> list[Source]:
+    """`level` leaves out texts about other levels of study before the search, not after it."""
+    only = None
+    if level:
+        condition = FieldCondition(key="metadata.levels", match=MatchValue(value=level))
+        only = Filter(must=[condition])
     sources = [
         Source(
             id=document.metadata["id"],
@@ -57,7 +63,9 @@ def retrieve(question: str, limit: int = TOP_K) -> list[Source]:
             text=document.page_content,
             score=score,
         )
-        for document, score in vector_store().similarity_search_with_score(question, k=CANDIDATES)
+        for document, score in vector_store().similarity_search_with_score(
+            question, k=CANDIDATES, filter=only
+        )
     ]
     return varied(sources, limit)
 
