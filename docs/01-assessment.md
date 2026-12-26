@@ -194,7 +194,7 @@ I would skip fine-tuning, multi-agent setups and graph databases for now. They a
 
 ## 9. Decisions (22 December 2026)
 
-1. **Scope:** FHI only; other faculties in phase 7.
+1. **Scope:** FHI only. Other faculties were planned for phase 7 and later dropped.
 2. **Language:** the assistant answers in Slovak only.
 3. **Way of working:** Claude writes the code; you review, ask for explanations and make small changes. Tooling such as skills or MCP servers is proposed first and added only once approved.
 4. **Audience:** applicants choosing a programme.

@@ -50,7 +50,7 @@ def scripted(monkeypatch):
     """An agent whose model says what the test tells it to."""
 
     def use(*messages: AIMessage) -> None:
-        model = FakeModel(messages=iter(messages))
+        model = FakeModel(messages=iter(messages), disable_streaming=True)
         monkeypatch.setattr(advisor.with_langchain, "chat_model", lambda: model)
 
     settings = SimpleNamespace(chat_model="claude-haiku-5-5")
@@ -70,11 +70,13 @@ def test_agent_calls_tools_and_remembers_the_conversation(scripted):
         message("Ako som povedal [A1]."),
     )
     thread = advisor.new_thread()
-    first = advisor.reply("Je tu etika?", thread)
+    steps = []
+    first = advisor.reply("Je tu etika?", thread, on_step=steps.append)
     second = advisor.reply("Naozaj?", thread)
 
     assert first.text == "Áno [1]."
     assert first.tools == ["get_subject(name='Etika')"]
+    assert set(steps) == {"get_subject"}
     assert first.sources[0].text == "Etika"
     assert second.text == "Ako som povedal [1]."  # the source comes from the earlier message
     assert second.tools == []
@@ -89,6 +91,12 @@ def test_another_agent_continues_the_conversation(scripted):
     advisor.reply("Je tu etika?", thread)
     advisor.agent.cache_clear()
     assert "subject/A1" in [s.id for s in advisor.reply("Naozaj?", thread).sources]
+
+
+def test_subject_from_a_list_is_cited_with_the_list():
+    options = Source("programme/iDSE_22/options", "Výber", "iDSE_22", "u", "- Hry (IIB21260, 6)", 1)
+    text, _ = advisor.number_citations("Teória hier [IIB21260], iné [IIB99999].", [options])
+    assert text == "Teória hier [1], iné ."
 
 
 def test_programme_that_was_not_looked_up_is_cited_from_the_list():

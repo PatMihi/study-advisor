@@ -12,14 +12,14 @@ without the texts looked up for earlier questions. They would soon crowd out the
 
 import re
 import uuid
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from functools import lru_cache
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelCallLimitMiddleware, wrap_model_call
 from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, AIMessageChunk, AnyMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from study_advisor import costs
@@ -44,6 +44,7 @@ Ako hľadať:
 - Fakty o fakulte zisti vždy nástrojmi, nikdy nie z pamäti. Nástroje môžeš volať aj naraz.
 - Otázka na tému alebo záujem: search. Na konkrétny predmet: get_subject. Na program, jeho plán, \
 absolventov alebo prijímanie: get_programme.
+- Aké predmety niekoho na programe čakajú: overview, a uveď hlavne povinné predmety.
 - Kde je niečoho najviac, najmenej alebo koľko: compare_programmes, nie search. Na užšiu vec, \
 napríklad dane: compare_by_name.
 - Odborné predmety po anglicky: get_subjects_in_english.
@@ -64,8 +65,11 @@ a ak to vieš, aj ročník a semester.
 - Ak sa otázka hodí na bakalárske aj inžinierske štúdium a z rozhovoru nie je jasné, ktoré \
 používateľa zaujíma, odpovedz stručne pre oba stupne a na konci sa opýtaj, ktorý ho zaujíma. \
 Keď to už vieš, venuj sa iba tomu stupňu.
+- Keď používateľ iba spresní stupeň alebo program, napríklad "skôr bakalárske", odpovedz znova na \
+jeho predchádzajúcu otázku, tentoraz podrobne pre túto voľbu.
 - Za tvrdením uveď označenie podkladu v hranatých zátvorkách, napríklad [IIA21130] alebo \
 [bHI_22/overview].
+- Programy a predmety volaj menom. Kódy ako bHI_22 patria iba do hranatých zátvoriek.
 - Známky iba uveď. Nehodnoť, či sú dobré alebo zlé.
 - Ak je v podklade upozornenie, že je neaktuálny, spomeň to.
 - Zo starších odpovedí vidíš iba ich text. Čo si vtedy vyhľadal, sa ti už neposiela, ale overené \
@@ -79,7 +83,9 @@ ak im nový výsledok odporuje alebo sa na to používateľ pýta.
 MEMORY = InMemorySaver()
 
 BRACKETS = re.compile(r"\[([^\[\]\n]+)\]")
+UNFINISHED = re.compile(r"\[[^\[\]\n]*$")  # a label that is still being written
 LABEL = re.compile(r"[\w/]+")
+CODE = re.compile(r"[A-Z]{3}\d{5,6}")  # IIA21130
 PROGRAMME = re.compile(r"[bid][A-Z]+e?_\d\d")  # bHI_22
 
 
@@ -130,12 +136,41 @@ def new_thread() -> str:
     return str(uuid.uuid4())
 
 
-def reply(question: str, thread: str) -> Answer:
+def _run(
+    question: str, thread: str, on_step: Callable[[str], object], on_text: Callable[[str], object]
+) -> list[AnyMessage]:
+    """Run the loop and report progress: each tool that is called, and the text as it is written."""
+    messages: list[AnyMessage] = []
+    written, current = "", None
+    for mode, data in agent().stream(
+        {"messages": [HumanMessage(question)]},
+        {"configurable": {"thread_id": thread}},
+        stream_mode=["values", "messages"],
+    ):
+        if mode == "values":  # the whole conversation after each step of the loop
+            messages = data["messages"]
+            for call in getattr(messages[-1], "tool_calls", []):
+                on_step(call["name"])
+        elif isinstance(data[0], AIMessageChunk) and data[0].text:
+            piece = data[0]
+            written = written + piece.text if piece.id == current else piece.text
+            current = piece.id
+            on_text(UNFINISHED.sub("", BRACKETS.sub("", written)))  # labels are numbered at the end
+    return messages
+
+
+def _ignore(_: str) -> None:
+    pass
+
+
+def reply(
+    question: str,
+    thread: str,
+    on_step: Callable[[str], object] = _ignore,
+    on_text: Callable[[str], object] = _ignore,
+) -> Answer:
     """Answer the next message of the conversation with this thread id."""
-    result = agent().invoke(
-        {"messages": [HumanMessage(question)]}, {"configurable": {"thread_id": thread}}
-    )
-    messages = result["messages"]
+    messages = _run(question, thread, on_step, on_text)
     last = messages[-1]
     if (reason := last.response_metadata.get("stop_reason")) != "end_turn":
         raise RuntimeError(f"The answer is incomplete: {reason}")
@@ -173,6 +208,10 @@ def _cited(word: str, by_label: dict[str, Source]) -> Source | None:
     for name in (word, *word.split("/")):
         if name in by_label:
             return by_label[name]
+        # A list of subjects shows their codes, so the list is the source.
+        for source in by_label.values():
+            if CODE.fullmatch(name) and f"({name}," in source.text:
+                return source
     # Facts about a programme that was not looked up come from the list in the instructions.
     return by_label.get("programmes") if PROGRAMME.match(word) else None
 

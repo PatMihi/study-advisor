@@ -4,8 +4,8 @@ A learning project: a chat assistant that helps applicants choose a study progra
 Faculty of Economic Informatics, University of Economics in Bratislava. It answers in Slovak and
 combines a database of facts with semantic search and an LLM agent.
 
-**Status:** phase 6 of 7. It holds a conversation on the command line, looks facts up in a database
-and is measured on 85 test questions. There is no web page yet.
+**Status:** phase 7 of 7. It holds a conversation on a web page or on the command line,
+looks facts up in a database and is measured on 85 test questions. The page runs only on your own computer.
 
 Not affiliated with the university. The data comes from its public catalogue at
 [programy.euba.sk](https://programy.euba.sk) and is not included in this repository.
@@ -23,6 +23,7 @@ docker compose up -d
 uv run study-advisor index
 uv run study-advisor ask "Kde sa naučím programovať v Pythone?"
 uv run study-advisor chat
+uv run study-advisor web
 ```
 
 `download` fetches about 30 files slowly, on purpose. `build` creates `data/advisor.sqlite` and
@@ -41,4 +42,4 @@ Run the tests with `uv run pytest`; they call no paid services.
 | `src/study_advisor/models.py` | The clean data types; start reading here |
 | `curated/study_plans.toml` | Hand-made decisions linking study plans to subjects |
 | `curated/subject_topics.json` | How much each subject is about maths, IT and other topics, scored by a model |
-| `docs/` | Assessment, technical plan and guides to each phase; the newest is [topics of subjects](docs/07-topics.md) |
+| `docs/` | Assessment, technical plan and guides to each phase; the newest is [the web page](docs/08-web-page.md) |

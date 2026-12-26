@@ -1,0 +1,11 @@
+[server]
+address = "localhost"  # only this computer can open the page
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+primaryColor = "#1F5FA8"

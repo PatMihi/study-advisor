@@ -19,6 +19,7 @@ dependencies = [
     "pydantic-settings>=2.16.4",
     "pypdf>=7.4.2",
     "qdrant-client>=1.15.1",
+    "streamlit>=1.69.0",
 ]
 
 [project.scripts]

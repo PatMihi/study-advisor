@@ -85,9 +85,10 @@ def get_programme(code: str, part: Part = "overview") -> Result:
 
     Args:
         code: Code of the programme, for example "bHI_22".
-        part: "overview" is the length and the study plan by semester with all optional subjects,
-            "options" what each optional subject teaches, by group; use it to describe or compare
-            specialisations (zamerania) or to help choose optional subjects,
+        part: "overview" is the length and the study plan by semester, with all compulsory and
+            optional subjects; use it for which subjects await a student,
+            "options" what each optional subject teaches, without the compulsory ones; use it only
+            for specialisations (zamerania) and for choosing optional subjects,
             "graduate" what graduates know and where they work, "admission" how to get in.
     """
     source = facts.programme(code, part)

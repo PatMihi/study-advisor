@@ -131,7 +131,7 @@ def _described_options(db: sqlite3.Connection, programme_code: str) -> list[str]
     ).fetchall()
     if not rows:
         return []
-    lines = []
+    lines = ["Iba predmety na výber. Povinné predmety tu nie sú, tie má prehľad (overview)."]
     for kind, title in (("choice", "Povinne voliteľné"), ("free", "Výberové")):
         slots = db.execute(
             "SELECT semester, credits FROM plan_slot WHERE programme_code = ? AND kind = ?"

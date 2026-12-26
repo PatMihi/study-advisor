@@ -17,11 +17,12 @@ that should also become a good showcase. Plan and phases: `docs/02-technical-pla
 - `uv run study-advisor build`: rebuild the database and report; exits with 1 if there are problems
 - `uv run study-advisor tag`: score topics of new or changed subjects with Jev, then build again
   (paid; all of them cost $0.03); `--check` compares the models with a person's scores
-- `docker compose up -d`: start Qdrant, needed by the next five
+- `docker compose up -d`: start Qdrant, needed by the next six
 - `uv run study-advisor index`: embed new or changed documents (paid; all of them cost $0.05)
 - `uv run study-advisor search "..."`: what a question finds, without an answer
 - `uv run study-advisor ask "..."`: Slovak answer (paid, about $0.0015); `--steps`, `--trace`
 - `uv run study-advisor chat`: the same with memory
+- `uv run study-advisor web`: the web page at http://localhost:8501 (chat is paid, tables are free)
 - `uv run study-advisor eval --note "..."`: score the 85 test questions (paid, $0.27; `--only advice
   chat` for a part; `--search-only` free). See the `run-evals` skill
 - `uv run pytest`: all tests; `-m "not data"` skips those needing downloaded data
