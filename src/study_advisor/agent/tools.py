@@ -27,7 +27,7 @@ Topic = Literal[
     "financie a poistenie",
     "cudzie jazyky",
 ]
-Part = Literal["overview", "graduate", "admission"]
+Part = Literal["overview", "options", "graduate", "admission"]
 Result = tuple[str, list[dict]]
 
 
@@ -81,11 +81,13 @@ def get_subject(name: str, programme_code: str | None = None) -> Result:
 
 @tool(response_format="content_and_artifact", parse_docstring=True)
 def get_programme(code: str, part: Part = "overview") -> Result:
-    """Everything about one programme. The overview is complete.
+    """Everything about one programme. The overview is complete, but has only names of subjects.
 
     Args:
         code: Code of the programme, for example "bHI_22".
         part: "overview" is the length and the study plan by semester with all optional subjects,
+            "options" what each optional subject teaches, by group; use it to describe or compare
+            specialisations (zamerania) or to help choose optional subjects,
             "graduate" what graduates know and where they work, "admission" how to get in.
     """
     source = facts.programme(code, part)

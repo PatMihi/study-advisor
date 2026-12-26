@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from contextlib import closing
 from difflib import get_close_matches
 from functools import lru_cache
+from textwrap import shorten
 
 from study_advisor import config
 from study_advisor.enrich.tags import IMPORTANT, MAIN
@@ -19,6 +20,8 @@ from study_advisor.rag.prompt import Source
 
 MAX_SUBJECTS = 6
 FULL_TEXTS = 3  # different contents given at once; for others the model has to ask again
+SHORT_TEXT = 450  # characters of a description, when many subjects are described at once
+OPTIONAL = {"choice": "Povinne voliteľné", "elective": "Výberové"}
 HARDEST = 5
 FEW_STUDENTS = 30  # a failure rate of a smaller group says little
 
@@ -89,11 +92,14 @@ def programme_list() -> Source:
 
 
 def programme(code: str, part: str) -> Source | None:
-    """One programme: its study plan, its graduates or its admission. None if there is no text."""
+    """One programme: its plan, optional subjects, graduates or admission. None without a text."""
     with _connect() as db:
         row = db.execute("SELECT * FROM programme WHERE code = ?", (code,)).fetchone()
         if not row:
             return None
+        if part == "options":
+            lines = _described_options(db, code)
+            return _programme_source(row, part, "Predmety na výber", lines) if lines else None
         if part == "overview":
             if document := _documents().get(f"programme/{code}/overview"):
                 return _programme_source(row, part, "Prehľad programu", [document.text])
@@ -112,6 +118,45 @@ def programme(code: str, part: str) -> Source | None:
     note = row["profile_note"] if part == "graduate" else None
     lines = [f"Upozornenie: {note}"] if note else []
     return _programme_source(row, part, documents.SECTIONS[part], [*lines, row[part]])
+
+
+def _described_options(db: sqlite3.Connection, programme_code: str) -> list[str]:
+    """Optional subjects by group, each with the beginning of its description."""
+    rows = db.execute(
+        """SELECT ps.block, ps.kind, ps.credits, s.* FROM programme_subject ps
+           JOIN subject s ON s.code = ps.subject_code
+           WHERE ps.programme_code = ? AND ps.kind != 'compulsory'
+           ORDER BY ps.kind, ps.block, s.name""",
+        (programme_code,),
+    ).fetchall()
+    if not rows:
+        return []
+    lines = []
+    for kind, title in (("choice", "Povinne voliteľné"), ("free", "Výberové")):
+        slots = db.execute(
+            "SELECT semester, credits FROM plan_slot WHERE programme_code = ? AND kind = ?"
+            " ORDER BY position",
+            (programme_code, kind),
+        ).fetchall()
+        if slots:
+            places = ", ".join(f"{s['semester']}. semester ({s['credits']} kr.)" for s in slots)
+            lines.append(f"{title} predmety, ktoré si študent má vybrať: {len(slots)}, {places}")
+    group, described = None, {}
+    for row in rows:
+        if (row["kind"], row["block"]) != group:
+            group = row["kind"], row["block"]
+            lines.append(f"{OPTIONAL[row['kind']]} predmety, skupina {row['block']}:")
+        text = " ".join((row["outline"] or row["syllabus"] or row["outcomes"] or "").split())
+        if text in described:  # mostly the same subject taught in English
+            short = f"rovnaký obsah ako {described[text]}"
+        elif text:
+            described[text] = row["name"]
+            short = shorten(text, SHORT_TEXT, placeholder=" …")
+        else:
+            short = "opis nie je"
+        lines.append(f"- {row['name']} ({row['code']}, {row['credits']} kr.): {short}")
+    lines.append("Opisy sú skrátené. Celý obsah, semester a známky zistíš cez get_subject.")
+    return lines
 
 
 def _matching_codes(db: sqlite3.Connection, name: str) -> list[str]:

@@ -2,7 +2,7 @@
 
 *23 December 2026. Phase 3.*
 
-> The numbers and commands here are from phase 3. There are now 83 questions, a new judge replaces
+> The numbers and commands here are from phase 3. There are now 85 questions, a new judge replaces
 > `--strong-judge`, and a run costs about $0.27. See [The agent](06-agent.md).
 
 Without a fixed test, every change is judged by a few questions and a feeling. Now the same 44

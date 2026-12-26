@@ -106,6 +106,18 @@ stays at 12 of 12.
 The evaluation also found a bug that a single user would never see. Questions asked at the same
 moment could each build their own agent with its own empty memory. All agents now share one.
 
+### "I only know the names"
+
+A second conversation showed the advisor saying it had no details about subjects that it describes
+well when asked directly. It had looked up the study plan, which has only names, and took that for
+everything there is. A model sees only what its tools returned, so it cannot tell "does not exist"
+from "I did not look".
+
+- `get_programme` can now return all optional subjects with a short description. Before, comparing
+  the three specialisations would have needed about twenty separate lookups.
+- The instructions say what else can be looked up, and forbid claiming that something is missing
+  without having looked for it.
+
 ## What is still weak
 
 | Problem | Example | Plan |
