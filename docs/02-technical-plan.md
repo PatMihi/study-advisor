@@ -1,6 +1,6 @@
 # Technical plan
 
-*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 5 are built; later phases are still plans. Explained in [Basic RAG](03-basic-rag.md), [Evaluation](04-evaluation.md), [Better search](05-better-search.md) and [The agent](06-agent.md).*
+*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 6 are built; later phases are still plans. Explained in [Basic RAG](03-basic-rag.md), [Evaluation](04-evaluation.md), [Better search](05-better-search.md), [The agent](06-agent.md) and [Topics](07-topics.md).*
 
 ## 1. Data sources
 
@@ -46,11 +46,13 @@ The total matches the plan exactly. This makes shares such as "how much maths" c
 | `choice_group` | group of alternatives | name, member subjects |
 | `subject_teacher` | subject and teacher | name only |
 | `grade_stats` | subject | number graded, % A to FX |
-| `subject_tags` | subject | scores 0–5 for maths, programming, economics, accounting, languages; short reason; model used |
+| `subject_topic` | subject and topic | score 0 to 3, estimated by a model |
 
 Shares such as "how much maths" are calculated from `plan_slot`, so alternatives are never counted twice.
 
 ### Tagging: Jev compared with an LLM
+
+*Done in phase 6: Jev was closer. Results in [Topics](07-topics.md).*
 
 [Jev](https://docs.typesafe.ai/models) by TypeSafe is a model that only makes decisions: it scores text against levels you define and returns probabilities. That is exactly our tagging task, and it has a [LangChain package](https://docs.langchain.com/oss/python/integrations/providers/typesafe).
 
@@ -82,7 +84,9 @@ Jev is young (launched September 2026), so tagging sits behind one small interfa
 | `search` | Search by meaning |
 | `get_subject` | Details of every version, including grade statistics |
 | `get_programme` | Study plan by semester, graduates or admission |
-| `compare_programmes` | Share of maths, coding and so on, weighted by credits. By names of subjects until the tags exist |
+| `compare_programmes` | Credits for maths, coding and other topics |
+| `compare_by_name` | Credits of subjects with some words in their name |
+| `get_subjects_in_english` | Subjects taught in English |
 | `get_failure_rates` | Subjects that students fail most often |
 
 The list of programmes is always in the instructions, so it needs no tool.
@@ -102,7 +106,7 @@ school_subjects/
 ├── docs/
 ├── src/study_advisor/
 │   ├── ingest/           download, clean, load
-│   ├── enrich/           LLM tagging
+│   ├── enrich/           topics of subjects, scored by a model
 │   ├── rag/              documents, embeddings, search, answers
 │   ├── evaluation/       scoring of search and answers
 │   ├── agent/            tools, prompts, graph

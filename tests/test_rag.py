@@ -58,7 +58,7 @@ def test_subject_text_puts_facts_first_and_skips_empty_parts():
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
     subject = db.execute(
-        "SELECT 'Etický hacking' name, 'X1' code, NULL goal, 'vie' outcomes, "
+        "SELECT 'Etický hacking' name, 'X1' code, 'slovenský' language, NULL goal, 'vie' outcomes, "
         "NULL outline, 'sylabus' syllabus"
     ).fetchone()
     offering = db.execute(

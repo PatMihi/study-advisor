@@ -13,6 +13,7 @@ from difflib import get_close_matches
 from functools import lru_cache
 
 from study_advisor import config
+from study_advisor.enrich.tags import IMPORTANT, MAIN
 from study_advisor.rag import documents
 from study_advisor.rag.prompt import Source
 
@@ -224,6 +225,77 @@ def compare(words: Sequence[str], level: str | None = None) -> list[Source]:
                 (credits, _programme_source(row, "compare", "Porovnanie predmetov", lines))
             )
     return [source for _, source in sorted(results, key=lambda r: r[0], reverse=True)]
+
+
+def compare_topics(topics: Sequence[str], level: str | None = None) -> list[Source]:
+    """Credits for compulsory subjects in which any of the topics is important, most first."""
+    marks = ", ".join("?" * len(topics))
+    title = " alebo ".join(topics)
+    results = []
+    with _connect() as db:
+        for row in _programmes_with_plan(db, level):
+            slots = db.execute(
+                f"""SELECT ps.label, ps.credits, ps.kind, MAX(t.score) AS score FROM plan_slot ps
+                    LEFT JOIN subject_topic t
+                    ON t.subject_code = ps.subject_code AND t.topic IN ({marks})
+                    WHERE ps.programme_code = ? GROUP BY ps.position ORDER BY ps.position""",
+                (*topics, row["code"]),
+            ).fetchall()
+            languages = "cudzie jazyky" in topics
+            main = [
+                s
+                for s in slots
+                if (s["score"] or 0) >= MAIN or (languages and s["kind"] == "language")
+            ]
+            partly = [s for s in slots if IMPORTANT <= (s["score"] or 0) < MAIN]
+            options = db.execute(
+                f"""SELECT DISTINCT ps.name FROM programme_subject ps
+                    JOIN subject_topic t ON t.subject_code = ps.subject_code
+                    WHERE ps.programme_code = ? AND ps.kind != 'compulsory'
+                    AND t.topic IN ({marks}) AND t.score >= ? ORDER BY ps.name""",
+                (row["code"], *topics, IMPORTANT),
+            ).fetchall()
+            credits = sum(s["credits"] for s in main + partly)
+            free = sum(s["credits"] for s in slots if s["kind"] in ("choice", "free"))
+            lines = [
+                f"Povinné predmety, v ktorých je dôležitá téma {title}: spolu {credits} z "
+                f"{row['plan_credits']} kreditov ({credits / row['plan_credits']:.0%})",
+                f"Je hlavnou témou: {_with_credits(main)}",
+                f"Je dôležitou časťou: {_with_credits(partly)}",
+                f"Na výber ({free} kreditov si študent volí): "
+                f"{', '.join(o['name'] for o in options) or 'žiadne'}",
+                "Zaradenie do tém je odhad podľa opisu predmetu.",
+            ]
+            results.append(
+                (credits, _programme_source(row, "compare", "Porovnanie predmetov", lines))
+            )
+    return [source for _, source in sorted(results, key=lambda r: r[0], reverse=True)]
+
+
+def _with_credits(slots: list[sqlite3.Row]) -> str:
+    return ", ".join(f"{s['label']} ({s['credits']})" for s in slots) or "žiadne"
+
+
+def subjects_in_english(level: str | None = None) -> list[Source]:
+    """Subjects taught in English, except lessons of English itself. One source per subject."""
+    with _connect() as db:
+        rows = db.execute(
+            """SELECT s.* FROM subject s WHERE s.language = 'anglický' AND NOT EXISTS
+                   (SELECT 1 FROM subject_topic t WHERE t.subject_code = s.code
+                    AND t.topic = 'cudzie jazyky' AND t.score >= ?)
+               ORDER BY s.name""",
+            (IMPORTANT,),
+        ).fetchall()
+        sources = []
+        for row in rows:
+            offered = documents.offerings(db, row["code"])
+            if level and all(o["level"] != LEVELS[level] for o in offered):
+                continue
+            text = documents.subject_facts(row, offered)
+            sources.append(
+                _source(f"subject/{row['code']}", row["name"], row["code"], row["url"], [text])
+            )
+        return sources
 
 
 def failure_rates(programme_code: str | None = None, level: str | None = None) -> list[Source]:

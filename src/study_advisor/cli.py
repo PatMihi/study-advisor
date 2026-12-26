@@ -18,6 +18,21 @@ def _build() -> None:
     print("No problems found.")
 
 
+def _tag(check: bool) -> None:
+    from study_advisor.enrich import tags
+
+    if check:
+        for scorer in ("jev", "claude"):
+            result, cost = tags.check(scorer)
+            print(
+                f"{scorer:<7} important topics (F1) {result['f1']:.2f}   same score "
+                f"{result['same']:.0%}   off by 2 or more {result['far']}   ${cost:.4f}"
+            )
+        return
+    count, cost = tags.update()
+    print(f"{count} texts scored. Cost: ${cost:.4f}\nNow run: uv run study-advisor build")
+
+
 def _index() -> None:
     from study_advisor.rag.index import build_index
 
@@ -156,6 +171,10 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("download", help="download today's copy of the public data")
     commands.add_parser("build", help="build the database and data report from the latest copy")
+    tag = commands.add_parser("tag", help="score topics of new or changed subjects (paid, cents)")
+    tag.add_argument(
+        "--check", action="store_true", help="only compare the models with a person's scores"
+    )
     commands.add_parser("index", help="embed new or changed documents into Qdrant (paid, cents)")
     search = commands.add_parser("search", help="show what a question finds, without an answer")
     search.add_argument("question")
@@ -185,6 +204,8 @@ def main() -> None:
             print(f"Saved in {download.download()}")
         case "build":
             _build()
+        case "tag":
+            _tag(args.check)
         case "index" | "search" | "ask" | "chat" | "eval":
             _rag(args)
 

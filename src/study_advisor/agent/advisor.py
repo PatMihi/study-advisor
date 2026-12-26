@@ -44,8 +44,13 @@ Ako hľadať:
 - Fakty o fakulte zisti vždy nástrojmi, nikdy nie z pamäti. Nástroje môžeš volať aj naraz.
 - Otázka na tému alebo záujem: search. Na konkrétny predmet: get_subject. Na program, jeho plán, \
 absolventov alebo prijímanie: get_programme.
-- Kde je niečoho najviac, najmenej alebo koľko: compare_programmes, nie search.
-- Pri všeobecnej otázke o záujmoch zváž všetky programy, nielen ten, ktorý sa nájde prvý.
+- Kde je niečoho najviac, najmenej alebo koľko: compare_programmes, nie search. Na užšiu vec, \
+napríklad dane: compare_by_name.
+- Odborné predmety po anglicky: get_subjects_in_english.
+- Pri všeobecnej otázke o záujmoch vyberaj programy podľa podielu tém v zozname nižšie a zváž \
+všetky, nielen ten, ktorý sa nájde prvý.
+- Keď sa niekto pýta na odbor, ktorý tu ako samostatný program nie je, najprv to povedz a potom \
+ponúkni, čo je najbližšie.
 - Kým povieš, že niečo na fakulte nie je, over to aspoň dvoma spôsobmi.
 
 Ako odpovedať:
@@ -71,6 +76,7 @@ MEMORY = InMemorySaver()
 
 BRACKETS = re.compile(r"\[([^\[\]\n]+)\]")
 LABEL = re.compile(r"[\w/]+")
+PROGRAMME = re.compile(r"[bid][A-Z]+e?_\d\d")  # bHI_22
 
 
 def system_prompt() -> str:
@@ -158,6 +164,15 @@ def answer(question: str, before: Sequence[str] = ()) -> Answer:
     return replace(result, cost=result.cost + earlier)
 
 
+def _cited(word: str, by_label: dict[str, Source]) -> Source | None:
+    """The source a label means. Models write [IIA21130/bHI_22] or [bHI_22/IIA21130] as well."""
+    for name in (word, *word.split("/")):
+        if name in by_label:
+            return by_label[name]
+    # Facts about a programme that was not looked up come from the list in the instructions.
+    return by_label.get("programmes") if PROGRAMME.match(word) else None
+
+
 def number_citations(text: str, sources: list[Source]) -> tuple[str, list[Source]]:
     """Turn [IIA21130] into [1] and put the cited sources first, in that order.
 
@@ -175,7 +190,7 @@ def number_citations(text: str, sources: list[Source]) -> tuple[str, list[Source
         # Usually [IIA21130], but the model sometimes adds words, as in [IIA21130 – Databázy].
         # Two labels can mean the same source, so its first label stands for both.
         words = LABEL.findall(match[1])
-        found = [by_label.get(word) or by_label.get(word.split("/")[-1]) for word in words]
+        found = [_cited(word, by_label) for word in words]
         names = list(dict.fromkeys(label(source) for source in found if source))
         cited.extend(name for name in names if name not in cited)
         if not names and len(words) > 1:

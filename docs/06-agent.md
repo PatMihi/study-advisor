@@ -110,9 +110,9 @@ moment could each build their own agent with its own empty memory. All agents no
 
 | Problem | Example | Plan |
 |---|---|---|
-| Comparison reads only names of subjects | "Najmenej programovania" sometimes gives a tie with dátová analytika a kontroling, whose programming is hidden in "Softvérové nástroje analýzy dát" | Phase 6, tags |
-| Subjects taught in English | "Odborné predmety po anglicky" is answered differently in each run | Phase 6, tags |
-| Descriptions guessed from a name | Lists of subjects get a short explanation that is plausible but not from the data; most of the "to check" flags are this | Phase 6 |
+| Comparison reads only names of subjects | "Najmenej programovania" sometimes gives a tie with dátová analytika a kontroling, whose programming is hidden in "Softvérové nástroje analýzy dát" | Solved in [phase 6](07-topics.md) |
+| Subjects taught in English | "Odborné predmety po anglicky" is answered differently in each run | Solved in [phase 6](07-topics.md) |
+| Descriptions guessed from a name | Lists of subjects get a short explanation that is plausible but not from the data; most of the "to check" flags are this | Open |
 | Questions no tool covers | "Kto učí najviac predmetov?" It says so honestly, but mentioned a tool by name | When needed |
 | The test is now too easy | With nearly everything correct, it can no longer show an improvement | Questions from real conversations, as above |
 

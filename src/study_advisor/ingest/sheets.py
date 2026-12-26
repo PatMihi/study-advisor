@@ -1,4 +1,4 @@
-"""Read grade statistics and prerequisites from the subject information sheets."""
+"""Read grade statistics, prerequisites and languages from the subject information sheets."""
 
 import re
 
@@ -11,7 +11,28 @@ GRADES = re.compile(
     r"Celkový počet hodnotených študentov:\s*(\d+)\s*\n(.*?)(?=Vyučujúci|Dátum schválenia)",
     re.DOTALL,
 )
+LANGUAGE = re.compile(r"na absolvovanie predmetu:(.*?)Poznámky:", re.DOTALL)
+LANGUAGES = {
+    "slovenský": "sloven",
+    "anglický": "angl|engl",
+    "nemecký": "nemec",
+    "ruský": "rušt|rusk",
+    "španielsky": "španiel",
+    "francúzsky": "franc",
+}
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def parse_languages(text: str) -> dict[str, str]:
+    """Languages needed for each subject. Sheets write them in many ways: "english", "slovenský"."""
+    found = {}
+    for sheet in SHEET_START.split(text)[1:]:
+        code, language = CODE.search(sheet), LANGUAGE.search(sheet)
+        if code and language:
+            words = language[1].lower()
+            known = [name for name, stem in LANGUAGES.items() if re.search(stem, words)]
+            found[code[1]] = ", ".join(known)
+    return found
 
 
 def parse_sheets(text: str) -> tuple[list[GradeStats], list[Prerequisite], list[str]]:

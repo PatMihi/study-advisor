@@ -36,3 +36,18 @@ def choose(state: dict[str, str], instructions: str, options: dict[str, str]):
     body = response.json()
     answer = body["answers"]["q"]
     return answer["choice"], answer["confidence"], costs.cost(MODEL, body["usage"]["input_tokens"])
+
+
+def score(state: dict[str, str], instructions: dict[str, str], levels: list[str]):
+    """Rate one text by several named questions. Return the ratings (0 = first level) and cost."""
+    questions = {
+        name: {"type": "score", "instructions": text, "criteria": levels}
+        for name, text in instructions.items()
+    }
+    response = _client().post(
+        "/v1/systemone", json={"model": MODEL, "state": state, "questions": questions}
+    )
+    response.raise_for_status()
+    body = response.json()
+    ratings = {name: answer["score"] for name, answer in body["answers"].items()}
+    return ratings, costs.cost(MODEL, body["usage"]["input_tokens"])

@@ -8,6 +8,8 @@ RAW = DATA / "raw"
 DB_PATH = DATA / "advisor.sqlite"
 REPORT_PATH = DATA / "data-report.md"
 PLAN_DECISIONS = ROOT / "curated" / "study_plans.toml"
+TOPIC_SCORES = ROOT / "curated" / "subject_topics.json"  # written by a model
+PERSON_SCORES = ROOT / "evals" / "topic_scores.csv"  # 30 subjects scored by hand
 
 FACULTY = "FHI"
 ACADEMIC_YEAR = "2025-2026"
