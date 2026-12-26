@@ -1,6 +1,8 @@
 """Command line. Run `uv run study-advisor --help` for the list of commands."""
 
 import argparse
+import contextlib
+import subprocess
 import sys
 from types import ModuleType
 
@@ -146,6 +148,13 @@ def _eval(args: argparse.Namespace) -> None:
         print(f"LangSmith: {upload(questions, result)}")
 
 
+def _web() -> None:
+    page = config.ROOT / "src" / "study_advisor" / "app" / "main.py"
+    command = [sys.executable, "-m", "streamlit", "run", str(page)]
+    with contextlib.suppress(KeyboardInterrupt):  # Ctrl+C is how the page is stopped
+        subprocess.run(command, cwd=config.ROOT, check=False)  # settings are in .streamlit/
+
+
 def _rag(args: argparse.Namespace) -> None:
     from qdrant_client.http.exceptions import ResponseHandlingException
 
@@ -185,6 +194,7 @@ def main() -> None:
     for command in (ask, chat):
         command.add_argument("--steps", action="store_true", help="show which tools were called")
         command.add_argument("--trace", action="store_true", help="record the run in LangSmith")
+    commands.add_parser("web", help="open the web page on this computer")
     evaluate = commands.add_parser(
         "eval", help="ask and score the test questions (paid, about $0.25)"
     )
@@ -204,6 +214,8 @@ def main() -> None:
             print(f"Saved in {download.download()}")
         case "build":
             _build()
+        case "web":
+            _web()
         case "tag":
             _tag(args.check)
         case "index" | "search" | "ask" | "chat" | "eval":
