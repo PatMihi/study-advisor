@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
 RAW = DATA / "raw"
 DB_PATH = DATA / "advisor.sqlite"
+VECTORS = DATA / "vectors"  # a copy of Qdrant in files, only on the server
 REPORT_PATH = DATA / "data-report.md"
 PLAN_DECISIONS = ROOT / "curated" / "study_plans.toml"
 TOPIC_SCORES = ROOT / "curated" / "subject_topics.json"  # written by a model

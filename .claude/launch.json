@@ -4,7 +4,7 @@
     {
       "name": "web",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "streamlit", "run", "src/study_advisor/app/main.py", "--server.headless", "true"],
+      "runtimeArgs": ["run", "streamlit", "run", "streamlit_app.py", "--server.address", "localhost", "--server.headless", "true"],
       "port": 8501
     }
   ]

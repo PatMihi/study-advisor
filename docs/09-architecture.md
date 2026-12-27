@@ -50,6 +50,9 @@ flowchart TB
 To search in Qdrant, the question itself is first turned into numbers by the same OpenAI model as the
 texts. Only then can they be compared.
 
+The [online version](12-online.md) is the same program. Only Qdrant is different: without Docker, its
+library reads the vectors from files.
+
 There are two databases because they answer different questions. **SQLite** is exact: "how many
 credits is Matematika I?" **Qdrant** finds similar meaning: "something about hackers" leads to
 information security, although the word is not there.
@@ -175,6 +178,7 @@ With `--trace`, a command-line question also appears in LangSmith, where every s
 | `ingest/` | From downloads to SQLite | `pipeline.py` |
 | `enrich/` | Topics of subjects | `topics.py` |
 | `evaluation/` | Scoring of answers | `run.py` |
+| `online.py` | Sends the data to the online version | |
 | `settings.py` | Names of models, keys from `.env` | |
 
 The model is chosen in one line of `settings.py` and created in `chat_model()` in

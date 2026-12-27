@@ -6,7 +6,7 @@ from streamlit.testing.v1 import AppTest
 from study_advisor import config
 from study_advisor.agent import advisor
 from study_advisor.agent.tools import TOOLS
-from study_advisor.app import chat
+from study_advisor.app import budget, chat
 from study_advisor.rag.prompt import Answer, Source
 
 pytestmark = [
@@ -19,6 +19,11 @@ def page(name: str) -> AppTest:
     """One page on its own: AppTest cannot open pages of `st.navigation` that are functions."""
     script = f"from study_advisor.app import {name}\n{name}.show()"
     return AppTest.from_string(script, default_timeout=30).run()
+
+
+@pytest.fixture(autouse=True)
+def nothing_spent(monkeypatch):
+    monkeypatch.setattr(budget, "_spent", 0.0)
 
 
 @pytest.fixture
@@ -34,7 +39,7 @@ def answers(monkeypatch):
 
 
 def test_whole_app_starts():
-    app = AppTest.from_file(str(config.ROOT / "src/study_advisor/app/main.py"), default_timeout=30)
+    app = AppTest.from_file(str(config.ROOT / "streamlit_app.py"), default_timeout=30)
     app.run()
     assert not app.exception
     assert "Neoficiálny" in app.sidebar.caption[0].value
@@ -52,6 +57,14 @@ def test_conversation_and_new_start(answers):
     next(b for b in app.button if b.label == "Nový rozhovor").click().run()
     assert not app.chat_message
     assert app.session_state.thread != first_thread
+
+
+def test_daily_limit_closes_the_chat(answers):
+    budget.add(100)
+    app = page("chat")
+    assert app.chat_input[0].disabled
+    app.button[0].click().run()  # an example question must not get around the limit
+    assert not app.chat_message
 
 
 def test_example_question_is_asked(answers):

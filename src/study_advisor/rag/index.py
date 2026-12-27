@@ -12,7 +12,7 @@ from functools import lru_cache
 from openai import OpenAI
 from qdrant_client import QdrantClient, models
 
-from study_advisor import config, costs
+from study_advisor import config, costs, online
 from study_advisor.rag.documents import Document, fingerprint_source, load_documents
 from study_advisor.settings import get_settings
 
@@ -36,6 +36,10 @@ def openai_client() -> OpenAI:
 
 @lru_cache
 def qdrant_client() -> QdrantClient:
+    """The server has no Docker. There, Qdrant's library reads the vectors from files itself."""
+    if online.settings().data_token:
+        # The page answers each visitor in another thread, and all of them share this client.
+        return QdrantClient(path=str(config.VECTORS), force_disable_check_same_thread=True)
     return QdrantClient(url=get_settings().qdrant_url)
 
 
