@@ -27,7 +27,8 @@ it runs the page's code again from the top. Whatever should last, such as the co
 
 | File in `app/` | Purpose |
 |---|---|
-| `main.py` | Menu and the note about the project |
+| `main.py` | Menu and the note about the project; started by `streamlit_app.py` |
+| `budget.py` | Daily limit on spending |
 | `chat.py` | Conversation |
 | `programmes.py`, `comparison.py` | Tables |
 | `data.py` | Database queries for the tables |
@@ -40,9 +41,9 @@ The agent stayed the same. Only `advisor.reply` learned to report progress while
 
 ## Decisions
 
-- **Local only.** The page has no login and each answer costs money, so it should not simply be put on
-  the internet. One conversation is limited to 30 questions of 500 characters, but a visitor can start
-  another. A public version needs a daily limit on spending first.
+- **Private.** `uv run study-advisor web` opens it only on this computer. The
+  [online version](12-online.md) is for invited people, with a daily limit, because each answer costs
+  money.
 - **The visitor is told** that it is an unofficial project, that the answers come from artificial
   intelligence, and that questions go to Anthropic and OpenAI, so no personal data should be written.
 - **Errors** show a short message. The reason is in the terminal.

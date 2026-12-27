@@ -1,6 +1,3 @@
-[server]
-address = "localhost"  # only this computer can open the page
-
 [browser]
 gatherUsageStats = false
 

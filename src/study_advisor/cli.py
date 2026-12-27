@@ -149,10 +149,19 @@ def _eval(args: argparse.Namespace) -> None:
 
 
 def _web() -> None:
-    page = config.ROOT / "src" / "study_advisor" / "app" / "main.py"
-    command = [sys.executable, "-m", "streamlit", "run", str(page)]
+    page = str(config.ROOT / "streamlit_app.py")
+    # The address means that only this computer can open the page.
+    command = [sys.executable, "-m", "streamlit", "run", page, "--server.address", "localhost"]
     with contextlib.suppress(KeyboardInterrupt):  # Ctrl+C is how the page is stopped
         subprocess.run(command, cwd=config.ROOT, check=False)  # settings are in .streamlit/
+
+
+def _publish() -> None:
+    from study_advisor import online
+
+    print(
+        f"Published the database and {online.publish()} vectors. Reboot the online app to use them."
+    )
 
 
 def _rag(args: argparse.Namespace) -> None:
@@ -162,6 +171,8 @@ def _rag(args: argparse.Namespace) -> None:
         match args.command:
             case "index":
                 _index()
+            case "publish":
+                _publish()
             case "search":
                 _search(args.question)
             case "ask":
@@ -195,6 +206,7 @@ def main() -> None:
         command.add_argument("--steps", action="store_true", help="show which tools were called")
         command.add_argument("--trace", action="store_true", help="record the run in LangSmith")
     commands.add_parser("web", help="open the web page on this computer")
+    commands.add_parser("publish", help="send the data to GitHub for the online version")
     evaluate = commands.add_parser(
         "eval", help="ask and score the test questions (paid, about $0.25)"
     )
@@ -218,7 +230,7 @@ def main() -> None:
             _web()
         case "tag":
             _tag(args.check)
-        case "index" | "search" | "ask" | "chat" | "eval":
+        case "index" | "search" | "ask" | "chat" | "eval" | "publish":
             _rag(args)
 
 

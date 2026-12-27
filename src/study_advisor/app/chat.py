@@ -8,7 +8,9 @@ import logging
 
 import streamlit as st
 
+from study_advisor import online
 from study_advisor.agent import advisor
+from study_advisor.app import budget
 from study_advisor.rag.prompt import Answer
 
 MAX_QUESTIONS = 30  # in one conversation; a limit on what one visitor can cost
@@ -68,10 +70,12 @@ def _reply(question: str) -> None:
                 on_text=lambda partial: text.markdown(readable(partial)),
             )
         except Exception:  # the visitor gets a clear message, the reason goes to the log
+            budget.add(budget.UNKNOWN)
             logging.getLogger(__name__).exception("The advisor failed")
             status.update(label="Nepodarilo sa odpovedať", state="error")
             text.error("Niečo sa pokazilo. Skús to o chvíľu znova.")
             return
+    budget.add(answer.cost)
     st.session_state.messages.append(("assistant", answer.text, cited(answer)))
     st.rerun()  # shows the final text with numbered sources instead of the partial one
 
@@ -102,10 +106,13 @@ def show() -> None:
     asked = sum(role == "user" for role, _, _ in messages)
     if asked >= MAX_QUESTIONS:
         st.info("Tento rozhovor je už dlhý. Začni nový.")
+    closed = budget.spent() >= online.settings().daily_limit
+    if closed:
+        st.info("Poradca dnes odpovedal na veľa otázok a oddychuje. Vráť sa zajtra.")
     question = question or st.chat_input(
-        "Napíš otázku", max_chars=MAX_CHARACTERS, disabled=asked >= MAX_QUESTIONS
+        "Napíš otázku", max_chars=MAX_CHARACTERS, disabled=closed or asked >= MAX_QUESTIONS
     )
-    if question:
+    if question and not closed:
         examples.empty()
         messages.append(("user", question, []))
         _show("user", question, [])

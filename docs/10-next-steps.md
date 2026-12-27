@@ -1,7 +1,8 @@
 # Next steps
 
 *27 December 2026. Continues the [technical plan](02-technical-plan.md), whose seven phases are done.
-How the app works now: [How the app works](09-architecture.md).*
+How the app works now: [How the app works](09-architecture.md). Phase 8 is done, see [Automatic checks](11-automatic-checks.md);
+phase 9 is prepared, see [The online version](12-online.md).*
 
 | Phase | Result | What you learn | Cost |
 |---|---|---|---|
@@ -28,13 +29,8 @@ GitHub starts a clean computer for each pull request, installs the project and r
 takes the app from our private repository. One app can be private, for people invited by e-mail. It
 sleeps after 12 hours without visitors and runs in the United States.
 
-| To solve | Proposal |
-|---|---|
-| Spending | A daily limit in the app, and separate API keys with a low limit at the provider |
-| Keys | In the secrets of Streamlit Cloud, never in the repository |
-| Qdrant without Docker | Keep the vectors in a file: 391 texts do not need a server. Otherwise Qdrant's free cloud |
-| Data is not in the repository | To be decided: it has to reach the server without becoming public |
-| Python version and packages | To be checked first, the documentation we read does not say |
+The data goes there through a private release on GitHub, vectors are read from files instead of Docker,
+and a daily limit protects the credit. Details and steps: [The online version](12-online.md).
 
 ## Phase 10: questions and deadlines
 
