@@ -4,8 +4,20 @@ A learning project: a chat assistant that helps applicants choose a study progra
 Faculty of Economic Informatics, University of Economics in Bratislava. It answers in Slovak and
 combines a database of facts with semantic search and an LLM agent.
 
-**Status:** phase 7 of 7. It holds a conversation on a web page or on the command line,
+**Status:** the first seven phases are done, [the next ones are planned](docs/10-next-steps.md). It holds a conversation on a web page or on the command line,
 looks facts up in a database and is measured on 85 test questions. The page runs only on your own computer.
+
+```mermaid
+flowchart LR
+    visitor(["Applicant"]) --> web["Streamlit page"]
+    web --> agent["LangChain agent"]
+    agent <--> claude{{"Claude Haiku 5.5"}}
+    agent <--> tools["7 tools"]
+    tools --> sqlite[("SQLite<br/>exact facts")]
+    tools --> qdrant[("Qdrant<br/>search by meaning")]
+```
+
+The whole picture with more diagrams: [How the app works](docs/09-architecture.md).
 
 Not affiliated with the university. The data comes from its public catalogue at
 [programy.euba.sk](https://programy.euba.sk) and is not included in this repository.
@@ -42,4 +54,4 @@ Run the tests with `uv run pytest`; they call no paid services.
 | `src/study_advisor/models.py` | The clean data types; start reading here |
 | `curated/study_plans.toml` | Hand-made decisions linking study plans to subjects |
 | `curated/subject_topics.json` | How much each subject is about maths, IT and other topics, scored by a model |
-| `docs/` | Assessment, technical plan and guides to each phase; the newest is [the web page](docs/08-web-page.md) |
+| `docs/` | Assessment, technical plan and guides to each phase; start with [how the app works](docs/09-architecture.md) |

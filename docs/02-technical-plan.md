@@ -1,6 +1,6 @@
 # Technical plan
 
-*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 7 are built; other faculties were left out on purpose. Explained in [Basic RAG](03-basic-rag.md), [Evaluation](04-evaluation.md), [Better search](05-better-search.md), [The agent](06-agent.md), [Topics](07-topics.md) and [The web page](08-web-page.md).*
+*22 December 2026. Builds on the [assessment](01-assessment.md). Phases 1 to 7 are built; other faculties were left out on purpose. Explained in [Basic RAG](03-basic-rag.md), [Evaluation](04-evaluation.md), [Better search](05-better-search.md), [The agent](06-agent.md), [Topics](07-topics.md) and [The web page](08-web-page.md). The plan continues in [Next steps](10-next-steps.md).*
 
 ## 1. Data sources
 

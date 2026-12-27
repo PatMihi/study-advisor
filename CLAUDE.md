@@ -1,7 +1,8 @@
 # Study advisor
 
 Slovak-language assistant that helps applicants choose a programme at FHI EUBA. A learning project
-that should also become a good showcase. Plan and phases: `docs/02-technical-plan.md`.
+that should also become a good showcase. Current plan: `docs/10-next-steps.md`. How it works:
+`docs/09-architecture.md`; keep its diagrams true when the structure changes.
 
 ## Working together
 
