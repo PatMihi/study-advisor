@@ -4,8 +4,8 @@ A learning project: a chat assistant that helps applicants choose a study progra
 Faculty of Economic Informatics, University of Economics in Bratislava. It answers in Slovak and
 combines a database of facts with semantic search and an LLM agent.
 
-**Status:** the first seven phases are done, [the next ones are planned](docs/10-next-steps.md). It holds a conversation on a web page or on the command line,
-looks facts up in a database and is measured on 85 test questions. The page runs on your own
+**Status:** ten phases are done, [the next ones are planned](docs/10-next-steps.md). It holds a conversation on a web page or on the command line,
+looks facts up in a database and is measured on 99 test questions. The page runs on your own
 computer or [privately online](docs/12-online.md).
 
 ```mermaid
@@ -13,7 +13,7 @@ flowchart LR
     visitor(["Applicant"]) --> web["Streamlit page"]
     web --> agent["LangChain agent"]
     agent <--> claude{{"Claude Haiku 5.5"}}
-    agent <--> tools["7 tools"]
+    agent <--> tools["8 tools"]
     tools --> sqlite[("SQLite<br/>exact facts")]
     tools --> qdrant[("Qdrant<br/>search by meaning")]
 ```

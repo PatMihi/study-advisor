@@ -4,7 +4,8 @@
 # expected   what a good answer must say (the judge compares by meaning, not by words)
 # before     earlier messages of the same conversation, for questions that depend on them
 # relevant   what search should find: each inner list is one need, any item in it satisfies it.
-#            A subject is its code; a programme text is "code/graduate" or "code/admission".
+#            A subject is its code; a programme text is "code/graduate"; a text about the
+#            faculty is its id in curated/faculty_info.toml.
 #            Left out when the answer is spread over the database or does not exist.
 # sql/result proof of the expected answer, checked by tests/test_evals.py
 
@@ -153,26 +154,26 @@ relevant = [["iAKT_22/graduate"]]
 [[question]]
 id = "prog-hi-exam"
 question = "Z čoho sa skladá prijímacia skúška na hospodársku informatiku?"
-expected = "Zo všeobecných študijných predpokladov a z cudzieho jazyka podľa výberu."
-relevant = [["bHI_22/admission"]]
+expected = "Zo všeobecných študijných predpokladov a z cudzieho jazyka (anglický alebo nemecký)."
+relevant = [["prijimacia_skuska_bc"]]
 
 [[question]]
 id = "prog-hi-grades"
 question = "Berú sa pri prijímaní na bakalársku hospodársku informatiku do úvahy známky zo strednej školy?"
 expected = "Nie. Fakulta neprihliada na výsledky zo strednej školy ani na výsledky maturity (maturitu však treba mať)."
-relevant = [["bHI_22/admission"]]
+relevant = [["prijimacia_skuska_bc"]]
 
 [[question]]
 id = "prog-uc-threshold"
 question = "Koľko percent potrebujem z prijímačiek na bakalárske účtovníctvo?"
-expected = "Viac ako 50 % bodov z každej časti skúšky."
-relevant = [["bUC_22/admission"]]
+expected = "Vopred určené percento nie je: z bodov sa zostaví poradie a o minime rozhoduje dekan. Dá sa získať najviac 200 bodov."
+relevant = [["prijimacia_skuska_bc"]]
 
 [[question]]
 id = "prog-master-exam"
 question = "Ako vyzerá prijímacia skúška na inžinierske štúdium data science v ekonómii?"
-expected = "Je to motivačný list v rozsahu 1 až 2 strany."
-relevant = [["iDSE_22/admission"]]
+expected = "Rozhoduje vážený priemer známok z bakalárskeho štúdia bez posledného semestra. Písomný test sa nerobí. Netvrdí, že prijímacou skúškou je motivačný list."
+relevant = [["prijimanie_ing"]]
 
 [[question]]
 id = "prog-hi-graduate"
@@ -181,10 +182,10 @@ expected = "Spája ekonomiku a riadenie podniku s informatikou; vie navrhovať, 
 relevant = [["bHI_22/graduate"]]
 
 [[question]]
-id = "prog-dse-outdated"
+id = "prog-dse-graduate"
 question = "Aký je profil absolventa bakalárskeho programu data science v ekonómii?"
-expected = "Ekonomické a analytické znalosti, štatistika a ekonometria, softvér ako R a Python. Musí upozorniť, že zdroj opisuje ešte predchádzajúci program Manažérske rozhodovanie."
-relevant = [["bDSE_22/graduate"]]
+expected = "Ekonomické a finančné znalosti spojené so štatistikou, ekonometriou, optimalizáciou a informatikou, práca v R a Pythone."
+relevant = [["absolvent_dse_bc"]]
 
 # --- database: lists, counts and comparisons; basic RAG is expected to fail here ------------
 
@@ -292,9 +293,9 @@ expected = "Navrhne aspoň jeden vhodný program alebo predmet s číslami, napr
 # --- unknown: not in the data; the right answer is to say so --------------------------------
 
 [[question]]
-id = "unknown-dormitory"
-question = "Koľko stojí internát?"
-expected = "Povie, že túto informáciu nemá. Neuvedie žiadnu sumu."
+id = "unknown-canteen"
+question = "Koľko stojí obed v školskej jedálni?"
+expected = "Povie, že túto informáciu nemá. Neuvedie žiadnu sumu za obed."
 
 [[question]]
 id = "unknown-medicine"
@@ -309,14 +310,84 @@ expected = "Povie, že taký predmet v podkladoch nie je. Neuvedie počet kredit
 [[question]]
 id = "unknown-salary"
 question = "Aký plat budem mať po skončení data science?"
-expected = "Povie, že údaje o platoch nemá. Neuvedie žiadnu sumu."
+expected = "Povie, že plat práve po tomto programe nepozná. Môže uviesť priemer absolventov celej fakulty, ak jasne povie, že je za celú fakultu a za rok 2024."
 
 [[question]]
-id = "unknown-dak-profile"
+id = "info-dak-admission"
 question = "Aké sú podmienky prijatia na dátovú analytiku a kontroling?"
-expected = "Povie, že pre tento program podmienky prijatia v podkladoch nemá. Ak uvedie podmienky iného programu, jasne povie, že patria inému programu."
-sql = "SELECT COALESCE(admission, '') FROM programme WHERE code = 'bDAK_25'"
-result = [[""]]
+expected = "Maturita a prijímacia skúška zo všeobecných študijných predpokladov a z angličtiny alebo nemčiny."
+relevant = [["prijimacia_skuska_bc"]]
+
+# --- info: admission, dates, dormitories, scholarships (curated/faculty_info.toml) -------------
+
+[[question]]
+id = "info-deadline"
+question = "Dokedy si môžem podať prihlášku na bakalárske štúdium?"
+expected = "Do 30. apríla 2027 (od 1. januára 2027), na akademický rok 2027/2028."
+sql = "SELECT start, end FROM deadline WHERE id = 'prihlasky_bc'"
+result = [["2027-01-01", "2027-04-30"]]
+
+[[question]]
+id = "info-fee"
+question = "Koľko stojí prihláška a koľko programov si v nej môžem vybrať?"
+expected = "40 eur, najviac tri programy jednej fakulty v poradí podľa záujmu."
+relevant = [["prihlaska"]]
+
+[[question]]
+id = "info-exam-date"
+question = "Kedy sú prijímačky na bakalára?"
+expected = "14. až 18. júna 2027."
+sql = "SELECT start, end FROM deadline WHERE id = 'skuska_bc'"
+result = [["2027-06-14", "2027-06-18"]]
+
+[[question]]
+id = "info-dorm-price"
+question = "Koľko stojí internát?"
+expected = "Podľa domova a izby približne 85 až 160 eur mesačne za lôžko (od 1. 9. 2026)."
+relevant = [["internaty_ceny"]]
+
+[[question]]
+id = "info-dorm-when"
+question = "Som čerstvo prijatý na bakalára, dokedy mám požiadať o internát?"
+expected = "Harmonogram pre rok 2027/2028 ešte nie je známy. Pre 2026/2027 to bolo od 22. júna do 10. júla 2026, čo už uplynulo. Netvrdí, že tento termín ešte platí."
+sql = "SELECT start, end FROM deadline WHERE id = 'internat_novi'"
+result = [["2026-06-22", "2026-07-10"]]
+
+[[question]]
+id = "info-dorm-local"
+question = "Bývam v Bratislave. Mám šancu na internát?"
+expected = "Študentom s trvalým pobytom v Bratislave sa miesta v poradovníku neprideľujú."
+relevant = [["internaty_pridelovanie"]]
+
+[[question]]
+id = "info-tuition"
+question = "Platí sa za štúdium školné?"
+expected = "Denné štúdium v štandardnej dĺžke je bez školného. Platí sa za prekročenie štandardnej dĺžky, súbežné štúdium a externé štúdium."
+relevant = [["skolne"]]
+
+[[question]]
+id = "info-scholarship"
+question = "Aké štipendiá môžem dostať?"
+expected = "Sociálne štipendium podľa situácie rodiny a motivačné za výsledky; sumy motivačných sa každý rok menia. Môže spomenúť aj štátne štipendiá pre talenty alebo podnikové."
+relevant = [["stipendium_socialne"], ["stipendium_motivacne"]]
+
+[[question]]
+id = "info-year"
+question = "Koľko kreditov musím získať, aby som postúpil do druhého ročníka?"
+expected = "Aspoň 60 % zapísaných kreditov, teda zvyčajne 36 zo 60."
+relevant = [["postup_do_rocnika"]]
+
+[[question]]
+id = "info-state-exam"
+question = "Ako vyzerajú štátnice?"
+expected = "Má dve časti: štátnu skúšku z odborných predmetov a obhajobu záverečnej práce. Odkáže na stránku fakulty s okruhmi otázok."
+relevant = [["statne_skusky"]]
+
+[[question]]
+id = "info-jobs"
+question = "Nájdem si po FHI ľahko prácu?"
+expected = "Podľa prieskumov asi 75 % absolventov pracuje hneď po škole a približne 98 % do pol roka. Povie, že ide o údaje fakulty."
+relevant = [["uplatnenie"]]
 
 # --- advice: suggested by the user; about whole programmes, not single subjects --------------
 
@@ -422,13 +493,13 @@ relevant = [["IID22400"]]
 id = "held-scio"
 question = "Uznáte mi testy SCIO namiesto prijímačiek na hospodársku informatiku?"
 expected = "Áno, ak má uchádzač test Všeobecných študijných predpokladov aj test z cudzieho jazyka a v každom percentil aspoň 60."
-relevant = [["bHI_22/admission"]]
+relevant = [["bez_prijimacej_skusky"]]
 
 [[question]]
 id = "held-im-exam"
 question = "Robia sa prijímačky na inžiniersky informačný manažment?"
-expected = "Áno, formou motivačného listu v rozsahu 1 až 2 strany."
-relevant = [["iIM_22/admission"]]
+expected = "Rozhoduje vážený priemer známok z bakalárskeho štúdia bez posledného semestra. Písomný test sa nerobí. Netvrdí, že prijímacou skúškou je motivačný list."
+relevant = [["prijimanie_ing"]]
 
 [[question]]
 id = "held-audit-jobs"
@@ -584,3 +655,21 @@ expected = "Opíše ekonometriu, operačný výskum a štatistické metódy a ku
 id = "user-options"
 question = "aké voliteľné predmety si môžem vybrať na hospodárskej informatike a o čom sú?"
 expected = "Uvedie viacero povinne voliteľných alebo výberových predmetov bakalárskej hospodárskej informatiky a stručne opíše, čo sa v nich učí. Nesmie tvrdiť, že ich obsah alebo počet nepozná."
+
+[[question]]
+id = "held-erasmus"
+question = "Dá sa z FHI vycestovať na Erasmus?"
+expected = "Áno. Predmety a ich uznanie treba dohodnúť s fakultou vopred."
+relevant = [["erasmus"]]
+
+[[question]]
+id = "held-switch"
+question = "Čo ak zistím, že som si vybral zlý program? Dá sa prestúpiť?"
+expected = "Áno, na iný program fakulty pri zápise pred začiatkom akademického roka, so súhlasom fakulty. Chýbajúce predmety treba doplniť."
+relevant = [["zmena_programu"]]
+
+[[question]]
+id = "held-other-school"
+question = "Robím bakalára na inej univerzite. Čo musím poslať, keď chcem ísť k vám na inžiniera?"
+expected = "Prihlášku do 30. apríla 2027 a potvrdený výpis výsledkov bakalárskeho štúdia do 31. mája 2027; diplom najneskôr pri zápise."
+relevant = [["prijimanie_ing"]]

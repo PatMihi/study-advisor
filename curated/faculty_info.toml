@@ -1,0 +1,491 @@
+# Facts about the faculty that are not in the programme catalogue: admission, dates, dormitories,
+# scholarships, rules of study. Shortened by Claude from public pages and documents.
+#
+# [[info]]      one short text = one source under an answer
+#   topic       groups texts for the tool get_faculty_info, see ingest/faculty.py
+#   levels      only for these levels of study; left out = for all
+#   programmes  only for these programmes
+#   valid       the year the source is about; the advisor mentions it
+#   copied      when we read the source
+#   Topics "prijímanie" and "profil absolventa" replace the older texts of the catalogue for the
+#   levels or programmes they name. The catalogue still describes admission in 2021/2022.
+# [[deadline]]  exact dates; code, not the model, compares them with today
+#
+# No names, e-mails or phone numbers. Dates of state exams and theses are left out on purpose: they
+# concern students, change every year, and the linked page has them.
+
+# --- prijímanie ----------------------------------------------------------------------------
+
+[[info]]
+id = "prihlaska"
+topic = "prijímanie"
+title = "Prihláška na štúdium"
+valid = "2027/2028"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/uchadzaci-o-studium/prijimacie-konanie-zakladne-informacie"
+text = """
+Prihláška sa podáva iba elektronicky, cez informačný systém univerzity alebo portál vysokých škôl.
+Papierová sa neposiela. Známky z predchádzajúceho štúdia netreba vypĺňať.
+Poplatok je 40 eur na bakalárske aj inžinierske štúdium a treba ho zaplatiť do konca termínu na
+prihlášky, inak uchádzač nebude zaradený. Pri neúčasti na skúške sa nevracia.
+V jednej prihláške sa dajú uviesť najviac tri programy tej istej fakulty v poradí podľa záujmu.
+Rozhoduje prvý; ďalšie prídu na rad, ak je na nich voľné miesto. Iná fakulta znamená ďalšiu
+prihlášku a ďalší poplatok.
+Elektronická prihláška: https://e-prihlaska.euba.sk/
+"""
+
+[[info]]
+id = "prijimacia_skuska_bc"
+topic = "prijímanie"
+levels = ["bakalársky"]
+title = "Prijímacia skúška na bakalárske štúdium"
+valid = "2027/2028"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/www_write/files/ďalšie_podmienky_prijatia_na_1._a_2._stupen_fhi_2027-2028.pdf"
+text = """
+Platí pre všetky bakalárske programy fakulty. Treba mať maturitu a absolvovať prijímaciu skúšku.
+Skúška sú dva písomné testy: všeobecné študijné predpoklady a jeden cudzí jazyk, anglický alebo
+nemecký. Matematika ani informatika sa samostatne neskúšajú. Každý test je najviac za 100 bodov,
+spolu 200.
+Podľa bodov sa zostaví poradie. Vopred určené minimum ani percento nie je, o počte bodov potrebných
+na prijatie rozhoduje dekan. Na známky zo strednej školy ani na výsledky maturity sa neprihliada.
+Pozvánka príde najneskôr 21 dní pred skúškou. Na skúšku treba priniesť pozvánku, doklad totožnosti a
+úradne overenú kópiu maturitného vysvedčenia. Kto ju ešte nemá, môže byť prijatý podmienečne a
+doloží ju najneskôr pri zápise. Náhradný termín skúšky nie je.
+Uchádzač so špecifickými potrebami môže požiadať o úpravu skúšky.
+Vzorové testy: https://euba.sk/vzorovytest/
+Prípravné kurzy: https://euba.sk/uchadzac/pripravne-kurzy
+"""
+
+[[info]]
+id = "bez_prijimacej_skusky"
+topic = "prijímanie"
+levels = ["bakalársky"]
+title = "Prijatie na bakalárske štúdium bez prijímacej skúšky"
+valid = "2027/2028"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/www_write/files/2026_b_2_2026_ramcove_podmienky_prijatia_na_studium_studijnych_programov_prveho_a_druheho_stupna_studia.pdf"
+text = """
+Prijímaciu skúšku na fakulte nemusí robiť, kto splní aspoň jednu z možností:
+- Testy SCIO (Národné porovnávacie skúšky) v školskom roku 2026/2027, najneskôr 1. mája 2027:
+Všeobecné študijné predpoklady aj cudzí jazyk, v každom percentil aspoň 60. Dajú sa opakovať, počíta
+sa najlepší výsledok. Kto hranicu nesplní, ide na bežnú prijímaciu skúšku.
+- Účasť na celoslovenskom kole (umiestnenie podmienky nespomínajú) v rokoch 2023/2024 až 2026/2027: Ekonomická olympiáda, Olympiáda mladý
+účtovník alebo Matematická olympiáda, prípadne postup do 2. etapy národného kola Európskej súťaže v
+štatistike (kategória A).
+- Iba pre program hospodárska informatika: účasť na celoslovenskom kole Olympiády v informatike.
+- International Baccalaureate s aspoň 28 bodmi zo 45 a s predmetom z ekonómie alebo matematiky podľa
+podmienok v dokumente.
+Prihlášku a poplatok treba podať aj tak. Doklad o súťaži treba doručiť do 30. apríla 2027.
+"""
+
+[[info]]
+id = "prijimanie_ing"
+topic = "prijímanie"
+levels = ["inžiniersky / magisterský"]
+title = "Prijímanie na inžinierske štúdium"
+valid = "2027/2028"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/www_write/files/ďalšie_podmienky_prijatia_na_1._a_2._stupen_fhi_2027-2028.pdf"
+text = """
+Platí pre všetky inžinierske programy fakulty. Písomný test ani motivačný list sa nevyžaduje, vyberá
+sa podľa známok: rozhoduje vážený priemer z celého bakalárskeho štúdia okrem posledného semestra.
+Treba mať skončené vysokoškolské štúdium 1. stupňa v odbore ekonómia a manažment, najneskôr do
+31. augusta 2027, a spolu s inžinierskym štúdiom aspoň 300 kreditov. Po príbuznom odbore treba počas
+štúdia urobiť rozdielové skúšky, ktoré určí dekan.
+Kto študuje bakalára na inej fakulte alebo škole, musí do 31. mája 2027 doručiť výpis výsledkov
+potvrdený študijným oddelením. Overené kópie diplomu, dodatku a vysvedčenia o štátnej skúške
+doloží tiež, a ak ich ešte nemá, najneskôr pri zápise. Absolventi bakalárskeho štúdia na FHI tieto
+doklady neposielajú. Náhradný termín nie je.
+"""
+
+[[info]]
+id = "zahranicni_uchadzaci"
+topic = "prijímanie"
+title = "Uchádzači zo zahraničia"
+valid = "2027/2028"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/www_write/files/ďalšie_podmienky_prijatia_na_1._a_2._stupen_fhi_2027-2028.pdf"
+text = """
+Podmienky sú rovnaké ako pre uchádzačov zo Slovenska. Navyše treba kurz jazykovej a odbornej prípravy
+alebo doklad o slovenčine na úrovni B2, ktorý sa predkladá do dňa zápisu. Netýka sa to uchádzačov z
+Českej republiky. Kto na inžinierske štúdium prichádza po bakalárskom štúdiu na Slovensku alebo v
+Česku, doklad o slovenčine nepotrebuje.
+Zahraničné doklady o vzdelaní treba dať uznať a úradne preložiť; na české vysoké školy sa to až na
+výnimky nevzťahuje. Uznávanie trvá, preto sa oplatí začať skoro.
+"""
+
+[[info]]
+id = "pocty_miest"
+topic = "prijímanie"
+title = "Plánované počty prijatých študentov"
+valid = "2027/2028"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/www_write/files/ďalšie_podmienky_prijatia_na_1._a_2._stupen_fhi_2027-2028.pdf"
+text = """
+Koľko študentov plánuje fakulta prijať do prvého ročníka denného štúdia:
+Bakalárske: účtovníctvo 240, hospodárska informatika 170, data science v ekonómii 120, dátová
+analytika a kontroling 35.
+Inžinierske: účtovníctvo a audítorstvo 160, informačný manažment 150, data science v ekonómii 100,
+aktuárstvo 50.
+Koľko ľudí sa hlási a aká je šanca na prijatie, tu uvedené nie je.
+"""
+
+# --- profil absolventa ---------------------------------------------------------------------
+
+[[info]]
+id = "absolvent_dse_bc"
+topic = "profil absolventa"
+programmes = ["bDSE_22"]
+title = "Profil absolventa data science v ekonómii (bakalársky)"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/profil-absolventa"
+text = """
+Absolvent sa vyzná v mikroekonómii, makroekonómii a financiách a spája ich s informatikou,
+štatistikou, ekonometriou, ekonomickou analýzou a optimalizáciou. Vie získať a spracovať údaje a
+analyzovať ich najmä v jazykoch R a Python. Vie odborne komunikovať v cudzom jazyku.
+Uplatní sa v ekonomických a analytických oddeleniach firiem, v štátnej a verejnej správe, na
+ministerstvách, v poradenských a konzultačných firmách a v IT firmách na Slovensku aj v zahraničí.
+Môže pokračovať na všetkých inžinierskych programoch fakulty, najlepšie je pripravený na data science
+v ekonómii a aktuárstvo.
+"""
+
+[[info]]
+id = "absolvent_dse_ing"
+topic = "profil absolventa"
+programmes = ["iDSE_22"]
+title = "Profil absolventa data science v ekonómii (inžiniersky)"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/inzinierske-studium/profil-absolventa"
+text = """
+Absolvent vie analyzovať veľké množstvo dát a prepájať poznatky z rôznych databáz. Program spája prácu
+s dátami s ekonómiou: od optimalizácie a rozhodovania v podniku a logistike cez financie a investičné
+stratégie až po prognózovanie v makroekonómii. Základom je porozumieť problému, ktorý sa má riešiť.
+Naučí sa strojové učenie, analýzu veľkých dát, dolovanie dát, predikciu a modelovanie ekonomických,
+sociálnych a finančných procesov.
+Uplatní sa ako dátový alebo ekonomický analytik, prognostik či data scientist, vo veľkej firme, v
+start-upe alebo vo vlastnej firme.
+"""
+
+[[info]]
+id = "absolvent_dak"
+topic = "profil absolventa"
+programmes = ["bDAK_25"]
+title = "Profil absolventa dátovej analytiky a kontrolingu (bakalársky)"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/profil-absolventa"
+text = """
+Profesijne orientovaný program: súčasťou je platená stáž vo firme (fakulta ako príklady uvádza KPMG,
+Trexima, Allianz – Slovenská poisťovňa a Zurich) a prednášky odborníkov z praxe.
+Absolvent vie analyzovať ekonomické javy a procesy, hodnotiť účinnosť riešení a odhadnúť budúci vývoj.
+Spája ekonómiu a financie s informatikou, účtovníctvom, štatistikou a ekonometriou, používa rôzne
+softvérové nástroje a vie výsledky prezentovať.
+Uplatní sa v súkromnom aj verejnom sektore, napríklad ako dátový, účtovný alebo finančný analytik,
+finančný kontrolór alebo hlavný účtovník.
+"""
+
+# --- ubytovanie ----------------------------------------------------------------------------
+
+[[info]]
+id = "internaty_ceny"
+topic = "ubytovanie"
+title = "Internáty: ceny a poloha"
+valid = "od 1. 9. 2026"
+copied = 2026-12-28
+url = "https://euba.sk/www_write/files/SK/sluzby/ubytovanie/2026/2026_is_1_poplatky_sd_sj.pdf"
+text = """
+Cena pre študenta za jedno lôžko na mesiac v študentských domovoch univerzity v Bratislave:
+- Dolnozemská: 145 až 160 eur, podľa izby. Je hneď pri univerzite.
+- Starohájska 4: 137 eur, dvojposteľová izba.
+- Prokopa Veľkého 41: 120 až 130 eur, dvojposteľové izby, bunky majú kuchynku. K univerzite autobusy 84
+a 184.
+- Ekonóm, Prístavná 8: 115 až 120 eur, dvojposteľové izby. K univerzite autobus 87.
+- Starohájska 8: 85 eur v trojposteľovej izbe, 115 eur v jednoposteľovej.
+- Vlčie hrdlo 74: 95 až 105 eur, dvojposteľové izby. K univerzite autobus 87.
+Platí sa mesačne vopred. Konkrétny domov a izbu prideľuje univerzita.
+Prehľad domovov: https://euba.sk/student/informacie-pre-studentov/ubytovanie
+"""
+
+[[info]]
+id = "internaty_pridelovanie"
+topic = "ubytovanie"
+title = "Internáty: kto dostane miesto"
+valid = "2026/2027"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/www_write/files/studium/Ubytovanie/2026/b-zasady_pridelovania_ubytovania_2026.pdf"
+text = """
+O izbu sa žiada elektronicky v systéme AIS. Miesto nie je zaručené a na poradí podania nezáleží,
+dôležité je stihnúť termín.
+Miesta sa prideľujú v troch skupinách: 1. študenti s preukazom ZŤP a obojstranné siroty, 2. študenti,
+ktorí majú trvalý pobyt viac ako 50 km od univerzity, 3. ostatní okrem študentov s trvalým pobytom v
+Bratislave. Študentom z Bratislavy sa teda miesto v poradovníku neprideľuje.
+V skupine rozhodujú body: za prijímaciu skúšku (pri bakalárskom štúdiu) alebo za známky, za
+vzdialenosť bydliska a za ďalšie okolnosti, napríklad sociálne štipendium.
+Polovica miest, ktoré zostanú po rezervách a prvej skupine, je pre nastupujúcich do prvých ročníkov
+bakalárskeho a inžinierskeho štúdia.
+Ubytovanie je pre denných študentov, ktorí neprekročili štandardnú dĺžku štúdia.
+Harmonogram pre rok 2027/2028 zatiaľ nie je zverejnený. Noví študenti v roku 2026 žiadali po prijatí, na
+prelome júna a júla.
+Informácie fakulty: https://fhi.euba.sk/studium/ubytovanie
+"""
+
+# --- štipendiá a školné --------------------------------------------------------------------
+
+[[info]]
+id = "stipendium_socialne"
+topic = "štipendiá a školné"
+title = "Sociálne štipendium"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/stipendia"
+text = """
+Sociálne štipendium je pre študentov, ktorí spĺňajú zákonné podmienky, najmä podľa sociálnej
+situácie. Žiada sa oň na sociálnom oddelení fakulty, kde sú aj tlačivá. Výška závisí od konkrétnej
+situácie a na stránke fakulty uvedená nie je. Existuje aj tehotenské štipendium.
+Podrobnosti: https://www.euba.sk/student/legislativa/stipendia
+"""
+
+[[info]]
+id = "stipendium_motivacne"
+topic = "štipendiá a školné"
+title = "Motivačné a ďalšie štipendiá"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/stipendia"
+text = """
+Motivačné štipendium sa dáva za výborné študijné výsledky a za úspechy vo výskume, súťažiach, umení
+alebo športe. Rozdeľuje sa spravidla v júni (hlavne končiaci študenti a súťaže) a koncom októbra
+(študijné výsledky za minulý rok). Suma, počet študentov aj potrebný priemer sa každý rok menia.
+Mimo fakulty:
+- Štátne štipendiá pre talentovaných študentov, ktorí zostanú študovať na Slovensku: až 4 000 eur na
+rok. Podmienky: https://stipendia.portalvs.sk/
+- Data science v ekonómii (bakalársky) pripravuje na nedostatkové povolanie. Kto nastúpil v roku
+2024/2025, mohol získať 16 500 eur na tri roky. Či to platí aj pre ďalšie roky, treba overiť na
+rovnakom portáli.
+- Allianz – Slovenská poisťovňa dáva podnikové štipendium vybraným študentom inžinierskych programov
+aktuárstvo a data science v ekonómii.
+"""
+
+[[info]]
+id = "skolne"
+topic = "štipendiá a školné"
+title = "Školné"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/najcastejie-otazky"
+text = """
+Denné štúdium v štandardnej dĺžke je bez školného. Školné sa platí za roky nad štandardnú dĺžku, pričom
+sa rátajú roky na danom stupni na všetkých vysokých školách spolu, za súbežné štúdium na viacerých
+školách a za externé štúdium. Sumy školného tu uvedené nie sú.
+"""
+
+# --- priebeh štúdia ------------------------------------------------------------------------
+
+[[info]]
+id = "postup_do_rocnika"
+topic = "priebeh štúdia"
+title = "Postup do vyššieho ročníka a neúspešné predmety"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/najcastejie-otazky"
+text = """
+Do ďalšieho ročníka postúpi, kto získa aspoň 60 % zapísaných kreditov. Zvyčajne sa zapisuje 60
+kreditov za rok, treba teda aspoň 36 a najviac 24 kreditov sa dá preniesť do ďalšieho roka.
+Nezvládnutý predmet sa dá zapísať ešte raz, druhýkrát ho už treba urobiť, inak sa štúdium končí.
+Kto podmienky nesplní, môže sa znovu prihlásiť, prejsť prijímacím konaním a raz požiadať o uznanie
+predmetov, ktoré už urobil. Preto fakulta pri problémoch odporúča podať si prihlášku včas, v bežnom
+termíne na prihlášky. Opakovanie ročníka v pravom zmysle neexistuje, výnimkou je posledný ročník.
+"""
+
+[[info]]
+id = "zmena_programu"
+topic = "priebeh štúdia"
+title = "Zmena študijného programu"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/najcastejie-otazky"
+text = """
+Na iný program fakulty sa dá prestúpiť iba pred začiatkom akademického roka, pri zápise. Študent musí
+mať splnené podmienky na postup do ďalšieho ročníka, podať žiadosť a schvaľuje ju prodekan pre
+vzdelávanie. Predmety, ktoré na novom programe chýbajú, treba dodatočne urobiť.
+Druhá možnosť je podať si novú prihlášku a pri zápise požiadať o uznanie urobených predmetov.
+Predmety z inej vysokej školy sa dajú uznať tiež, treba výpis známok a niekedy aj opisy predmetov.
+Predmety, za ktoré už študent získal diplom, sa neuznávajú.
+"""
+
+[[info]]
+id = "cudzie_jazyky"
+topic = "priebeh štúdia"
+levels = ["bakalársky"]
+title = "Cudzie jazyky počas bakalárskeho štúdia"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/najcastejie-otazky"
+text = """
+Prvý cudzí jazyk je na úrovni C1 a je to jazyk z prijímacej skúšky. Druhý cudzí jazyk je na úrovni B1 a
+nedá sa začať od nuly, chýbajúce vedomosti si študent musí doplniť sám.
+Podľa študijných plánov sú dva jazyky v programoch data science v ekonómii, účtovníctvo a dátová
+analytika a kontroling. Plán hospodárskej informatiky má iba jeden cudzí jazyk.
+"""
+
+[[info]]
+id = "erasmus"
+topic = "priebeh štúdia"
+title = "Erasmus a štúdium v zahraničí"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/najcastejie-otazky"
+text = """
+Študenti fakulty môžu ísť na študijný pobyt v zahraničí cez program Erasmus. Pred odchodom si s
+prodekanom pre medzinárodné vzťahy dohodnú predmety a ich uznanie a požiadajú o uvoľnenie zo štúdia. Po
+návrate donesú výpis známok a požiadajú o uznanie predmetov, najneskôr do 31. júla. Zoznam zahraničných
+škôl ani výška príspevku tu uvedené nie sú.
+"""
+
+# --- záver štúdia --------------------------------------------------------------------------
+
+[[info]]
+id = "statne_skusky"
+topic = "záver štúdia"
+title = "Štátne skúšky"
+valid = "2025/2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/statne-skusky"
+text = """
+Štúdium na oboch stupňoch sa končí štátnou skúškou, ktorá má dve časti: skúšku z odborných predmetov
+pred komisiou a obhajobu záverečnej práce. Každá časť sa hodnotí samostatne a neúspešná sa dá opakovať
+raz. Prihlásiť sa môže, kto má urobené všetky predmety a odovzdanú prácu. Riadny termín býva začiatkom
+júna, opravný koncom augusta.
+Okruhy otázok pre každý program, presné termíny a podrobnosti:
+Bakalárske štúdium: https://fhi.euba.sk/studium/bakalarske-studium/statne-skusky
+Inžinierske štúdium: https://fhi.euba.sk/studium/inzinierske-studium/statne-skusky
+"""
+
+[[info]]
+id = "zaverecna_praca"
+topic = "záver štúdia"
+title = "Bakalárska a diplomová práca"
+valid = "2025/2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/studium/bakalarske-studium/zaverecne-prace"
+text = """
+Každý študent píše záverečnú prácu, na bakalárskom štúdiu bakalársku, na inžinierskom diplomovú. Tému
+si vyberie z ponuky katedier alebo si navrhne vlastnú po dohode s učiteľom. Prihlasuje sa na ňu cez
+systém AIS približne rok pred koncom štúdia. Práca prechádza kontrolou originality, zhoda s inými
+textami môže byť najviac 30 %.
+Termíny, pokyny a vzory:
+Bakalárske štúdium: https://fhi.euba.sk/studium/bakalarske-studium/zaverecne-prace
+Inžinierske štúdium: https://fhi.euba.sk/studium/inzinierske-studium/zaverecne-prace
+"""
+
+# --- prečo FHI -----------------------------------------------------------------------------
+
+[[info]]
+id = "uplatnenie"
+topic = "prečo FHI"
+title = "Zamestnanie a platy absolventov"
+valid = "2024 a 2025"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/www_write/files/letak_dod_.pdf"
+text = """
+Údaje z propagačného letáka fakulty, platia za celú fakultu, nie za jednotlivé programy.
+Podľa absolventských prieskumov univerzity (2023/2024 a 2024/2025) asi 75 % absolventov pracuje hneď po
+skončení, viac ako 90 % do 3 mesiacov a približne 98 % do pol roka. Vo svojom odbore pracuje viac ako
+90 %.
+Hrubá mesačná mzda v roku 2024: absolventi z rokov 2019 až 2024 v priemere 2 123 eur, všetci absolventi
+fakulty v priemere 2 837 eur.
+Podiel absolventov inžinierskeho štúdia, ktorí boli v roku 2024 nezamestnaní 180 a viac dní: 2,82 %.
+"""
+
+[[info]]
+id = "akreditacie_a_prax"
+topic = "prečo FHI"
+title = "Medzinárodné akreditácie, certifikáty a prax"
+valid = "2026"
+copied = 2026-12-28
+url = "https://fhi.euba.sk/www_write/files/letak_dod_.pdf"
+text = """
+Údaje z propagačného letáka a stránky fakulty.
+Univerzita má od roku 2021 medzinárodnú akreditáciu AACSB. Niektoré programy majú aj uznania
+profesijných organizácií: ACCA, AICPA & CIMA a Slovenskej spoločnosti aktuárov.
+Môžu priniesť uznanie niektorých profesijných skúšok.
+Študenti inžinierskeho programu data science v ekonómii môžu od roku 2025/2026 získať európsky
+certifikát EMOS pre oficiálnu štatistiku, ak si vyberú potrebné predmety. Dajú sa získať aj certifikáty
+SAS, IAB Univerzita a Swiss Re.
+Na 14 predmetoch učia partneri z praxe. Platenú stáž má v programe dátová analytika a kontroling.
+Študentský parlament a študenti robia podujatia ako konferencia UniPM, ples alebo Beánia.
+"""
+
+# --- dates ---------------------------------------------------------------------------------
+
+[[deadline]]
+id = "prihlasky_bc"
+topic = "prijímanie"
+levels = ["bakalársky"]
+event = "Podávanie prihlášok na bakalárske štúdium a zaplatenie poplatku"
+start = 2027-01-01
+end = 2027-04-30
+academic_year = "2027/2028"
+
+[[deadline]]
+id = "prihlasky_ing"
+topic = "prijímanie"
+levels = ["inžiniersky / magisterský"]
+event = "Podávanie prihlášok na inžinierske štúdium a zaplatenie poplatku"
+start = 2027-01-01
+end = 2027-04-30
+academic_year = "2027/2028"
+
+[[deadline]]
+id = "skuska_bc"
+topic = "prijímanie"
+levels = ["bakalársky"]
+event = "Prijímacia skúška na bakalárske štúdium (rozhodnutia o prijatí bývajú koncom júna)"
+start = 2027-06-14
+end = 2027-06-18
+academic_year = "2027/2028"
+
+[[deadline]]
+id = "vyber_ing"
+topic = "prijímanie"
+levels = ["inžiniersky / magisterský"]
+event = "Koniec prijímacieho konania na inžinierske štúdium, dovtedy treba doručiť výpis výsledkov"
+start = 2027-05-31
+end = 2027-05-31
+academic_year = "2027/2028"
+
+[[deadline]]
+id = "internat_novi"
+topic = "ubytovanie"
+event = "Žiadosť o internát pre novoprijatých študentov bakalárskeho a inžinierskeho štúdia"
+start = 2026-06-22
+end = 2026-07-10
+academic_year = "2026/2027"
+
+[[deadline]]
+id = "internat_vysledky"
+topic = "ubytovanie"
+event = "Zverejnenie, kto z novoprijatých dostal internát"
+start = 2026-07-31
+end = 2026-07-31
+academic_year = "2026/2027"
+
+[[deadline]]
+id = "internat_platba"
+topic = "ubytovanie"
+event = "Prvá platba za internát, po termíne sa miesto stráca"
+start = 2026-08-05
+end = 2026-08-11
+academic_year = "2026/2027"
+
+# Where the dates of each topic come from.
+[deadline_source."prijímanie"]
+url = "https://fhi.euba.sk/uchadzaci-o-studium/prijimacie-konanie-zakladne-informacie"
+copied = 2026-12-28
+
+[deadline_source."ubytovanie"]
+url = "https://fhi.euba.sk/www_write/files/studium/Ubytovanie/2026/c-final_harmonogram__ubytovania_2026-2027.pdf"
+copied = 2026-12-28

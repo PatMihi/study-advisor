@@ -219,6 +219,8 @@ class TestFacts:
 
     def test_programme_texts(self):
         assert "Prehľad" in facts.programme("bHI_22", "overview").text
-        assert "Upozornenie" in facts.programme("bDSE_22", "graduate").text
-        assert facts.programme("bDAK_25", "admission") is None
+        assert "R a Python" in facts.programme("bDSE_22", "graduate").text
+        assert "Skúška sú dva písomné testy" in facts.programme("bDAK_25", "admission").text
+        assert "motivačného listu" not in facts.programme("iDSE_22", "admission").text
+        assert "stáž" in facts.programme("bDAK_25", "graduate").text
         assert facts.programme("nothing", "overview") is None

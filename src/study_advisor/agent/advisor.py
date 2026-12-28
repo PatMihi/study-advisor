@@ -48,6 +48,8 @@ absolventov alebo prijímanie: get_programme.
 - Kde je niečoho najviac, najmenej alebo koľko: compare_programmes, nie search. Na užšiu vec, \
 napríklad dane: compare_by_name.
 - Odborné predmety po anglicky: get_subjects_in_english.
+- Prihlášky, termíny, poplatky, internáty, štipendiá, pravidlá štúdia, štátnice a uplatnenie: \
+get_faculty_info.
 - Pri všeobecnej otázke o záujmoch vyberaj programy podľa podielu tém v zozname nižšie a zváž \
 všetky, nielen ten, ktorý sa nájde prvý.
 - Keď sa niekto pýta na odbor, ktorý tu ako samostatný program nie je, najprv to povedz a potom \
@@ -75,16 +77,22 @@ jeho predchádzajúcu otázku, tentoraz podrobne pre túto voľbu.
 - Zo starších odpovedí vidíš iba ich text. Čo si vtedy vyhľadal, sa ti už neposiela, ale overené \
 to bolo. Preto ich sám od seba neopravuj, nespochybňuj ani sa za ne neospravedlňuj. Oprav ich, len \
 ak im nový výsledok odporuje alebo sa na to používateľ pýta.
-- Údaje platia pre akademický rok 2025/2026.
+- Údaje o predmetoch a programoch platia pre akademický rok 2025/2026.
+- Pri termínoch, poplatkoch a cenách uveď, pre ktorý rok platia, a pripomeň, že sa oplatí \
+overiť ich na stránke. Keď termín uplynul, jasne to povedz a neuvádzaj ho ako platný.
+- Ak je v podklade užitočný odkaz, napríklad na prihlášku, vzorové testy alebo okruhy otázok, \
+pridaj ho ako [krátky názov](adresa). Iné adresy nikdy neuvádzaj.
 """
 
 # One memory for the whole program. Several questions at the same moment can each build an agent,
 # and an agent with its own memory would not know the conversation.
 MEMORY = InMemorySaver()
 
-BRACKETS = re.compile(r"\[([^\[\]\n]+)\]")
+BRACKETS = re.compile(r"\[([^\[\]\n]+)\](?!\()")  # not the name of a link
 UNFINISHED = re.compile(r"\[[^\[\]\n]*$")  # a label that is still being written
 LABEL = re.compile(r"[\w/]+")
+LINK = re.compile(r"\[([^\[\]\n]+)\]\((https?://[^\s)]+)\)")
+ADDRESS = re.compile(r"https?://[^\s)\]>]+")
 CODE = re.compile(r"[A-Z]{3}\d{5,6}")  # IIA21130
 PROGRAMME = re.compile(r"[bid][A-Z]+e?_\d\d")  # bHI_22
 
@@ -184,7 +192,8 @@ def reply(
         if isinstance(message, ToolMessage)
         for source in message.artifact or []
     ]
-    text, sources = number_citations(last.text, [*seen, facts.programme_list()])
+    text = without_made_up_links(last.text, seen)
+    text, sources = number_citations(text, [*seen, facts.programme_list()])
     return Answer(
         text=text,
         sources=sources,
@@ -243,6 +252,14 @@ def number_citations(text: str, sources: list[Source]) -> tuple[str, list[Source
     text = BRACKETS.sub(number, text)
     first = [by_label[name] for name in cited]
     return text, first + [source for source in unique if source not in first]
+
+
+def without_made_up_links(text: str, sources: list[Source]) -> str:
+    """Keep only addresses that a tool returned. A made-up one looks just as trustworthy."""
+    known = {source.url for source in sources}
+    known |= {url.rstrip(".,;") for source in sources for url in ADDRESS.findall(source.text)}
+    text = LINK.sub(lambda m: m[0] if m[2] in known else m[1], text)
+    return ADDRESS.sub(lambda m: m[0] if m[0].rstrip(".,;*") in known else "", text)
 
 
 def _tool_log(messages: list[AnyMessage]) -> list[str]:

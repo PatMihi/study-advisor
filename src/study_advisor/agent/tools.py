@@ -11,6 +11,7 @@ from typing import Literal
 from langchain_core.tools import tool
 
 from study_advisor.agent import facts
+from study_advisor.models import InfoTopic
 from study_advisor.rag import with_langchain
 from study_advisor.rag.prompt import Source
 
@@ -149,6 +150,24 @@ def get_failure_rates(programme_code: str | None = None, level: Level | None = N
     return _result(facts.failure_rates(programme_code, level), "Výsledky pre tento program nie sú.")
 
 
+@tool(response_format="content_and_artifact", parse_docstring=True)
+def get_faculty_info(topic: InfoTopic, level: Level | None = None) -> Result:
+    """Everything around studying that is not about subjects: dates, fees, rules, links.
+
+    Args:
+        topic: "prijímanie" is applications, dates, the entrance exam, fees and numbers of places,
+            "ubytovanie" dormitories: prices, who gets a place and when to ask,
+            "štipendiá a školné" scholarships and tuition,
+            "priebeh štúdia" credits needed for the next year, failed subjects, changing the
+            programme, recognition of subjects, languages, Erasmus,
+            "záver štúdia" state exams and theses,
+            "prečo FHI" jobs and salaries of graduates, accreditations, certificates, internships,
+            "profil absolventa" only some programmes; use get_programme instead.
+        level: Only what concerns this level of study. Leave out for both.
+    """
+    return _result(facts.faculty_info(topic, level), "K tejto téme tu nič nie je.")
+
+
 TOOLS = [
     search,
     get_subject,
@@ -157,4 +176,5 @@ TOOLS = [
     compare_by_name,
     get_subjects_in_english,
     get_failure_rates,
+    get_faculty_info,
 ]

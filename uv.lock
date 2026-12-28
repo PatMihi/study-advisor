@@ -1812,6 +1812,7 @@ dependencies = [
     { name = "pypdf" },
     { name = "qdrant-client" },
     { name = "streamlit" },
+    { name = "tzdata" },
 ]
 
 [package.dev-dependencies]
@@ -1837,6 +1838,7 @@ requires-dist = [
     { name = "pypdf", specifier = ">=7.4.2" },
     { name = "qdrant-client", specifier = ">=1.15.1" },
     { name = "streamlit", specifier = ">=1.69.0" },
+    { name = "tzdata", specifier = ">=2026.6" },
 ]
 
 [package.metadata.requires-dev]

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from study_advisor import config
 from study_advisor.enrich import tags
-from study_advisor.ingest import catalogue, db, pdf_text, plans, profiles, report, sheets
+from study_advisor.ingest import catalogue, db, faculty, pdf_text, plans, profiles, report, sheets
 
 
 def collect(folder: Path) -> tuple[db.Dataset, list[str]]:
@@ -48,6 +48,9 @@ def collect(folder: Path) -> tuple[db.Dataset, list[str]]:
         problems += [f"{code}: plan line '{label}' needs a decision" for label in undecided]
         problems += plans.check_plan(plan, offered)
         data.plans.append(plan)
+
+    data.info, data.deadlines = faculty.load(config.FACULTY_INFO)
+    problems += faculty.check(data.info, data.deadlines, data.programmes)
 
     data.topics = tags.load()
     if missing := [s.code for s in subjects if tags.outdated(s.model_dump(), data.topics)]:

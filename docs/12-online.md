@@ -22,7 +22,7 @@ This is the usual way: **code in git, data in separate storage, keys in the sett
 - On AWS the storage would be S3, but the idea is the same.
 
 The server has no Docker. The Qdrant library reads the vectors from files itself, which is enough for
-391 texts. For 50 test questions it found the same texts in the same order as Qdrant in Docker.
+388 texts. For 50 test questions it found the same texts in the same order as Qdrant in Docker.
 
 **Before making the repository public, delete the release `data`.** Otherwise the data becomes public
 too. `publish` refuses to run when the repository is not private.

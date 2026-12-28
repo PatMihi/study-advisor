@@ -15,7 +15,7 @@ flowchart TB
     subgraph answer["Answering: every question"]
         visitor(["Applicant"]) --> web["app/<br/>Streamlit page"]
         web --> agent["agent/advisor.py<br/>LangChain agent"]
-        agent <--> tools["agent/tools.py<br/>7 tools"]
+        agent <--> tools["agent/tools.py<br/>8 tools"]
     end
     agent <--> claude{{"Claude Haiku 5.5<br/>Anthropic"}}
 
@@ -24,7 +24,7 @@ flowchart TB
         qdrant[("Qdrant<br/>search by meaning")]
     end
     web -- "tables" --> sqlite
-    tools -- "6 tools" --> sqlite
+    tools -- "7 tools" --> sqlite
     tools -- "search" --> qdrant
 
     subgraph prepare["Preparing: when the data changes"]
@@ -89,7 +89,7 @@ sequenceDiagram
 ```
 
 Claude **cannot reach our database**. It only writes which tool it wants, and our program runs it.
-This makes the app safe and testable: the model can do nothing except call these seven functions.
+This makes the app safe and testable: the model can do nothing except call these eight functions.
 
 ## 3. The agent
 
@@ -119,8 +119,9 @@ flowchart LR
 | `compare_by_name` | Where are the most databases? | SQLite |
 | `get_subjects_in_english` | What is taught in English? | SQLite |
 | `get_failure_rates` | Where do students fail most? | SQLite |
+| `get_faculty_info` | When do I apply, what does a dormitory cost? | SQLite |
 
-Six tools of seven are ordinary SQL. RAG is only `search`: find similar texts, give them to the model.
+Seven tools of eight are ordinary SQL. RAG is only `search`: find similar texts, give them to the model.
 
 ## 4. How the data gets in
 
@@ -131,12 +132,13 @@ flowchart LR
     plans["Study plans<br/>PDF"] --> clean
     profiles["Programme descriptions<br/>PDF"] --> clean
     toml["study_plans.toml<br/>our decisions"] --> clean
+    info["faculty_info.toml<br/>admission, dates, dormitories"] --> clean
     clean["build<br/>clean and check"] --> db[("SQLite")]
     clean --> report["data-report.md<br/>problems to look at"]
     db --> tag["tag<br/>Jev scores 8 topics"]
     tag --> topics["subject_topics.json"]
     topics --> clean
-    db --> docs["rag/documents.py<br/>391 texts"]
+    db --> docs["rag/documents.py<br/>388 texts"]
     docs --> embed["index<br/>OpenAI embeddings"]
     embed --> qdrant[("Qdrant")]
 ```
@@ -148,7 +150,7 @@ texts are scored and embedded, so nothing is paid for twice.
 
 ```mermaid
 flowchart LR
-    questions["85 questions<br/>evals/questions.toml"] --> advisor["The real advisor"]
+    questions["99 questions<br/>evals/questions.toml"] --> advisor["The real advisor"]
     advisor --> judge["Judge: Jev"]
     judge -- "not sure" --> sonnet["Claude Sonnet 5.6"]
     judge --> result["evals/results/<br/>compared with the last run"]
