@@ -9,12 +9,16 @@ import sqlite3
 import unicodedata
 from collections.abc import Sequence
 from contextlib import closing
+from dataclasses import replace
+from datetime import date, datetime
 from difflib import get_close_matches
 from functools import lru_cache
 from textwrap import shorten
+from zoneinfo import ZoneInfo
 
 from study_advisor import config
 from study_advisor.enrich.tags import IMPORTANT, MAIN
+from study_advisor.ingest.faculty import REPLACES
 from study_advisor.rag import documents
 from study_advisor.rag.prompt import Source
 
@@ -114,10 +118,97 @@ def programme(code: str, part: str) -> Source | None:
                 row, part, "Predmety", [*lines, ", ".join(n["name"] for n in names)]
             )
     if not row[part]:
-        return None
+        return _newer_text(row, part)
     note = row["profile_note"] if part == "graduate" else None
     lines = [f"Upozornenie: {note}"] if note else []
     return _programme_source(row, part, documents.SECTIONS[part], [*lines, row[part]])
+
+
+def today() -> date:
+    """In Slovakia: the online server runs in another time zone."""
+    return datetime.now(ZoneInfo("Europe/Bratislava")).date()
+
+
+def _day(iso: str) -> str:
+    day = date.fromisoformat(iso)
+    return f"{day.day}. {day.month}. {day.year}"
+
+
+def _deadline(row: sqlite3.Row, now: date) -> str:
+    """Compares with today here, because models make mistakes when they count days."""
+    start, end = date.fromisoformat(row["start"]), date.fromisoformat(row["end"])
+    when = _day(row["start"]) + (f" až {_day(row['end'])}" if end != start else "")
+    if now > end:
+        status = "UŽ UPLYNULO, termín pre ďalší rok zatiaľ nie je známy"
+    elif now < start:
+        status = f"ešte len bude, dní do začiatku: {(start - now).days}"
+    else:
+        status = f"práve prebieha, dní do konca: {(end - now).days}"
+    return f"- {row['event']}: {when} (akademický rok {row['academic_year']}; {status})"
+
+
+def _info_rows(
+    db: sqlite3.Connection, table: str, topic: str, level: str | None, code: str | None = None
+) -> list[sqlite3.Row]:
+    """Rows of a topic. Those for another level or another programme are left out."""
+    rows = db.execute(f"SELECT * FROM {table} WHERE topic = ? ORDER BY rowid", (topic,)).fetchall()
+
+    def fits(row: sqlite3.Row, column: str, wanted: str | None) -> bool:
+        values = json.loads(row[column])
+        return not values or not wanted or wanted in values
+
+    return [
+        row
+        for row in rows
+        if fits(row, "levels", level) and (table == "deadline" or fits(row, "programmes", code))
+    ]
+
+
+def _deadline_lines(rows: list[sqlite3.Row]) -> list[str]:
+    now = today()
+    return [f"Termíny (dnes je {_day(now.isoformat())}):", *[_deadline(row, now) for row in rows]]
+
+
+def _newer_text(programme: sqlite3.Row, part: str) -> Source | None:
+    """Admission or graduates of a programme from the faculty's newer documents."""
+    with _connect() as db:
+        level, code = programme["level"], programme["code"]
+        texts = _info_rows(db, "info", REPLACES[part], level, code)
+        if part == "graduate":
+            texts = [row for row in texts if json.loads(row["programmes"])]
+        deadlines = _info_rows(db, "deadline", REPLACES[part], level)
+    if not texts or level not in LEVELS.values():
+        return None
+    lines = [documents.info_text(row) for row in texts]
+    if deadlines:
+        lines += _deadline_lines(deadlines)
+    source = _programme_source(programme, part, documents.SECTIONS[part], lines)
+    main = next((row for row in texts if json.loads(row["levels"])), texts[0])
+    return replace(source, url=main["url"])
+
+
+def faculty_info(topic: str, level: str | None = None) -> list[Source]:
+    """All texts about a topic and its dates. There are few, so nothing has to be searched."""
+    level = LEVELS[level] if level else None
+    with _connect() as db:
+        texts = _info_rows(db, "info", topic, level)
+        deadlines = _info_rows(db, "deadline", topic, level)
+    sources = [
+        _source(f"info/{r['id']}", r["title"], r["id"], r["url"], [documents.info_text(r)])
+        for r in texts
+    ]
+    if deadlines:
+        id = f"terminy_{plain(topic)}"
+        sources.append(
+            _source(
+                f"info/{id}",
+                f"Termíny: {topic}",
+                id,
+                deadlines[0]["url"],
+                _deadline_lines(deadlines),
+            )
+        )
+    return sources
 
 
 def _described_options(db: sqlite3.Connection, programme_code: str) -> list[str]:

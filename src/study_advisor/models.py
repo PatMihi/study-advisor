@@ -1,5 +1,6 @@
 """The clean data types that every later step relies on."""
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -92,3 +93,40 @@ class StudyPlan(Record):
     total_credits: int
     semester_credits: dict[int, int]
     slots: tuple[PlanSlot, ...]
+
+
+InfoTopic = Literal[
+    "prijímanie",
+    "profil absolventa",
+    "ubytovanie",
+    "štipendiá a školné",
+    "priebeh štúdia",
+    "záver štúdia",
+    "prečo FHI",
+]
+
+
+class Info(Record):
+    """A short text about the faculty, for example how to get a place in a dormitory."""
+
+    id: str
+    topic: InfoTopic
+    title: str
+    text: str
+    url: str
+    valid: str  # the year the source is about
+    copied: date
+    levels: tuple[str, ...] = ()  # empty = all
+    programmes: tuple[str, ...] = ()  # empty = all
+
+
+class Deadline(Record):
+    id: str
+    topic: InfoTopic
+    event: str
+    start: date
+    end: date
+    academic_year: str
+    url: str
+    copied: date
+    levels: tuple[str, ...] = ()

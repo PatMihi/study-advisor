@@ -7,8 +7,9 @@ from study_advisor.app import chat, comparison, programmes
 
 ABOUT = """\
 Neoficiálny projekt, nie stránka univerzity. Údaje sú z verejných stránok
-[programy.euba.sk](https://programy.euba.sk) a [fhi.euba.sk](https://fhi.euba.sk) pre akademický rok
-2025/2026. Poradca je umelá inteligencia a môže sa mýliť. Dôležité veci si over na fakulte.
+[programy.euba.sk](https://programy.euba.sk), [fhi.euba.sk](https://fhi.euba.sk) a
+[euba.sk](https://euba.sk). Predmety a programy sú z akademického roka 2025/2026.
+Poradca je umelá inteligencia a môže sa mýliť. Dôležité veci si over na fakulte.
 """
 
 

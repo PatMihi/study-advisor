@@ -150,7 +150,7 @@ def topic_shares(db: sqlite3.Connection, programme_code: str, total: int) -> str
 def load_documents(db_path: Path) -> list[Document]:
     with closing(sqlite3.connect(db_path)) as db:
         db.row_factory = sqlite3.Row
-        return _subjects(db) + _programmes(db) + _overviews(db)
+        return _subjects(db) + _programmes(db) + _overviews(db) + _info(db)
 
 
 def _subjects(db: sqlite3.Connection) -> list[Document]:
@@ -200,6 +200,30 @@ def _programmes(db: sqlite3.Connection) -> list[Document]:
                     )
                 )
     return documents
+
+
+def info_text(row: sqlite3.Row) -> str:
+    return f"{row['title']} (platí: {row['valid']}, zistené {row['copied']}):\n{row['text']}"
+
+
+def _info(db: sqlite3.Connection) -> list[Document]:
+    """Texts about the faculty are short and make sense alone, so each is one document."""
+    levels = [row["level"] for row in db.execute("SELECT DISTINCT level FROM programme")]
+    return [
+        Document(
+            id=f"info/{row['id']}",
+            text=info_text(row),
+            metadata={
+                "type": "info",
+                "title": row["title"],
+                "code": row["id"],
+                "programmes": json.loads(row["programmes"]),
+                "levels": json.loads(row["levels"]) or sorted(levels),
+                "url": row["url"],
+            },
+        )
+        for row in db.execute("SELECT * FROM info ORDER BY id")
+    ]
 
 
 def _overviews(db: sqlite3.Connection) -> list[Document]:

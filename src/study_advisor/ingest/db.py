@@ -6,8 +6,11 @@ from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from study_advisor.ingest import faculty
 from study_advisor.models import (
+    Deadline,
     GradeStats,
+    Info,
     Offering,
     Prerequisite,
     Profile,
@@ -21,7 +24,7 @@ CREATE TABLE programme (
     code TEXT PRIMARY KEY, name TEXT NOT NULL, level TEXT NOT NULL, form TEXT NOT NULL,
     academic_year TEXT NOT NULL, url TEXT NOT NULL,
     plan_credits INTEGER,                        -- NULL when there is no official study plan
-    graduate TEXT, admission TEXT,               -- NULL when there is no description
+    graduate TEXT, admission TEXT,               -- NULL when there is none, or info is newer
     profile_note TEXT                            -- warning about an outdated description
 );
 CREATE TABLE subject (
@@ -72,6 +75,16 @@ CREATE TABLE prerequisite (
     subject_code TEXT NOT NULL REFERENCES subject, requires TEXT NOT NULL,
     PRIMARY KEY (subject_code, requires)
 );
+CREATE TABLE info (                              -- short texts about the faculty
+    id TEXT PRIMARY KEY, topic TEXT NOT NULL, title TEXT NOT NULL, text TEXT NOT NULL,
+    url TEXT NOT NULL, valid TEXT NOT NULL, copied TEXT NOT NULL,
+    levels TEXT NOT NULL, programmes TEXT NOT NULL   -- JSON lists, [] = all
+);
+CREATE TABLE deadline (
+    id TEXT PRIMARY KEY, topic TEXT NOT NULL, event TEXT NOT NULL,
+    start TEXT NOT NULL, end TEXT NOT NULL,      -- 2027-04-30, both days included
+    academic_year TEXT NOT NULL, url TEXT NOT NULL, copied TEXT NOT NULL, levels TEXT NOT NULL
+);
 """
 
 
@@ -87,6 +100,8 @@ class Dataset:
     plans: list[StudyPlan] = field(default_factory=list)
     languages: dict[str, str] = field(default_factory=dict)
     topics: dict[str, dict] = field(default_factory=dict)
+    info: list[Info] = field(default_factory=list)
+    deadlines: list[Deadline] = field(default_factory=list)
 
 
 def _insert(db: sqlite3.Connection, table: str, rows: list[dict]) -> None:
@@ -94,6 +109,13 @@ def _insert(db: sqlite3.Connection, table: str, rows: list[dict]) -> None:
         columns = ", ".join(rows[0])
         values = ", ".join(f":{name}" for name in rows[0])
         db.executemany(f"INSERT INTO {table} ({columns}) VALUES ({values})", rows)
+
+
+def _with_json(record: Info | Deadline) -> dict:
+    row = record.model_dump(mode="json")
+    return {
+        k: json.dumps(v, ensure_ascii=False) if isinstance(v, list) else v for k, v in row.items()
+    }
 
 
 def build(data: Dataset, path: Path) -> None:
@@ -109,14 +131,19 @@ def build(data: Dataset, path: Path) -> None:
         programmes = []
         for programme in data.programmes:
             plan, profile = plans.get(programme.code), profiles.get(programme.code)
+            texts = {
+                part: getattr(profile, part)
+                if profile and not faculty.replaced(part, programme, data.info)
+                else None
+                for part in faculty.REPLACES
+            }
             programmes.append(
                 programme.model_dump()
                 | {
                     "plan_credits": plan.total_credits if plan else None,
-                    "graduate": profile.graduate if profile else None,
-                    "admission": profile.admission if profile else None,
-                    "profile_note": (profile.note or None) if profile else None,
+                    "profile_note": (profile.note or None) if texts["graduate"] else None,
                 }
+                | texts
             )
         _insert(db, "programme", programmes)
         _insert(
@@ -161,4 +188,6 @@ def build(data: Dataset, path: Path) -> None:
             [g.model_dump() | {"shares": json.dumps(g.shares)} for g in data.grades],
         )
         _insert(db, "prerequisite", [p.model_dump() for p in data.prerequisites])
+        _insert(db, "info", [_with_json(item) for item in data.info])
+        _insert(db, "deadline", [_with_json(item) for item in data.deadlines])
     fresh.replace(path)  # the old database stays in place if anything above fails

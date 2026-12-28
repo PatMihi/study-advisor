@@ -2,7 +2,8 @@
 
 *27 December 2026. Continues the [technical plan](02-technical-plan.md), whose seven phases are done.
 How the app works now: [How the app works](09-architecture.md). Phase 8 is done, see [Automatic checks](11-automatic-checks.md);
-phase 9 is prepared, see [The online version](12-online.md).*
+phase 9 is online, see [The online version](12-online.md); phase 10 is done, see
+[Admission, dates, dormitories](13-faculty-information.md).*
 
 | Phase | Result | What you learn | Cost |
 |---|---|---|---|
@@ -33,6 +34,9 @@ The data goes there through a private release on GitHub, vectors are read from f
 and a daily limit protects the credit. Details and steps: [The online version](12-online.md).
 
 ## Phase 10: questions and deadlines
+
+*Done, with one change: the texts are few, so the advisor mostly reads a whole topic instead of
+searching. See [Admission, dates, dormitories](13-faculty-information.md).*
 
 **Q&A.** Each question with its answer becomes one document. It is short and makes sense alone, so it
 needs no chunking. The visitor's question is similar to the written one, which suits search well.

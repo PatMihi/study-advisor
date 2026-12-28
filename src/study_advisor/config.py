@@ -9,6 +9,7 @@ DB_PATH = DATA / "advisor.sqlite"
 VECTORS = DATA / "vectors"  # a copy of Qdrant in files, only on the server
 REPORT_PATH = DATA / "data-report.md"
 PLAN_DECISIONS = ROOT / "curated" / "study_plans.toml"
+FACULTY_INFO = ROOT / "curated" / "faculty_info.toml"
 TOPIC_SCORES = ROOT / "curated" / "subject_topics.json"  # written by a model
 PERSON_SCORES = ROOT / "evals" / "topic_scores.csv"  # 30 subjects scored by hand
 

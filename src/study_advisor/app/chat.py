@@ -20,6 +20,7 @@ EXAMPLES = [
     "Bavia ma čísla a dáta. Aké smery sa tu dajú študovať?",
     "Na ktorom bakalárskom programe je najmenej matematiky?",
     "Budem sa tu učiť o umelej inteligencii?",
+    "Dokedy si mám podať prihlášku a ako vyzerajú prijímačky?",
     "Aký je rozdiel medzi zameraniami data science na inžinierskom stupni?",
 ]
 STEPS = {  # what the visitor sees while the agent works
@@ -30,6 +31,7 @@ STEPS = {  # what the visitor sees while the agent works
     "compare_by_name": "Porovnávam programy podľa predmetov",
     "get_subjects_in_english": "Hľadám predmety v angličtine",
     "get_failure_rates": "Pozerám výsledky študentov",
+    "get_faculty_info": "Čítam informácie fakulty",
 }
 
 
