@@ -16,6 +16,16 @@ from study_advisor.rag.prompt import Answer
 MAX_QUESTIONS = 30  # in one conversation; a limit on what one visitor can cost
 MAX_CHARACTERS = 500
 
+# Only shown on the page. The model does not get it, so it costs nothing.
+GREETING = (
+    "Ahoj! Som tvoj študijný poradca 😊 Pýtaj sa ma na programy a predmety na FHI, prijímačky, "
+    "internáty alebo štátnice."
+)
+HINT = " Ak nevieš, kde začať, vyber si jednu z otázok nižšie."  # while they are shown
+NOTICE = (
+    "Neoficiálny projekt. Poradca je umelá inteligencia a môže sa mýliť, dôležité veci si over na "
+    "fakulte. Otázky spracúvajú služby Anthropic a OpenAI, preto nepíš osobné údaje."
+)
 EXAMPLES = [
     "Bavia ma čísla a dáta. Aké smery sa tu dajú študovať?",
     "Na ktorom bakalárskom programe je najmenej matematiky?",
@@ -87,11 +97,7 @@ def show() -> None:
         _start()
     messages = st.session_state.messages
     st.title("Študijný poradca FHI")
-    st.write("Pýtaj sa na štúdium na Fakulte hospodárskej informatiky EUBA.")
-    st.caption(
-        "Odpovedá umelá inteligencia a môže sa mýliť. Otázky sa posielajú službám Anthropic "
-        "a OpenAI, preto nepíš osobné údaje."
-    )
+    greeting = st.empty()
 
     question = None
     examples = st.empty()  # a place that can be cleared once a question is asked
@@ -111,9 +117,14 @@ def show() -> None:
     closed = budget.spent() >= online.settings().daily_limit
     if closed:
         st.info("Poradca dnes odpovedal na veľa otázok a oddychuje. Vráť sa zajtra.")
-    question = question or st.chat_input(
-        "Napíš otázku", max_chars=MAX_CHARACTERS, disabled=closed or asked >= MAX_QUESTIONS
-    )
+    with st.bottom:  # stays in place while the conversation scrolls
+        typed = st.chat_input(
+            "Napíš otázku", max_chars=MAX_CHARACTERS, disabled=closed or asked >= MAX_QUESTIONS
+        )
+        st.caption(NOTICE)
+    question = question or typed
+    with greeting.container():
+        _show("assistant", GREETING if messages or question else GREETING + HINT, [])
     if question and not closed:
         examples.empty()
         messages.append(("user", question, []))
