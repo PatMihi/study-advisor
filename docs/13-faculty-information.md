@@ -42,7 +42,8 @@ flowchart LR
 Around November, when the faculty publishes the new rules, and in spring for dormitories:
 
 1. Save the new page or document to `data/inbox/`.
-2. Change `curated/faculty_info.toml`, also `valid` and `copied`.
+2. Change `curated/faculty_info.toml`, also `valid` and `copied`, and the dates in the side menu
+   (`ABOUT` in `app/main.py`).
 3. Run `build`, `index` and the evaluation of `info` questions (`--only info`), then `publish`.
 
 If nobody does it, the advisor says that the dates have passed. It does not present them as valid.

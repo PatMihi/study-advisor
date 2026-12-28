@@ -42,7 +42,7 @@ def test_whole_app_starts():
     app = AppTest.from_file(str(config.ROOT / "streamlit_app.py"), default_timeout=30)
     app.run()
     assert not app.exception
-    assert "Neoficiálny" in app.sidebar.caption[0].value
+    assert "neoficiálny" in app.sidebar.caption[0].value
 
 
 def test_conversation_and_new_start(answers):
@@ -50,12 +50,12 @@ def test_conversation_and_new_start(answers):
     app.chat_input[0].set_value("Je tu etika?").run()
     assert not app.exception
     shown = [m.markdown[0].value for m in app.chat_message]
-    assert shown == ["Je tu etika?", "Odpoveď na: Je tu etika? [1]"]
+    assert shown == [chat.GREETING, "Je tu etika?", "Odpoveď na: Je tu etika? [1]"]
     assert app.expander[0].label == "Zdroje (1)"  # only the source that the answer cites
 
     first_thread = app.session_state.thread
     next(b for b in app.button if b.label == "Nový rozhovor").click().run()
-    assert not app.chat_message
+    assert len(app.chat_message) == 1  # only the greeting
     assert app.session_state.thread != first_thread
 
 
@@ -64,13 +64,13 @@ def test_daily_limit_closes_the_chat(answers):
     app = page("chat")
     assert app.chat_input[0].disabled
     app.button[0].click().run()  # an example question must not get around the limit
-    assert not app.chat_message
+    assert len(app.chat_message) == 1  # only the greeting
 
 
 def test_example_question_is_asked(answers):
     app = page("chat")
     app.button[0].click().run()
-    assert app.chat_message[0].markdown[0].value == chat.EXAMPLES[0]
+    assert app.chat_message[1].markdown[0].value == chat.EXAMPLES[0]
 
 
 def test_failure_is_explained_and_the_page_stays_usable(monkeypatch):
