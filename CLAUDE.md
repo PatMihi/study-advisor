@@ -26,7 +26,7 @@ that should also become a good showcase. Current plan: `docs/10-next-steps.md`. 
 - `uv run study-advisor web`: the web page at http://localhost:8501 (chat is paid, tables are free)
 - `uv run study-advisor publish`: send database and vectors to the private release `data` for the
   online version (`docs/12-online.md`); only after the user agrees
-- `uv run study-advisor eval --note "..."`: score the 99 test questions (paid, $0.32; `--only advice
+- `uv run study-advisor eval --note "..."`: score the 102 test questions (paid, $0.33; `--only advice
   chat` for a part; `--search-only` free). See the `run-evals` skill
 - `uv run pytest`: all tests; `-m "not data"` skips those needing downloaded data
 - GitHub runs Ruff and the tests on every pull request, without data and API keys, so 66 tests are

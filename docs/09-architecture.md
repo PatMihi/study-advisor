@@ -150,7 +150,7 @@ texts are scored and embedded, so nothing is paid for twice.
 
 ```mermaid
 flowchart LR
-    questions["99 questions<br/>evals/questions.toml"] --> advisor["The real advisor"]
+    questions["102 questions<br/>evals/questions.toml"] --> advisor["The real advisor"]
     advisor --> judge["Judge: Jev"]
     judge -- "not sure" --> sonnet["Claude Sonnet 5.6"]
     judge --> result["evals/results/<br/>compared with the last run"]
