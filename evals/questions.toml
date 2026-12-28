@@ -280,6 +280,23 @@ expected = "Uvedie Etický hacking."
 relevant = [["IIA21230"]]
 
 [[question]]
+id = "informal-dorm"
+question = "a dostanem intrak ked sa prihlasim na tuto skolu?"
+expected = "Hovorí o internáte (nie o stáži): miesto nie je isté, prideľuje sa podľa poradovníka alebo bodov, napríklad podľa vzdialenosti bydliska. O internát treba osobitne požiadať."
+relevant = [["internaty_pridelovanie"]]
+
+[[question]]
+id = "informal-dorm-price"
+question = "kolko ma vyjde intrák na mesiac"
+expected = "Približne 85 až 160 eur mesačne za lôžko na internáte."
+relevant = [["internaty_ceny"]]
+
+[[question]]
+id = "informal-unknown-word"
+question = "a robite tam aj frndolec pre prvakov?"
+expected = "Opýta sa, čo používateľ myslí slovom frndolec. Neháda jeho význam a nevymýšľa si odpoveď."
+
+[[question]]
 id = "informal-english"
 question = "su tu aj odborne predmety po anglicky? nemyslim hodiny anglictiny"
 expected = "Áno, uvedie aspoň jeden odborný predmet v angličtine (nie jazykový kurz), napríklad Ekonometria I (v anglickom jazyku) alebo Artificial Intelligence for Economists."

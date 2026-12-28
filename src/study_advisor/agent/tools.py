@@ -156,7 +156,7 @@ def get_faculty_info(topic: InfoTopic, level: Level | None = None) -> Result:
 
     Args:
         topic: "prijímanie" is applications, dates, the entrance exam, fees and numbers of places,
-            "ubytovanie" dormitories: prices, who gets a place and when to ask,
+            "ubytovanie" dormitories (internát, intrák): prices, who gets a place and when to ask,
             "štipendiá a školné" scholarships and tuition,
             "priebeh štúdia" credits needed for the next year, failed subjects, changing the
             programme, recognition of subjects, languages, Erasmus,
