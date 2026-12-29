@@ -41,9 +41,8 @@ The agent stayed the same. Only `advisor.reply` learned to report progress while
 
 ## Decisions
 
-- **Private.** `uv run study-advisor web` opens it only on this computer. The
-  [online version](12-online.md) is for invited people, with a daily limit, because each answer costs
-  money.
+- **Local or online.** `uv run study-advisor web` opens it only on this computer. The
+  [online version](12-online.md) has a daily limit, because each answer costs money.
 - **The visitor is told** that it is an unofficial project, that the answers come from artificial
   intelligence, and that questions go to Anthropic and OpenAI, so no personal data should be written.
 - **Errors** show a short message. The reason is in the terminal.

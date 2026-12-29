@@ -27,10 +27,10 @@ GitHub starts a clean computer for each pull request, installs the project and r
 ## Phase 9: online for invited people
 
 [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud) is free and
-takes the app from our private repository. One app can be private, for people invited by e-mail. It
-sleeps after 12 hours without visitors and runs in the United States.
+takes the app from our repository. The app can be open to everyone or only to people invited by e-mail.
+It sleeps after 12 hours without visitors and runs in the United States.
 
-The data goes there through a private release on GitHub, vectors are read from files instead of Docker,
+The data goes there through a separate private repository, vectors are read from files instead of Docker,
 and a daily limit protects the credit. Details and steps: [The online version](12-online.md).
 
 ## Phase 10: questions and deadlines

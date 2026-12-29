@@ -1,9 +1,9 @@
 """The online version: how its data gets to the server.
 
-The data is not in the repository. `study-advisor publish` packs the database and the vectors into
-one file and attaches it to a release of our private repository on GitHub. The server downloads it
-when it starts, with a token that can only read. On this computer there is no token, so nothing is
-downloaded and nothing here can be overwritten.
+The code is public, the data is not. `study-advisor publish` packs the database and the vectors
+into one file and attaches it to a release of a second, private repository on GitHub. The server
+downloads it when it starts, with a token that can only read that repository. On this computer
+there is no token, so nothing is downloaded and nothing here can be overwritten.
 """
 
 import shutil
@@ -32,7 +32,7 @@ class Online(BaseSettings):
     )
 
     data_token: SecretStr | None = None  # set only on the server
-    data_repository: str = "PatMihi/study-advisor"
+    data_repository: str = "PatMihi/study-advisor-data"  # private, holds only the data
     daily_limit: float = 0.30  # dollars for answers on the web page, all visitors together
 
 
