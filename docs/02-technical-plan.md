@@ -162,7 +162,7 @@ Phase 1 needs no API keys and costs nothing.
 ## 10. Repository and way of working
 
 - **One repository** for the whole project, in this folder.
-- **Private at first.** Make it public when it is ready to show, after the checks in section 3 of the assessment.
+- **Private at first, public since the end of December 2026.** The data stays in a private repository, see [The online version](12-online.md).
 - **One branch and pull request per piece of work.** Claude commits and pushes, you review and merge. `main` always works.
 - **Never committed:** `.env`, downloaded data, the database.
 - **Side questions** go to a side chat (`Ctrl+;` or `/btw`), so this conversation stays on the project.

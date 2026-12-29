@@ -27,9 +27,8 @@ A clean computer is the point. It shows whether the project works for somebody e
 
 Nothing. There are two separate things:
 
-- **The computer.** GitHub gives a private repository $12 of computing a month, which is about 2,000
-  minutes. One run takes a minute or two. Without a payment card on the account, GitHub stops at the
-  limit instead of charging.
+- **The computer.** GitHub runs the checks of public repositories for free. One run takes a minute or
+  two.
 - **The models.** The tests do not call any. A made-up model with prepared answers stands in, and there
   are no API keys on GitHub, so a mistake cannot cost anything either.
 
@@ -41,7 +40,8 @@ Downloaded data is not in the repository, so 66 tests that need it are skipped t
 Before a pull request, all 110 still have to pass on this computer. Many of the skipped ones only check
 that a test question refers to something that exists in the data.
 
-A red cross does not block merging either. On a private repository, that rule needs a paid plan.
+A red cross does not block merging either. A public repository can turn that on for free: Settings >
+Rules > Rulesets, for the branch `main`, "Require status checks to pass".
 
 ## Words in the file
 

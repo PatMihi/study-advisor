@@ -24,8 +24,8 @@ that should also become a good showcase. Current plan: `docs/10-next-steps.md`. 
 - `uv run study-advisor ask "..."`: Slovak answer (paid, about $0.0015); `--steps`, `--trace`
 - `uv run study-advisor chat`: the same with memory
 - `uv run study-advisor web`: the web page at http://localhost:8501 (chat is paid, tables are free)
-- `uv run study-advisor publish`: send database and vectors to the private release `data` for the
-  online version (`docs/12-online.md`); only after the user agrees
+- `uv run study-advisor publish`: send database and vectors to the private repository
+  `study-advisor-data` for the online version (`docs/12-online.md`); only after the user agrees
 - `uv run study-advisor eval --note "..."`: score the 102 test questions (paid, $0.33; `--only advice
   chat` for a part; `--search-only` free). See the `run-evals` skill
 - `uv run pytest`: all tests; `-m "not data"` skips those needing downloaded data
@@ -41,7 +41,8 @@ that should also become a good showcase. Current plan: `docs/10-next-steps.md`. 
   to too much.
 - No personal data beyond teacher names: no e-mails, staff profiles or named graduates.
 - Do not touch `/data/admin/` or login paths on the site, and do not work around blocked pages.
-- `data/` and `.env` are never committed. Delete the release `data` before the repository goes public.
+- This repository is public. `data/` and `.env` are never committed, and the data is never attached to
+  a release here: it belongs in the private repository `study-advisor-data`.
 - Judgement calls about study plans go in `curated/study_plans.toml` with a comment, not in code.
 - Admission, dates, dormitories and other faculty facts are in `curated/faculty_info.toml`, written by
   hand from public sources; update them every year (`docs/13-faculty-information.md`).

@@ -1,12 +1,13 @@
 # EUBA study advisor: feasibility assessment
 
-*22 December 2026. High-level assessment; technical design comes next.*
+*22 December 2026. High-level assessment from before the first line of code. Section 3 was updated on
+29 December 2026, when the code became public.*
 
 ## 1. Summary
 
 - **Feasible: yes.** The data is rich, small and already structured.
 - **Cost: about $3–6 in total** for the whole learning project, and under $10 with generous experimenting. Loading the data costs cents.
-- **Legal: low risk for a private, local, non-commercial project.** Ask the university before making it public (section 3).
+- **Legal:** the code can be public, the copied data stays private (section 3).
 - **Main design point:** this should not be a pure RAG project. "Which subjects are in programme X?" is a database question, while "what would suit me if I like Y?" is a semantic one. The assistant needs both, and that is what makes it a good way to learn agents.
 - **Start with one faculty (FHI):** 11 programmes and 311 subjects.
 
@@ -74,8 +75,8 @@ Token counts use an OpenAI tokenizer; other providers will differ somewhat.
 1. Download rarely, keep a local copy, and never touch the `/data/admin/` or login paths.
 2. Keep teacher names only. Drop e-mails, phones and staff profiles.
 3. Link every answer to its source page.
-4. Do not commit the raw data to a public GitHub repository. Publish the code that downloads it.
-5. Before any public demo, e-mail `komunikacia@euba.sk`. They may well like the idea.
+4. The code is public, the downloaded data is not. It is in a separate private repository, and anyone can download their own copy from the source.
+5. Say on the page and in the README that the project is not affiliated with the university.
 
 ## 4. Proposed approach
 

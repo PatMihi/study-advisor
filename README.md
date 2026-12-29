@@ -6,7 +6,7 @@ combines a database of facts with semantic search and an LLM agent.
 
 **Status:** ten phases are done, [the next ones are planned](docs/10-next-steps.md). It holds a conversation on a web page or on the command line,
 looks facts up in a database and is measured on 102 test questions. The page runs on your own
-computer or [privately online](docs/12-online.md).
+computer or [online](docs/12-online.md).
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,8 @@ flowchart LR
 The whole picture with more diagrams: [How the app works](docs/09-architecture.md).
 
 Not affiliated with the university. The data comes from its public catalogue at
-[programy.euba.sk](https://programy.euba.sk) and is not included in this repository.
+[programy.euba.sk](https://programy.euba.sk) and is not included in this repository; `download` gets
+it from there.
 
 ## Run it
 
@@ -56,3 +57,9 @@ Run the tests with `uv run pytest`; they call no paid services.
 | `curated/study_plans.toml` | Hand-made decisions linking study plans to subjects |
 | `curated/subject_topics.json` | How much each subject is about maths, IT and other topics, scored by a model |
 | `docs/` | Assessment, technical plan and guides to each phase; start with [how the app works](docs/09-architecture.md) |
+
+## Licence
+
+The code is under the [MIT licence](LICENSE): use it as you like. The licence does not cover texts of
+the university, which appear in `curated/faculty_info.toml` and in the saved answers in
+`evals/results/`.
