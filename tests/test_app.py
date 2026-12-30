@@ -9,10 +9,13 @@ from study_advisor.agent.tools import TOOLS
 from study_advisor.app import budget, chat
 from study_advisor.rag.prompt import Answer, Source
 
-pytestmark = [
-    pytest.mark.data,
-    pytest.mark.skipif(not config.DB_PATH.exists(), reason="run `study-advisor build` first"),
-]
+
+def needs_data(test):
+    """The chat pages work with a made-up advisor alone; the pages with tables need the database."""
+    missing = pytest.mark.skipif(
+        not config.DB_PATH.exists(), reason="run `study-advisor build` first"
+    )
+    return pytest.mark.data(missing(test))
 
 
 def page(name: str) -> AppTest:
@@ -51,6 +54,7 @@ def test_conversation_and_new_start(answers):
     assert not app.exception
     shown = [m.markdown[0].value for m in app.chat_message]
     assert shown == [chat.GREETING, "Je tu etika?", "Odpoveď na: Je tu etika? [1]"]
+    assert chat.NOTICE in [caption.value for caption in app.caption]
     assert app.expander[0].label == "Zdroje (1)"  # only the source that the answer cites
 
     first_thread = app.session_state.thread
@@ -89,6 +93,7 @@ def test_every_tool_has_a_description_for_the_visitor():
     assert set(chat.STEPS) == {tool.name for tool in TOOLS}
 
 
+@needs_data
 def test_programme_page_shows_the_whole_plan():
     app = page("programmes")
     app.selectbox[0].set_value("iDSE_22").run()
@@ -99,6 +104,7 @@ def test_programme_page_shows_the_whole_plan():
     assert "Operačný výskum" in headings
 
 
+@needs_data
 def test_address_opens_the_programme():
     app = AppTest.from_string("from study_advisor.app import programmes\nprogrammes.show()")
     app.query_params["program"] = "iAKT_22"
@@ -106,6 +112,7 @@ def test_address_opens_the_programme():
     assert app.selectbox[0].value == "iAKT_22"
 
 
+@needs_data
 def test_comparison_puts_the_most_first():
     app = page("comparison")
     assert not app.exception

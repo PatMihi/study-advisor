@@ -17,6 +17,19 @@ zmenách poradca nevie, preto si najmä prijímacie konanie a štátnice over na
 [fhi.euba.sk](https://fhi.euba.sk) alebo na študijnom oddelení.
 """
 
+# Streamlit leaves a lot of empty space, which on a phone takes the place of the conversation. If a
+# newer Streamlit renames these parts, the page only gets its usual spacing back.
+PHONE = """\
+<style>
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"] { padding-top: 3.5rem; }
+    [data-testid="stMainBlockContainer"] h1 { font-size: 1.6rem; padding: 0.5rem 0; }
+    [data-testid="stBottomBlockContainer"] { padding-top: 0.5rem; }
+    [data-testid="stBottomBlockContainer"] [data-testid="stVerticalBlock"] { gap: 0.25rem; }
+}
+</style>
+"""
+
 
 @st.cache_resource(show_spinner="Pripravujem údaje…")
 def _prepare() -> None:
@@ -26,6 +39,7 @@ def _prepare() -> None:
 
 def run() -> None:
     st.set_page_config(page_title="Študijný poradca FHI", page_icon=":material/school:")
+    st.html(PHONE)
     _prepare()
     page = st.navigation(
         [
