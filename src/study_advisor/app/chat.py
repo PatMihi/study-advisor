@@ -22,6 +22,8 @@ GREETING = (
     "internáty alebo štátnice."
 )
 HINT = " Ak nevieš, kde začať, vyber si jednu z otázok nižšie."  # while they are shown
+# Always visible, so it must fit on one line of a phone. A click opens the whole notice.
+NOTICE_SHORT = "Neoficiálne. AI sa môže mýliť. Nepíš osobné údaje."
 NOTICE = (
     "Neoficiálny projekt. Poradca je umelá inteligencia a môže sa mýliť, dôležité veci si over na "
     "fakulte. Otázky spracúvajú služby Anthropic a OpenAI, preto nepíš osobné údaje."
@@ -121,7 +123,8 @@ def show() -> None:
         typed = st.chat_input(
             "Napíš otázku", max_chars=MAX_CHARACTERS, disabled=closed or asked >= MAX_QUESTIONS
         )
-        st.caption(NOTICE)
+        with st.popover(f":small[:gray[{NOTICE_SHORT}]]", type="tertiary"):
+            st.caption(NOTICE)
     question = question or typed
     with greeting.container():
         _show("assistant", GREETING if messages or question else GREETING + HINT, [])

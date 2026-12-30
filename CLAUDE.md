@@ -29,7 +29,7 @@ that should also become a good showcase. Current plan: `docs/10-next-steps.md`. 
 - `uv run study-advisor eval --note "..."`: score the 102 test questions (paid, $0.33; `--only advice
   chat` for a part; `--search-only` free). See the `run-evals` skill
 - `uv run pytest`: all tests; `-m "not data"` skips those needing downloaded data
-- GitHub runs Ruff and the tests on every pull request, without data and API keys, so 66 tests are
+- GitHub runs Ruff and the tests on every pull request, without data and API keys, so 63 tests are
   skipped there: run all of them here first
 - `uv run ruff check .`: lint (a hook also formats files after each edit)
 
