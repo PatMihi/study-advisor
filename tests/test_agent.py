@@ -208,6 +208,42 @@ class TestFacts:
         assert "Artificial Intelligence for Economists" in names
         assert not any("Odborný" in name or "konverzácia" in name for name in names)
 
+    @pytest.mark.parametrize(
+        ("name", "exact"),
+        [
+            ("silvia komara", True),
+            ("Komara Silvia", True),
+            ("Ing. Silvia Komara, PhD.", True),
+            ("komary", False),  # "u Komary"
+            ("Mária Komara", False),  # only the surname is right, which the model has to know
+        ],
+    )
+    def test_teacher_is_found_by_any_form_of_the_name(self, name, exact):
+        assert facts.find_teachers(name) == (["Ing. Silvia Komara, PhD."], exact)
+
+    def test_list_of_a_teacher_is_complete(self):
+        subjects = facts.taught_by("Ing. Silvia Komara, PhD.")
+        names = {s.title for s in subjects}
+        assert (len(subjects), len(names)) == (15, 11)
+        assert {"Machine learning", "Analýza časových radov"} <= names
+
+    def test_teachers_with_the_same_surname_stay_apart(self):
+        text, sources = tools.get_subjects_by_teacher.func("novák")
+        assert "Ing. Marcel Novák, PhD., počet predmetov 1: Základy ekonómie" in text
+        assert "Mgr. Dajana Novák, počet predmetov 3: " in text
+        assert len(sources) == 5
+
+    @pytest.mark.parametrize("name", ["Ján Hraško", "PhD.", " "])
+    def test_unknown_teacher(self, name):
+        text, sources = tools.get_subjects_by_teacher.func(name)
+        assert "Nikto s takým menom" in text
+        assert sources == []
+
+    def test_first_name_alone_gives_only_names(self):
+        text, sources = tools.get_subjects_by_teacher.func("Peter")
+        assert "treba celé meno" in text
+        assert sources == []
+
     def test_topics_and_placement_are_in_the_list_of_programmes(self):
         text = facts.programme_list().text
         assert "programovanie a IT 37%" in text

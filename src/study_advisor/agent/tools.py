@@ -16,6 +16,7 @@ from study_advisor.rag import with_langchain
 from study_advisor.rag.prompt import Source
 
 SEARCH_RESULTS = 6
+MAX_TEACHERS = 4  # with more, for example for a first name alone, only their names are given
 
 Level = Literal["bakalársky", "inžiniersky"]
 Topic = Literal[
@@ -151,6 +152,31 @@ def get_failure_rates(programme_code: str | None = None, level: Level | None = N
 
 
 @tool(response_format="content_and_artifact", parse_docstring=True)
+def get_subjects_by_teacher(name: str) -> Result:
+    """All subjects of one teacher. The list is complete.
+
+    For who teaches a known subject use get_subject.
+
+    Args:
+        name: Name of the teacher in the basic form (nominative), without titles, for example
+            "Peter Procházka". The surname alone is enough.
+    """
+    teachers, exact = facts.find_teachers(name)
+    if not teachers:
+        return _result([], "Nikto s takým menom nie je uvedený ako vyučujúci žiadneho predmetu.")
+    if len(teachers) > MAX_TEACHERS:
+        return _result([], f"Takých vyučujúcich je viac, treba celé meno: {'; '.join(teachers)}")
+    sources = {teacher: facts.taught_by(teacher) for teacher in teachers}
+    lines = [] if exact else ["Presne také meno tu nie je. Podobné mená, over si, koho myslí:"]
+    for teacher, subjects in sources.items():
+        names = list(dict.fromkeys(subject.title for subject in subjects))
+        lines.append(f"{teacher}, počet predmetov {len(names)}: {', '.join(names)}")
+    text, artifact = _result([source for found in sources.values() for source in found], "")
+    lines.append("Toto zhrnutie nemá označenie, cituj podklady jednotlivých predmetov:")
+    return "\n".join([*lines, "", text]), artifact
+
+
+@tool(response_format="content_and_artifact", parse_docstring=True)
 def get_faculty_info(topic: InfoTopic, level: Level | None = None) -> Result:
     """Everything around studying that is not about subjects: dates, fees, rules, links.
 
@@ -176,5 +202,6 @@ TOOLS = [
     compare_by_name,
     get_subjects_in_english,
     get_failure_rates,
+    get_subjects_by_teacher,
     get_faculty_info,
 ]

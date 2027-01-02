@@ -43,6 +43,7 @@ STEPS = {  # what the visitor sees while the agent works
     "compare_by_name": "Porovnávam programy podľa predmetov",
     "get_subjects_in_english": "Hľadám predmety v angličtine",
     "get_failure_rates": "Pozerám výsledky študentov",
+    "get_subjects_by_teacher": "Hľadám predmety vyučujúceho",
     "get_faculty_info": "Čítam informácie fakulty",
 }
 

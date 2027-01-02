@@ -15,7 +15,7 @@ flowchart TB
     subgraph answer["Answering: every question"]
         visitor(["Applicant"]) --> web["app/<br/>Streamlit page"]
         web --> agent["agent/advisor.py<br/>LangChain agent"]
-        agent <--> tools["agent/tools.py<br/>8 tools"]
+        agent <--> tools["agent/tools.py<br/>9 tools"]
     end
     agent <--> claude{{"Claude Haiku 5.5<br/>Anthropic"}}
 
@@ -119,9 +119,10 @@ flowchart LR
 | `compare_by_name` | Where are the most databases? | SQLite |
 | `get_subjects_in_english` | What is taught in English? | SQLite |
 | `get_failure_rates` | Where do students fail most? | SQLite |
+| `get_subjects_by_teacher` | What does this teacher teach? | SQLite |
 | `get_faculty_info` | When do I apply, what does a dormitory cost? | SQLite |
 
-Seven tools of eight are ordinary SQL. RAG is only `search`: find similar texts, give them to the model.
+Eight tools of nine are ordinary SQL. RAG is only `search`: find similar texts, give them to the model.
 
 ## 4. How the data gets in
 
@@ -150,7 +151,7 @@ texts are scored and embedded, so nothing is paid for twice.
 
 ```mermaid
 flowchart LR
-    questions["102 questions<br/>evals/questions.toml"] --> advisor["The real advisor"]
+    questions["105 questions<br/>evals/questions.toml"] --> advisor["The real advisor"]
     advisor --> judge["Judge: Jev"]
     judge -- "not sure" --> sonnet["Claude Sonnet 5.6"]
     judge --> result["evals/results/<br/>compared with the last run"]

@@ -318,6 +318,59 @@ def _subject(
     return _source(f"subject/{code}", subject["name"], code, subject["url"], lines)
 
 
+def _name_words(teacher: str) -> list[str]:
+    """ "Ing. Silvia Komara, PhD." -> ["silvia", "komara"]: titles have a dot or follow a comma."""
+    return [plain(word) for word in teacher.split(",")[0].split() if not word.endswith(".")]
+
+
+def find_teachers(name: str) -> tuple[list[str], bool]:
+    """Full names of matching teachers, and whether the name really matches or is only similar."""
+    with _connect() as db:
+        rows = db.execute("SELECT DISTINCT teacher FROM subject_teacher ORDER BY teacher")
+        words = {teacher: _name_words(teacher) for (teacher,) in rows}
+    titles = {
+        title
+        for teacher, kept in words.items()
+        for word in teacher.split()
+        if (title := plain(word).strip(".,")) not in kept
+    }
+    wanted = [w for w in plain(name).replace(",", " ").replace(".", " ").split() if w not in titles]
+    if not wanted:
+        return [], False
+    if exact := [teacher for teacher, kept in words.items() if set(wanted) <= set(kept)]:
+        return exact, True
+
+    def similar(word: str, others: Sequence[str]) -> bool:
+        return bool(get_close_matches(word, others, n=1, cutoff=0.8))
+
+    # A typing mistake or another case of the name, as in "u Komary". Then the surname alone.
+    found = [t for t, kept in words.items() if all(similar(word, kept) for word in wanted)]
+    return found or [t for t, kept in words.items() if similar(wanted[-1], kept[-1:])], False
+
+
+def taught_by(teacher: str) -> list[Source]:
+    """Every subject that names this teacher. Versions for other programmes are separate."""
+    with _connect() as db:
+        rows = db.execute(
+            """SELECT s.* FROM subject s JOIN subject_teacher t ON t.subject_code = s.code
+               WHERE t.teacher = ? ORDER BY s.name, s.code""",
+            (teacher,),
+        ).fetchall()
+        return [
+            _source(
+                f"subject/{row['code']}",
+                row["name"],
+                row["code"],
+                row["url"],
+                [
+                    documents.subject_facts(row, documents.offerings(db, row["code"])),
+                    f"Medzi vyučujúcimi je: {teacher}",
+                ],
+            )
+            for row in rows
+        ]
+
+
 def _programmes_with_plan(db: sqlite3.Connection, level: str | None) -> list[sqlite3.Row]:
     return db.execute(
         "SELECT * FROM programme WHERE plan_credits IS NOT NULL AND level = COALESCE(?, level)"

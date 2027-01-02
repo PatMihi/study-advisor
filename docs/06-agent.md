@@ -37,6 +37,10 @@ The model reads the descriptions in [tools.py](../src/study_advisor/agent/tools.
 are part of the prompt. The queries in [facts.py](../src/study_advisor/agent/facts.py) are fixed: the
 model chooses the inputs but never writes SQL.
 
+**Why teachers have their own tool.** "Who teaches Machine learning?" worked, "What does Silvia Komara
+teach?" did not. Search by meaning is good for topics, but a surname has no meaning to compare, and it
+returns only the six most similar texts. A complete list for an exact name is a job for the database.
+
 The list of all programmes is short, so it is always in the instructions and needs no tool.
 
 ## Memory
