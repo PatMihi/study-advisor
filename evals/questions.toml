@@ -262,7 +262,7 @@ result = [["Ing. Peter Procházka, PhD."]]
 [[question]]
 id = "db-teacher-subjects"
 question = "aké predmety uči silvia komara?"
-expected = "Štatistické metódy I a II, Oficiálna štatistika I a II, Analýza časových radov, Machine learning a semináre k bakalárskej a diplomovej práci. Semináre môže iba zhrnúť, ale odborné predmety (štatistické metódy, oficiálna štatistika, časové rady, machine learning) musí uviesť."
+expected = "Štatistické metódy I a II, Oficiálna štatistika I a II, Analýza časových radov, Machine learning. Semináre k záverečným prácam stačí spomenúť jednou vetou, ale odborné predmety (štatistické metódy, oficiálna štatistika, časové rady, machine learning) musí uviesť."
 sql = "SELECT DISTINCT s.name FROM subject s JOIN subject_teacher t ON t.subject_code = s.code WHERE t.teacher LIKE '%Komara%' AND s.name NOT LIKE 'Seminár%' ORDER BY 1"
 result = [["Analýza časových radov"], ["Machine learning"], ["Oficiálna štatistika I"], ["Oficiálna štatistika II"], ["Štatistické metódy I"], ["Štatistické metódy II"]]
 

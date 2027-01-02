@@ -36,8 +36,8 @@ The evaluation with real answers ($0.27) stays manual on purpose.
 
 ## What it does not check
 
-Downloaded data is not in the repository, so 77 tests that need it are skipped there and 66 run.
-Before a pull request, all 143 still have to pass on this computer. Many of the skipped ones only check
+Downloaded data is not in the repository, so 78 tests that need it are skipped there and 66 run.
+Before a pull request, all 144 still have to pass on this computer. Many of the skipped ones only check
 that a test question refers to something that exists in the data.
 
 A red cross does not block merging either. A public repository can turn that on for free: Settings >

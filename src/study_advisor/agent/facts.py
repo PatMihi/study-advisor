@@ -27,6 +27,7 @@ FULL_TEXTS = 3  # different contents given at once; for others the model has to 
 SHORT_TEXT = 450  # characters of a description, when many subjects are described at once
 OPTIONAL = {"choice": "Povinne voliteľné", "elective": "Výberové"}
 HARDEST = 5
+THESIS_SEMINAR = "Seminár k "  # bakalárskej, diplomovej or záverečnej práci
 FEW_STUDENTS = 30  # a failure rate of a smaller group says little
 
 LEVELS = {"bakalársky": "bakalársky", "inžiniersky": "inžiniersky / magisterský"}
@@ -349,14 +350,19 @@ def find_teachers(name: str) -> tuple[list[str], bool]:
 
 
 def taught_by(teacher: str) -> list[Source]:
-    """Every subject that names this teacher. Versions for other programmes are separate."""
+    """Every subject that names this teacher. Versions for other programmes are separate.
+
+    Almost everybody supervises theses, and those seminars would hide the real subjects. They are
+    put together into one last source.
+    """
     with _connect() as db:
         rows = db.execute(
             """SELECT s.* FROM subject s JOIN subject_teacher t ON t.subject_code = s.code
                WHERE t.teacher = ? ORDER BY s.name, s.code""",
             (teacher,),
         ).fetchall()
-        return [
+        seminars = [row for row in rows if row["name"].startswith(THESIS_SEMINAR)]
+        sources = [
             _source(
                 f"subject/{row['code']}",
                 row["name"],
@@ -368,7 +374,18 @@ def taught_by(teacher: str) -> list[Source]:
                 ],
             )
             for row in rows
+            if row not in seminars
         ]
+    if seminars:
+        name = "_".join(_name_words(teacher))
+        names = ", ".join(dict.fromkeys(row["name"] for row in seminars))
+        text = (
+            f"{teacher} vedie aj semináre k záverečným prácam: {names}. V odpovedi ich spomeň "
+            "spolu jednou vetou a nedávaj ich do zoznamu predmetov."
+        )
+        title = "Semináre k záverečným prácam"
+        sources.append(_source(f"seminars/{name}", title, name, seminars[0]["url"], [text]))
+    return sources
 
 
 def _programmes_with_plan(db: sqlite3.Connection, level: str | None) -> list[sqlite3.Row]:

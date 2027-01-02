@@ -153,7 +153,7 @@ def get_failure_rates(programme_code: str | None = None, level: Level | None = N
 
 @tool(response_format="content_and_artifact", parse_docstring=True)
 def get_subjects_by_teacher(name: str) -> Result:
-    """All subjects of one teacher. The list is complete.
+    """All subjects of one teacher. The list is complete and includes seminars for theses.
 
     For who teaches a known subject use get_subject.
 
@@ -168,11 +168,14 @@ def get_subjects_by_teacher(name: str) -> Result:
         return _result([], f"Takých vyučujúcich je viac, treba celé meno: {'; '.join(teachers)}")
     sources = {teacher: facts.taught_by(teacher) for teacher in teachers}
     lines = [] if exact else ["Presne také meno tu nie je. Podobné mená, over si, koho myslí:"]
-    for teacher, subjects in sources.items():
-        names = list(dict.fromkeys(subject.title for subject in subjects))
-        lines.append(f"{teacher}, počet predmetov {len(names)}: {', '.join(names)}")
+    for teacher, found in sources.items():
+        names = list(dict.fromkeys(s.title for s in found if s.id.startswith("subject/")))
+        lines.append(f"{teacher}, počet predmetov {len(names)}: {', '.join(names) or 'žiadne'}")
     text, artifact = _result([source for found in sources.values() for source in found], "")
-    lines.append("Toto zhrnutie nemá označenie, cituj podklady jednotlivých predmetov:")
+    lines.append(
+        "Toto zhrnutie nemá označenie, cituj podklady jednotlivých predmetov. Povinne voliteľný "
+        "a výberový predmet nie je to isté, preto ich nezamieňaj."
+    )
     return "\n".join([*lines, "", text]), artifact
 
 
