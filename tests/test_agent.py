@@ -222,16 +222,25 @@ class TestFacts:
         assert facts.find_teachers(name) == (["Ing. Silvia Komara, PhD."], exact)
 
     def test_list_of_a_teacher_is_complete(self):
-        subjects = facts.taught_by("Ing. Silvia Komara, PhD.")
+        *subjects, seminars = facts.taught_by("Ing. Silvia Komara, PhD.")
         names = {s.title for s in subjects}
-        assert (len(subjects), len(names)) == (15, 11)
+        assert (len(subjects), len(names)) == (8, 6)
         assert {"Machine learning", "Analýza časových radov"} <= names
+        assert "Seminár k bakalárskej práci I, Seminár k bakalárskej práci II, " in seminars.text
 
     def test_teachers_with_the_same_surname_stay_apart(self):
         text, sources = tools.get_subjects_by_teacher.func("novák")
         assert "Ing. Marcel Novák, PhD., počet predmetov 1: Základy ekonómie" in text
         assert "Mgr. Dajana Novák, počet predmetov 3: " in text
         assert len(sources) == 5
+
+    def test_thesis_seminars_do_not_count_as_subjects(self):
+        text, _ = tools.get_subjects_by_teacher.func("Komara")
+        assert "počet predmetov 6: Analýza časových radov, Machine learning, " in text
+        assert '<podklad oznacenie="silvia_komara">' in text
+        text, [source] = tools.get_subjects_by_teacher.func("Surovičová")
+        assert "počet predmetov 0: žiadne" in text
+        assert "vedie aj semináre" in source["text"]
 
     @pytest.mark.parametrize("name", ["Ján Hraško", "PhD.", " "])
     def test_unknown_teacher(self, name):
