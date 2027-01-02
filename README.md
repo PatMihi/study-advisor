@@ -5,7 +5,7 @@ Faculty of Economic Informatics, University of Economics in Bratislava. It answe
 combines a database of facts with semantic search and an LLM agent.
 
 **Status:** ten phases are done, [the next ones are planned](docs/10-next-steps.md). It holds a conversation on a web page or on the command line,
-looks facts up in a database and is measured on 102 test questions. The page runs on your own
+looks facts up in a database and is measured on 105 test questions. The page runs on your own
 computer or [online](docs/12-online.md).
 
 ```mermaid
@@ -13,7 +13,7 @@ flowchart LR
     visitor(["Applicant"]) --> web["Streamlit page"]
     web --> agent["LangChain agent"]
     agent <--> claude{{"Claude Haiku 5.5"}}
-    agent <--> tools["8 tools"]
+    agent <--> tools["9 tools"]
     tools --> sqlite[("SQLite<br/>exact facts")]
     tools --> qdrant[("Qdrant<br/>search by meaning")]
 ```

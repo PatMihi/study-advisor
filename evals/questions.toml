@@ -259,6 +259,27 @@ expected = "Peter Procházka."
 sql = "SELECT teacher FROM subject_teacher WHERE subject_code = 'IIA21230' ORDER BY 1"
 result = [["Ing. Peter Procházka, PhD."]]
 
+[[question]]
+id = "db-teacher-subjects"
+question = "aké predmety uči silvia komara?"
+expected = "Štatistické metódy I a II, Oficiálna štatistika I a II, Analýza časových radov, Machine learning a semináre k bakalárskej a diplomovej práci. Semináre môže iba zhrnúť, ale odborné predmety (štatistické metódy, oficiálna štatistika, časové rady, machine learning) musí uviesť."
+sql = "SELECT DISTINCT s.name FROM subject s JOIN subject_teacher t ON t.subject_code = s.code WHERE t.teacher LIKE '%Komara%' AND s.name NOT LIKE 'Seminár%' ORDER BY 1"
+result = [["Analýza časových radov"], ["Machine learning"], ["Oficiálna štatistika I"], ["Oficiálna štatistika II"], ["Štatistické metódy I"], ["Štatistické metódy II"]]
+
+[[question]]
+id = "db-teacher-surname"
+question = "Čo učí Procházka?"
+expected = "Povie, že vyučujúci s priezviskom Procházka sú dvaja, Peter a Gabriel, a uvedie predmety každého zvlášť, alebo sa opýta, ktorého z nich používateľ myslí."
+sql = "SELECT DISTINCT teacher FROM subject_teacher WHERE teacher LIKE '%Procházka%' ORDER BY 1"
+result = [["Ing. Peter Procházka, PhD."], ["Mgr. Gabriel Procházka"]]
+
+[[question]]
+id = "db-teacher-unknown"
+question = "Ktoré predmety vedie Ján Hraško?"
+expected = "Povie, že takého vyučujúceho pri predmetoch nenašiel. Nevymyslí si žiadny predmet."
+sql = "SELECT COUNT(*) FROM subject_teacher WHERE teacher LIKE '%Hraško%'"
+result = [[0]]
+
 # --- informal: how people really type -------------------------------------------------------
 
 [[question]]

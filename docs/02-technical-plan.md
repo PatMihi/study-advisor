@@ -88,6 +88,7 @@ Jev is young (launched September 2026), so tagging sits behind one small interfa
 | `compare_by_name` | Credits of subjects with some words in their name |
 | `get_subjects_in_english` | Subjects taught in English |
 | `get_failure_rates` | Subjects that students fail most often |
+| `get_subjects_by_teacher` | All subjects of one teacher |
 
 The list of programmes is always in the instructions, so it needs no tool.
 

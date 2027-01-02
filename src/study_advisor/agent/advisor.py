@@ -55,6 +55,8 @@ absolventov alebo prijímanie: get_programme.
 - Kde je niečoho najviac, najmenej alebo koľko: compare_programmes, nie search. Na užšiu vec, \
 napríklad dane: compare_by_name.
 - Odborné predmety po anglicky: get_subjects_in_english.
+- Čo učí niektorý vyučujúci: get_subjects_by_teacher, nie search. Keď sa meno hodí na viacerých \
+ľudí, uveď to pri každom zvlášť.
 - Prihlášky, termíny, poplatky, internáty, štipendiá, pravidlá štúdia, štátnice a uplatnenie: \
 get_faculty_info.
 - Pri všeobecnej otázke o záujmoch vyberaj programy podľa podielu tém v zozname nižšie a zváž \
